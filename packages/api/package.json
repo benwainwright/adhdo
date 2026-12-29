@@ -1,0 +1,36 @@
+{
+  "name": "@starter/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*",
+    "#drizzle/*": "./drizzle/*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "mkdir -p .data && tsx watch --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/server.ts",
+    "start": "mkdir -p .data && tsx src/server.ts",
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc -p tsconfig.json",
+    "build:vercel": "node scripts/build-vercel.mjs",
+    "db:migrate": "tsx src/cli/migrate.ts",
+    "admin:create": "tsx src/cli/create-admin.ts"
+  },
+  "dependencies": {
+    "@starter/core": "*",
+    "@electric-sql/pglite": "0.6.3",
+    "@hono/node-server": "2.1.12",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.27",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2"
+  }
+}

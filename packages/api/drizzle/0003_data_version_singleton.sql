@@ -1,0 +1,1 @@
+ALTER TABLE "data_version" ADD CONSTRAINT "data_version_singleton" CHECK ("data_version"."id" = 1);

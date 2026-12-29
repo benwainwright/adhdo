@@ -1,0 +1,22 @@
+.notice {
+  min-height: 3em;
+  margin: 0;
+}
+
+.accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+}
+
+.email {
+  overflow-wrap: anywhere;
+}

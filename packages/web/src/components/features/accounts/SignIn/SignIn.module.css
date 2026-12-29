@@ -1,0 +1,10 @@
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.notice {
+  min-height: 4.5em;
+  margin: 1rem 0;
+}

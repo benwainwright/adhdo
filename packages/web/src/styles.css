@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  color: #172d40;
+  background: #f3f6f8;
+  font:
+    1.125rem/1.5 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 32rem;
+  min-height: 12rem;
+  margin: 12vh auto;
+  background: white;
+  padding: 2rem;
+  border-top: 0.3rem solid #127765;
+}
+h1 {
+  margin: 0;
+}

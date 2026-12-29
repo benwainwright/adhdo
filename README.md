@@ -1,0 +1,73 @@
+# AI project template
+
+A small React application with a typed Hono API and PostgreSQL. The home page loads its **Welcome** heading with `useSettings()` and **Hello from PostgreSQL** with `useGreeting()`. Each hook reads a separate endpoint with its own repository and ETag. People register and sign in by email, and an administrator approves each account before it can be used.
+
+**To launch a new project**, use GitHub’s **Use this template** button, clone the new repository, then give your agent [BOOTSTRAP.md](BOOTSTRAP.md) there. It will ask you for the app's name. Each copy gets its own Vercel project and Neon database. Until configured, CI runs the checks and skips deployment.
+
+## Run locally
+
+Use Node 22, npm, Git, Bash, jq and shasum. From the repository root, run the following commands.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [the app](http://localhost:5173) and sign in as `admin@example.com` with the password `local-admin-only`. The API migrates a fresh in-memory PGlite database at startup and creates that administrator. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local` to use other details. No external accounts or secrets are needed. Restarting the API resets local data, including registrations and sessions.
+
+Run `npm run storybook -w @starter/web` for [Storybook](http://localhost:6006). The production build includes the same catalogue under `/storybook`.
+
+## Testing and formatting
+
+`npm ci` installs the pinned Bun runtime. Run `npm test -- packages/api/test/settings.test.ts` for one file or `npm test -- --project web` for the browser unit tests. The runner starts an isolated Bun process for each file. It enables jsdom for web tests and records Istanbul coverage for `npm run test:coverage`. CI checks every test file ran and requires full statement, line, function and branch coverage.
+
+VS Code uses the Oxc extension for Oxlint and Oxfmt. Run `npm run format` to format at 100 columns. Agent edits are checked with Oxlint and typechecked as they are saved, and the commit hook runs Oxlint on the staged files. CI also runs ESLint for rules that still need it, including the test lint plugin configured for `bun:test`.
+
+## Where things live
+
+| Directory       | Responsibility                                                     |
+| --------------- | ------------------------------------------------------------------ |
+| `packages/core` | Shared Zod contract and types                                      |
+| `packages/api`  | Hono API, local server, production function and Drizzle migrations |
+| `packages/web`  | Vite, React Compiler, Ant Design, Storybook and browser tests      |
+| `e2e`           | Desktop and phone Playwright journeys with Axe                     |
+| `scripts`       | Change-aware checks, test selection, timing, sharding and coverage |
+| `.github`       | CI, manual journey coverage and gated Vercel promotion             |
+
+Read [AGENTS.md](AGENTS.md) before developing. Review the project hooks in your agent client. In Codex, open `/hooks` and inspect the four project entries. The adapter passes each patch path to the same scripts Claude uses. Keep both hidden directories. Git hooks are installed by `npm ci`.
+
+## Accounts
+
+Anyone can register with an email and a password of at least 12 characters. The account stays pending, and can't sign in, until an administrator approves it from the **Accounts** list on the home page. Registering never creates an administrator. In production, create or reset one with `admin:create`, as shown in [BOOTSTRAP.md](BOOTSTRAP.md). Resetting one ends its sessions.
+
+Every API path needs a session unless it is listed in `PUBLIC_PATHS` in [authentication.ts](packages/api/src/accounts/authentication.ts), and `/api/accounts` needs an administrator. Passwords are hashed with scrypt. Sessions last 30 days, in an HttpOnly cookie whose hash is stored in the database.
+
+The app sends no email, so it doesn't prove that people own the address they register. Check who they are before approving them. There is no password reset or limit on sign-in attempts, so add them before opening an app to the public.
+
+## Declaring route data
+
+Register repository instances once with `createWithData`. Install `requireEtag` after authentication and authorisation. Each handler gets only the repositories it declares as its first argument, followed by the Hono context. When responses differ by user, pass `requireEtag` a function that returns the authenticated user's ID, as `createApp` does with `findOwner`. Without it, two users of one browser can share a cached response.
+
+```ts
+const withData = createWithData({ users, posts });
+
+app.get(
+  '/posts',
+  withData(
+    { read: ['posts'], addToEtag: (context) => context.req.header('language') },
+    async ({ posts }, context) => context.json(await posts.listPosts()),
+  ),
+);
+```
+
+TypeScript filters methods by name. Use `read` for queries like `findUser` and `listPosts`, `write` for mutations like `savePost`, and `readWrite` for the full instance. These types leave the runtime instances intact. Any write access or an empty declaration sets `Cache-Control: no-store`.
+
+For a table-backed repository, extend `Repository<typeof posts>` and call `super(database, posts)` with the Drizzle table. The base class derives the revision key from the table's name and throws when no revision is tracked for it, as for a table outside the `public` schema. Read-only GETs share one revision query per database and hash only the selected revisions and optional request input within the existing owner, URL and build scope. Declare every table that can change the result, including joined tables. The [greeting repository](packages/api/src/data/greetings-repository.ts) inherits `getRevision()` from the base class. A write to any greeting invalidates the tag.
+
+The migration runners install statement triggers on public tables other than `data_version`. PGlite also registers tables as they are created. On PostgreSQL roles without event trigger privileges, create tables through migrations so the post-migration installer runs before serving requests. CI does not migrate the production database. Run `db:migrate` as shown in [BOOTSTRAP.md](BOOTSTRAP.md) before promoting code that reads a new table, or its GETs fail.
+
+## Delivery
+
+The commit hook checks affected code. GitHub Actions builds the app and Storybook, lints in parallel, checks 100% merged unit coverage and runs Chromium journeys. Two unit shards and one browser shard fit the starter. Increase the matrices when the suite grows. The manual **End-to-end coverage** workflow reports what journeys exercise without deploying.
+
+After bootstrap, successful mainline runs promote the prebuilt artifact. The Vercel Git integration is disabled to prevent a second deployment path. For later schema changes, generate and review migrations, then apply backward-compatible changes to the intended database before deploying dependent code. Production migrations are explicit.

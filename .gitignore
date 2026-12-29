@@ -1,0 +1,27 @@
+node_modules
+dist
+coverage
+/e2e-coverage
+.data
+.env
+.env.local
+.vercel
+test-results
+playwright-report
+blob-report
+*.tsbuildinfo
+!.env.example
+.DS_Store
+.env*
+api/_lib
+
+# How long test files took, which CI keeps between runs to share them out
+/unit-test-times.json
+/e2e-test-times.json
+/e2e-files-*.txt
+
+# Unit test results from each shard, merged for coverage
+coverage/shards/
+token
+.claude/settings.local.json
+/.worktrees

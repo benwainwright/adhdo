@@ -1,0 +1,256 @@
+name: CI
+
+# Every push and pull request runs the static checks, the unit tests and the
+# end-to-end tests, all at once. Pushes to main that pass them all are deployed to Vercel with the Vercel
+# CLI: the static checks build the app, the build is uploaded while the tests run, and the
+# deploy job only makes it live.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch, main included, cancels the run in progress,
+# deploy and all: there is no point deploying change N-1 once change N is in.
+# A cancelled vercel deploy never goes live, so production stays on the last
+# finished deploy until the newer run deploys.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  # Everything runs in parallel; only the deploy waits for the rest. GitHub runs
+  # at most 20 jobs at once, so a longer `shard` list makes some of them wait.
+  quick-checks:
+    name: Typecheck, Oxfmt and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/install-packages
+        with:
+          save: 'true'
+      - run: npm run typecheck
+      - run: npm run format:check
+        if: ${{ !cancelled() }}
+      # Builds what the upload job sends to Vercel. vercel.json holds the settings that
+      # matter, so the build needs no Vercel token and sees none of the project's
+      # secrets. --standalone puts everything the API needs in the build's own folder,
+      # as the upload job has no node_modules to take it from.
+      - name: vercel build
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p .vercel
+          echo '{"projectId":"unlinked","orgId":"unlinked","settings":{}}' > .vercel/project.json
+          npx vercel build --prod --standalone
+        env:
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+      - name: Pack the build
+        if: github.ref == 'refs/heads/main'
+        run: tar -czf vercel-build.tar.gz .vercel/output
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: vercel-build
+          path: vercel-build.tar.gz
+          compression-level: 0
+          overwrite: true
+          retention-days: 1
+
+  # Between them, the two machines lint every file.
+  lint:
+    name: Oxlint and ESLint (${{ matrix.part.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - name: web app
+            files: packages/web
+          - name: everything else
+            files: . --ignore-pattern "packages/web/**"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/install-packages
+      - run: npx oxlint ${{ matrix.part.files }}
+      - run: npx eslint ${{ matrix.part.files }} --concurrency 4
+
+  # The unit tests are split across the machines in `shard`, evenly by how long each file
+  # took before (share-out.ts). Each keeps what it ran and covered, and the coverage
+  # job puts them together to check that every file ran and that they cover 100%.
+  # The API tests start from a saved migrated database (migrated-database.ts), kept
+  # between runs until the migrations, their setup or the packages change.
+  unit-tests:
+    name: Unit tests (${{ matrix.shard }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/install-packages
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/migrated-database
+          key: migrated-database-${{ hashFiles('packages/api/drizzle/**', 'packages/api/src/local-database.ts', 'package-lock.json') }}
+      - uses: ./.github/actions/test-times
+        with:
+          file: unit-test-times.json
+      - run: npm run test:coverage -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unit-tests-${{ matrix.shard }}
+          path: coverage/shards
+          include-hidden-files: true
+          retention-days: 1
+
+  coverage:
+    name: Unit tests (100% coverage)
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/install-packages
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: unit-tests-*
+          path: coverage/shards
+          merge-multiple: true
+      - run: npx bun scripts/share-tests/src/cli/unit-times-reporter.ts
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: unit-test-times.json
+          key: unit-test-times.json-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # The end-to-end tests are split across the machines in `shard`, evenly by how long each
+  # file took before. Each test file starts from an empty app, so the files can be shared
+  # out freely. A machine lists the files it ran, for the deploy to check that none is missing.
+  e2e:
+    name: End-to-end tests (${{ matrix.shard }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/install-packages
+      - uses: ./.github/actions/install-chromium
+      - uses: ./.github/actions/test-times
+        with:
+          file: e2e-test-times.json
+      - name: Choose this machine's test files
+        run: |
+          npx tsx scripts/share-tests/src/cli/e2e-files.ts ${{ matrix.shard }} ${{ strategy.job-total }} > e2e-files-${{ matrix.shard }}.txt
+          cat e2e-files-${{ matrix.shard }}.txt
+      - name: Playwright
+        run: xargs npm run test:e2e -- < e2e-files-${{ matrix.shard }}.txt
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.shard }}.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-files-${{ matrix.shard }}
+          path: e2e-files-${{ matrix.shard }}.txt
+          overwrite: true
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: blob-report
+          overwrite: true
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report
+          retention-days: 14
+
+  # Counts every machine's end-to-end tests on the run's summary page. The deploy
+  # doesn't wait for it, and it only reports: a failed test fails its own machine.
+  e2e-summary:
+    name: End-to-end test summary
+    needs: e2e
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/install-packages
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-results-*
+          path: blob-report
+          merge-multiple: true
+      - run: npx playwright merge-reports --reporter=./scripts/e2e-results/src/cli/summary-reporter.ts,./scripts/share-tests/src/cli/e2e-times-reporter.ts blob-report
+        env:
+          E2E_RESULT: ${{ needs.e2e.result }}
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main' && needs.e2e.result == 'success'
+        with:
+          path: e2e-test-times.json
+          key: e2e-test-times.json-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # Uploads the build while the tests are still running. --skip-domain leaves the live site
+  # on the version before, so nothing changes for anyone until the deploy job.
+  upload:
+    name: Upload to Vercel
+    needs: quick-checks
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    # The "production" environment holds the deploy secrets. In the repository
+    # settings you can also make it wait for your approval.
+    environment: production
+    outputs:
+      url: ${{ steps.upload.outputs.url }}
+    env:
+      VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: vercel-build
+      - uses: ./.github/actions/link-vercel
+      - name: Unpack the build
+        run: tar -xzf vercel-build.tar.gz
+      - name: vercel deploy
+        id: upload
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --skip-domain --token="$VERCEL_API_TOKEN")
+          echo "url=$url" | tee -a "$GITHUB_OUTPUT"
+
+  # Once everything has passed, puts the uploaded build live.
+  deploy:
+    name: Deploy to Vercel
+    needs: [upload, lint, coverage, e2e]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: true
+    env:
+      VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-files-*
+          path: e2e-files
+          merge-multiple: true
+      - name: Check that every end-to-end test file ran
+        run: diff <(ls e2e/*.spec.ts | sort) <(sort -u e2e-files/*.txt)
+      - uses: ./.github/actions/link-vercel
+      - name: vercel promote
+        run: npx --yes "$VERCEL_CLI" promote "$UPLOADED" --yes --token="$VERCEL_API_TOKEN"
+        env:
+          UPLOADED: ${{ needs.upload.outputs.url }}

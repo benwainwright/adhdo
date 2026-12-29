@@ -1,0 +1,16 @@
+import { GreetingsRepository } from './greetings-repository.ts';
+import type { Database } from './repository.ts';
+import { SessionsRepository } from './sessions-repository.ts';
+import { SettingsRepository } from './settings-repository.ts';
+import { UsersRepository } from './users-repository.ts';
+import { createWithData } from './with-data.ts';
+
+export const createWithAppData = (database: Database) =>
+  createWithData({
+    greetings: new GreetingsRepository(database),
+    settings: new SettingsRepository(database),
+    users: new UsersRepository(database),
+    sessions: new SessionsRepository(database),
+  });
+
+export type WithAppData = ReturnType<typeof createWithAppData>;

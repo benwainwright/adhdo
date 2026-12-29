@@ -1,0 +1,49 @@
+import { greeting, settings as settingsSchema } from '@starter/core';
+import { Hono } from 'hono';
+import { createAccountRoutes } from './accounts/account-routes.ts';
+import {
+  authenticate,
+  findOwner,
+  requireAdmin,
+  requireUserOutsidePublicPaths,
+  type SessionEnvironment,
+} from './accounts/authentication.ts';
+import { createSessionRoutes } from './accounts/session-routes.ts';
+import { requireEtag } from './app/answer-not-modified.ts';
+import { createWithAppData, type WithAppData } from './data/app-data.ts';
+import type { Database } from './data/repository.ts';
+import { SessionsRepository } from './data/sessions-repository.ts';
+import { HttpStatus } from './http-status.ts';
+
+const createWelcomeRoutes = (withData: WithAppData) =>
+  new Hono()
+    .get(
+      '/api/greeting',
+      withData({ read: ['greetings'] }, async ({ greetings }, context) => {
+        const row = await greetings.findGreeting();
+        return row
+          ? context.json(greeting.parse(row), HttpStatus.Ok)
+          : context.json({ error: 'Missing greeting' }, HttpStatus.Unavailable);
+      }),
+    )
+    .get(
+      '/api/settings',
+      withData({ read: ['settings'] }, async ({ settings }, context) => {
+        const row = await settings.findSettings();
+        return row
+          ? context.json(settingsSchema.parse(row), HttpStatus.Ok)
+          : context.json({ error: 'Missing settings' }, HttpStatus.Unavailable);
+      }),
+    );
+
+export function createApp(database: Database, { secure = true }: { secure?: boolean } = {}) {
+  const withData = createWithAppData(database);
+  return new Hono<SessionEnvironment>()
+    .use(authenticate(new SessionsRepository(database)))
+    .use(requireUserOutsidePublicPaths)
+    .use('/api/accounts/*', requireAdmin)
+    .use(requireEtag(process.env['VERCEL_DEPLOYMENT_ID'], findOwner))
+    .route('/', createWelcomeRoutes(withData))
+    .route('/', createSessionRoutes(withData, { secure }))
+    .route('/', createAccountRoutes(withData));
+}

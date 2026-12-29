@@ -1,0 +1,20 @@
+name: Install Chromium
+description: Install the Chromium that Playwright uses, kept between runs for each version of Playwright
+runs:
+  using: composite
+  steps:
+    - name: Find Playwright's version
+      id: playwright
+      shell: bash
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      id: chromium
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+    # GitHub's machines already have the system libraries Chromium needs. Installing them
+    # through Playwright only added fonts for other scripts, for 10 to 50 seconds a machine.
+    - name: Install Playwright's Chromium
+      if: steps.chromium.outputs.cache-hit != 'true'
+      shell: bash
+      run: npx playwright install chromium

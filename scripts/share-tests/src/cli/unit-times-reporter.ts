@@ -1,0 +1,71 @@
+import { branchInfo, range } from '#scripts/share-tests/src/branch-info.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createCoverageMap } from 'istanbul-lib-coverage';
+import { createInstrumenter } from 'istanbul-lib-instrument';
+import { createContext } from 'istanbul-lib-report';
+import { create } from 'istanbul-reports';
+import { z } from 'zod';
+import { findMissing } from '#scripts/share-tests/src/find-missing.ts';
+import { UNIT_TIMES, writeTimes } from '#scripts/share-tests/src/test-times.ts';
+import { sources, tests } from './unit-files.ts';
+
+const functionsKey = 'f';
+const branchesKey = 'b';
+const statementsKey = 's';
+const counts = z.record(z.string(), z.number());
+const branchCounts = z.array(z.number());
+const functionInfo = z.object({ name: z.string(), decl: range, loc: range, line: z.number() });
+const fileCoverage = z.object({
+  path: z.string(),
+  [statementsKey]: counts,
+  [functionsKey]: counts,
+  [branchesKey]: z.record(z.string(), branchCounts),
+  statementMap: z.record(z.string(), range),
+  fnMap: z.record(z.string(), functionInfo),
+  branchMap: z.record(z.string(), branchInfo),
+});
+const report = z.object({
+  test: z.string(),
+  duration: z.number(),
+  coverage: z.record(z.string(), fileCoverage),
+});
+const coverageMap = createCoverageMap({});
+const times = new Map<string, number>();
+const folder = 'coverage/shards';
+for (const name of readdirSync(folder)) {
+  const result = report.parse(JSON.parse(readFileSync(folder + '/' + name, 'utf8')));
+  times.set(result.test, result.duration);
+  for (const file of Object.values(result.coverage)) {
+    if (sources.includes(file.path)) {
+      coverageMap.addFileCoverage(file);
+    }
+  }
+}
+const missing = findMissing({ files: tests, ran: times.keys() });
+if (missing.length > 0) {
+  throw new Error('Missing tests: ' + missing.join(', '));
+}
+writeTimes(UNIT_TIMES, times);
+
+for (const file of sources) {
+  if (coverageMap.files().includes(file)) {
+    continue;
+  }
+
+  const instrumenter = createInstrumenter({
+    esModules: true,
+    parserPlugins: ['typescript', 'jsx', 'importAttributes'],
+  });
+  instrumenter.instrumentSync(readFileSync(file, 'utf8'), file);
+  coverageMap.addFileCoverage(instrumenter.lastFileCoverage());
+}
+const context = createContext({ coverageMap, dir: 'coverage' });
+for (const kind of ['text', 'html', 'json-summary'] as const) {
+  create(kind).execute(context);
+}
+const summary = coverageMap.getCoverageSummary();
+for (const metric of [summary.lines, summary.functions, summary.branches, summary.statements]) {
+  if (metric.covered !== metric.total) {
+    throw new Error('Incomplete coverage');
+  }
+}

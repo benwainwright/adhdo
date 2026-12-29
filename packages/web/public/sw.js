@@ -154,7 +154,7 @@ addEventListener('push', (event) => {
   const message = event.data ? event.data.json() : {};
   event.waitUntil(showBadge(message.badge));
   event.waitUntil(
-    globalThis.registration.showNotification(message.title ?? 'Starter', {
+    globalThis.registration.showNotification(message.title ?? 'ADHDo', {
       body: message.body,
       tag: message.card,
       renotify: true,

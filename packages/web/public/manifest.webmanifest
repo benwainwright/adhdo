@@ -1,7 +1,7 @@
 {
-  "name": "Starter",
-  "short_name": "Starter",
-  "description": "An offline-ready starter app",
+  "name": "ADHDo",
+  "short_name": "ADHDo",
+  "description": "A to-do app designed for people with ADHD",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,8 +1,6 @@
-# AI project template
+# ADHDo
 
-A small React application with a typed Hono API and PostgreSQL. The home page loads its **Welcome** heading with `useSettings()` and **Hello from PostgreSQL** with `useGreeting()`. Each hook reads a separate endpoint with its own repository and ETag. People register and sign in by email, and an administrator approves each account before it can be used.
-
-**To launch a new project**, use GitHub’s **Use this template** button, clone the new repository, then give your agent [BOOTSTRAP.md](BOOTSTRAP.md) there. It will ask you for the app's name. Each copy gets its own Vercel project and Neon database. Until configured, CI runs the checks and skips deployment.
+A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far it holds only the starting point: the home page loads its **Welcome** heading with `useSettings()` and **Hello from PostgreSQL** with `useGreeting()`. Each hook reads a separate endpoint with its own repository and ETag. People register and sign in by email, and an administrator approves each account before it can be used.
 
 ## Run locally
 

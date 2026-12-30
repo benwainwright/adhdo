@@ -5,6 +5,7 @@ import { useFreeTime } from '#src/useFreeTime.ts';
 import { useHomeActions } from '#src/useHomeActions.ts';
 import { useHomeData } from '#src/useHomeData.ts';
 import type { MenuSession } from '#src/useMenuSession.ts';
+import { useSharedCapture } from '#src/useSharedCapture.ts';
 import type { useWelcome } from '#src/useWelcome.ts';
 
 interface HomeRouteProperties {
@@ -16,6 +17,7 @@ interface HomeRouteProperties {
 export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
   const { state, retry } = useHomeData();
   const freeTime = useFreeTime();
+  const start = useSharedCapture();
   const clock = useClock();
   const today = {
     ...useHomeActions(),
@@ -27,5 +29,5 @@ export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
     availability: freeTime.availability,
     commitments: freeTime.today,
   };
-  return <HomePage capture={capture} today={today} />;
+  return <HomePage capture={{ ...capture, start }} today={today} />;
 }

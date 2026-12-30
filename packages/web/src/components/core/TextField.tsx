@@ -8,6 +8,7 @@ interface TextFieldProperties {
   readonly type?: 'email' | 'password' | 'text' | 'date' | 'time' | 'number';
   readonly autoComplete?: 'username' | 'current-password' | 'new-password' | 'off';
   readonly required?: boolean;
+  readonly autoFocus?: boolean;
   readonly minLength?: number;
   readonly maxLength?: number;
   readonly min?: number;

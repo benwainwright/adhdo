@@ -10,6 +10,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {};
+export const Shared: Story = {
+  args: { start: { text: 'A recipe to try https://example.com/soup', isAsked: true } },
+};
 export const Saving: Story = {
   args: { captured: [{ id: '3', text: 'renew passport', status: 'saving' }] },
 };

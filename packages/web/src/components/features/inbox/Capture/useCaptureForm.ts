@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-export function useCaptureForm(add: (text: string) => void) {
-  const [text, setText] = useState('');
+export function useCaptureForm(add: (text: string) => void, start = '') {
+  const [text, setText] = useState(start);
 
   const submit = () => {
     const trimmed = text.trim();

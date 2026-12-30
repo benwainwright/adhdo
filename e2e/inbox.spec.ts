@@ -56,3 +56,18 @@ test('keeps a thought that couldn’t be saved until it can be', async ({ page, 
   await page.goto('/inbox');
   await expect(page.getByRole('button', { name: 'Discard: clean bathroom' })).toBeVisible();
 });
+
+test('keeps something shared from another app only once it’s added', async ({ page, request }) => {
+  await signInAsNewPerson(page, request);
+  await page.goto('/?title=Soup&url=https%3A%2F%2Fexample.com%2Fsoup');
+  const field = page.getByLabel('What’s on your mind?');
+  await expect(field).toHaveValue('Soup https://example.com/soup');
+  await expect(field).toBeFocused();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByText('Saved to your inbox.')).toBeVisible();
+  await page.reload();
+  await expect(field).toHaveValue('');
+  await page.goto('/?capture');
+  await expect(field).toBeFocused();
+});

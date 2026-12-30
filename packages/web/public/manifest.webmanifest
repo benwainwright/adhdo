@@ -8,6 +8,23 @@
   "display_override": ["window-controls-overlay"],
   "background_color": "#f5f5f5",
   "theme_color": "#ffffff",
+  "shortcuts": [
+    {
+      "name": "Add something",
+      "url": "/?capture",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "See the week",
+      "url": "/week",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

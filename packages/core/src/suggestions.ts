@@ -1,3 +1,4 @@
+import type { WeeklyPlan } from './plans.ts';
 import type { Project } from './projects.ts';
 import type { Responsibility } from './responsibilities.ts';
 import type { Task } from './tasks.ts';
@@ -6,9 +7,11 @@ export interface Workload {
   readonly tasks: readonly Task[];
   readonly projects: readonly Project[];
   readonly responsibilities: readonly Responsibility[];
+  readonly plan?: WeeklyPlan | null;
 }
 
 export type Reason =
+  | 'planned'
   | 'hoped'
   | 'deadline'
   | 'matters'

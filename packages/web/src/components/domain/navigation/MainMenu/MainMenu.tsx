@@ -3,6 +3,7 @@ import styles from './MainMenu.module.css';
 
 const PLACES = [
   { to: '/', label: 'Home' },
+  { to: '/week', label: 'Week' },
   { to: '/inbox', label: 'Inbox' },
   { to: '/tasks', label: 'Tasks' },
   { to: '/projects', label: 'Projects' },

@@ -78,6 +78,13 @@
       "when": 1798642776703,
       "tag": "0010_check_ins_and_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798643922834,
+      "tag": "0011_weekly_plans",
+      "breakpoints": true
     }
   ]
 }

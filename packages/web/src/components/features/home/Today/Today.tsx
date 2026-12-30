@@ -1,8 +1,8 @@
 import { findLocalDate } from '@starter/core';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
+import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
 import { CheckIn } from './CheckIn.tsx';
-import { DeadlineRisks } from './DeadlineRisks.tsx';
 import { Menu } from './Menu.tsx';
 import type { TodayData } from './today-actions.ts';
 import styles from './Today.module.css';

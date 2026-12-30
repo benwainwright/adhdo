@@ -14,7 +14,7 @@ export function useCheckInForm({ today, answer, save }: CheckInFormOptions) {
     current: isChanging ? undefined : answer,
     minutes,
     setMinutes,
-    change: () => {
+    startAgain: () => {
       setIsChanging(true);
     },
     choose: (energy: Answer['energy']) => () => {

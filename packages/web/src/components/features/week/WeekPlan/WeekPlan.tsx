@@ -1,0 +1,30 @@
+import { MOST_OBJECTIVES } from '@starter/core';
+import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { Part } from '#src/components/core/Part/Part.tsx';
+import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
+import { formatDay } from '#src/lib/format.ts';
+import { EntryRow } from './EntryRow.tsx';
+import { describeMode } from './mode-options.ts';
+import { Planner } from './Planner.tsx';
+import { useWeekPlan, type WeekPlanOptions } from './useWeekPlan.ts';
+
+export function WeekPlan(options: WeekPlanOptions) {
+  const { week, plan, entries, isPlanning, open, leave, save } = useWeekPlan(options);
+  const planner = { data: options.data, clock: options.clock, week, plan, save, close: leave };
+  const actions = [{ label: 'Change the plan', onPress: open }];
+  return (
+    <Part name="Your week" heading={`The week from ${formatDay(week)}`}>
+      {isPlanning && <Planner {...planner} />}
+      {plan && !isPlanning && (
+        <>
+          <p>{describeMode(plan.mode)}</p>
+          {entries.length === 0 && <p>Nothing planned, on purpose.</p>}
+          <ShortList name="For this week" items={entries} limit={MOST_OBJECTIVES}>
+            {(entry) => <EntryRow entry={entry} />}
+          </ShortList>
+          <ButtonRow name="Your plan" actions={actions} />
+        </>
+      )}
+    </Part>
+  );
+}

@@ -1,6 +1,6 @@
 import type { Clock, Suggestion, SuggestionSource } from '@starter/core';
 import { Card } from '#src/components/core/Card/Card.tsx';
-import { describeSuggestion } from './describe-today.ts';
+import { describeSuggestion } from '#src/components/domain/tasks/describe-suggestion.ts';
 import { ProjectSuggestion } from './ProjectSuggestion.tsx';
 import { ResponsibilitySuggestion } from './ResponsibilitySuggestion.tsx';
 import { TaskSuggestion } from './TaskSuggestion.tsx';

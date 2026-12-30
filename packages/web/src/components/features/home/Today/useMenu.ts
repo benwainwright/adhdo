@@ -1,4 +1,11 @@
-import { chooseMenu, findLocalDate, listCandidates, type Clock } from '@starter/core';
+import {
+  chooseMenu,
+  findCurrentPlan,
+  findLocalDate,
+  findMenuSize,
+  listCandidates,
+  type Clock,
+} from '@starter/core';
 import { useEffect } from 'react';
 import type { MenuSession } from '#src/useMenuSession.ts';
 import type { Answer, TodayActions, TodayData } from './today-actions.ts';
@@ -20,10 +27,13 @@ function findEasier(energy: Answer['energy']) {
 
 export function useMenu({ data, answer, clock, session, actions }: MenuOptions) {
   const { shown, rejected, remember } = session;
+  const today = findLocalDate(clock.now, clock.timeZone);
+  const plan = findCurrentPlan(data.plan ?? null, today);
   const { menu, tooBig } = chooseMenu({
     candidates: listCandidates(data, clock),
     shown,
     rejected,
+    most: findMenuSize(plan?.mode),
     energy: answer.energy,
     minutes: answer.minutes,
   });
@@ -35,7 +45,7 @@ export function useMenu({ data, answer, clock, session, actions }: MenuOptions) 
 
   return {
     menu,
-    today: findLocalDate(clock.now, clock.timeZone),
+    today,
     tooBig: menu.length === 0 && tooBig?.source.kind === 'task' ? tooBig.source.task : undefined,
     takeEasier: easier && (() => void actions.answer({ ...answer, energy: easier })),
     makeSkip: (id: string) => () => {

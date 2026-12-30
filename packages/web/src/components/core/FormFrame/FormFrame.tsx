@@ -8,7 +8,7 @@ interface FormFrameProperties {
   readonly problem: string;
   readonly isSaving: boolean;
   readonly submit: () => Promise<void>;
-  readonly close: () => void;
+  readonly close: (() => void) | undefined;
   readonly children: ReactNode;
 }
 
@@ -29,7 +29,7 @@ export function FormFrame({ name, children, submit, close, ...status }: FormFram
       </p>
       <div className={styles['buttons']}>
         <Button isMain submits label={status.saveLabel} isBusy={status.isSaving} />
-        <Button label="Cancel" onPress={close} />
+        {close && <Button label="Cancel" onPress={close} />}
       </div>
     </form>
   );

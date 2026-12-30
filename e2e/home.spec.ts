@@ -6,7 +6,7 @@ for (const width of [390, 1280]) {
   test(`moves between the pages at ${String(width)}px`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 800 });
     await signInAsNewPerson(page, request);
-    const places = ['Inbox', 'Tasks', 'Projects', 'Responsibilities', 'Settings', 'Home'];
+    const places = ['Week', 'Inbox', 'Tasks', 'Projects', 'Responsibilities', 'Settings', 'Home'];
     for (const name of places) {
       await page.getByRole('link', { name, exact: true }).click();
       await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();

@@ -1,0 +1,23 @@
+import type { Clock, Reason, Suggestion } from '@starter/core';
+import { describeDeadline, describeEffort } from './describe-task.ts';
+
+const REASON_TEXT = new Map<Reason, string>([
+  ['planned', 'You chose this for this week'],
+  ['hoped', 'You were hoping to do this around now'],
+  ['matters', 'This matters a lot to you'],
+  ['step', 'A small step in something bigger'],
+  ['project', 'Moves a project along'],
+  ['age', 'It’s been waiting for a good moment'],
+  ['ready', 'Ready when you are'],
+  ['interval', 'Worth doing again about now'],
+  ['new', 'Worth doing at some point'],
+  ['next-step', 'What’s the next small step?'],
+]);
+
+const describeReason = ({ reason, source }: Suggestion, clock: Clock) =>
+  reason === 'deadline' && source.kind === 'task'
+    ? describeDeadline(source.task, clock)
+    : REASON_TEXT.get(reason);
+
+export const describeSuggestion = (suggestion: Suggestion, clock: Clock) =>
+  [describeReason(suggestion, clock), describeEffort(suggestion)].filter(Boolean).join(' · ');

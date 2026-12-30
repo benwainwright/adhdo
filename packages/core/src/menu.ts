@@ -27,26 +27,35 @@ function findNext(chosen: readonly Candidate[], ranked: readonly Candidate[]) {
   return free.find(({ group }) => chosen.every((other) => other.group !== group)) ?? free[0];
 }
 
-function buildMenu(
-  chosen: readonly Candidate[],
-  ranked: readonly Candidate[],
-): readonly Candidate[] {
-  const next = chosen.length < LONGEST_MENU ? findNext(chosen, ranked) : undefined;
-  return next === undefined ? chosen : buildMenu([...chosen, next], ranked);
+interface Choices {
+  readonly ranked: readonly Candidate[];
+  readonly most: number;
+}
+
+export function buildMenu(chosen: readonly Candidate[], choices: Choices): readonly Candidate[] {
+  const next = chosen.length < choices.most ? findNext(chosen, choices.ranked) : undefined;
+  return next === undefined ? chosen : buildMenu([...chosen, next], choices);
 }
 
 interface MenuOptions extends Capacity {
   readonly candidates: readonly Candidate[];
   readonly shown: readonly string[];
   readonly rejected: readonly string[];
+  readonly most?: number;
 }
 
-export function chooseMenu({ candidates, shown, rejected, ...capacity }: MenuOptions) {
+export function chooseMenu({
+  candidates,
+  shown,
+  rejected,
+  most = LONGEST_MENU,
+  ...capacity
+}: MenuOptions) {
   const offered = candidates.filter(({ id }) => !rejected.includes(id));
   const fitting = offered.filter((candidate) => isWithinCapacity(candidate, capacity));
   const kept = shown.flatMap((id) => fitting.filter((candidate) => candidate.id === id));
   return {
-    menu: capacity.energy === 'rest' ? [] : buildMenu(kept, fitting),
+    menu: capacity.energy === 'rest' ? [] : buildMenu(kept, { ranked: fitting, most }),
     tooBig: offered.find(
       (candidate) => candidate.source.kind === 'task' && !isWithinCapacity(candidate, capacity),
     ),

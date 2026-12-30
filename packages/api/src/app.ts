@@ -16,6 +16,7 @@ import type { Database } from './data/repository.ts';
 import { SessionsRepository } from './data/sessions-repository.ts';
 import { HttpStatus } from './http-status.ts';
 import { createInboxRoutes } from './inbox/inbox-routes.ts';
+import { createPlanRoutes } from './plans/plan-routes.ts';
 import { createProjectRoutes } from './projects/project-routes.ts';
 import { createResponsibilityRoutes } from './responsibilities/responsibility-routes.ts';
 import { createTaskRoutes } from './tasks/task-routes.ts';
@@ -45,5 +46,6 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .route('/', createTaskRoutes(withData))
     .route('/', createProjectRoutes(withData))
     .route('/', createResponsibilityRoutes(withData))
-    .route('/', createCheckInRoutes(withData));
+    .route('/', createCheckInRoutes(withData))
+    .route('/', createPlanRoutes(withData));
 }

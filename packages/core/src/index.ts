@@ -35,6 +35,25 @@ export { findDeadlineRisks } from './deadlines.ts';
 
 export { chooseMenu, LONGEST_MENU, type Capacity } from './menu.ts';
 
+export {
+  findCurrentPlan,
+  findPlanWeek,
+  latestPlan,
+  MODES,
+  MOST_OBJECTIVES,
+  planDetails,
+  planWeek,
+  weeklyPlan,
+  type Mode,
+  type Objective,
+  type PlanDetails,
+  type WeeklyPlan,
+} from './plans.ts';
+
+export { findMenuSize, listPlannedItems, preparePlan, type PlannedItem } from './proposals.ts';
+
+export { listRecentlyFinished } from './review.ts';
+
 export type { Reason, Suggestion, SuggestionSource, Workload } from './suggestions.ts';
 
 export {

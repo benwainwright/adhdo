@@ -1,0 +1,29 @@
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.entry p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.entry p:empty {
+  display: none;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.adding {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.adding > :first-child {
+  width: 100%;
+}

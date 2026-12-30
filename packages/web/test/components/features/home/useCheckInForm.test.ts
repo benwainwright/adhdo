@@ -33,7 +33,7 @@ it('asks again only when the answer is being changed', () => {
   const { result } = renderForm(LOW);
   expect(result.current).toMatchObject({ current: LOW, minutes: '15' });
   act(() => {
-    result.current.change();
+    result.current.startAgain();
   });
   expect(result.current.current).toBeUndefined();
   act(() => {

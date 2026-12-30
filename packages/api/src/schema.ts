@@ -3,9 +3,11 @@ import {
   EFFORTS,
   ENERGIES,
   IMPORTANCES,
+  MODES,
   PROJECT_STATUSES,
   RESPONSIBILITY_STATUSES,
   TASK_STATUSES,
+  type Objective,
 } from '@starter/core';
 import { sql } from 'drizzle-orm';
 import {
@@ -17,6 +19,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
@@ -193,6 +196,23 @@ export const taskEvents = pgTable(
     at: timestamp('at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index('task_events_owner_at').on(table.ownerId, table.at)],
+);
+
+export const weeklyPlans = pgTable(
+  'weekly_plans',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    week: date('week').notNull(),
+    mode: text('mode', { enum: MODES }).notNull(),
+    objectives: jsonb('objectives').$type<Objective[]>().notNull(),
+    reflection: text('reflection').notNull(),
+    version: integer('version').default(1).notNull(),
+    approvedAt: timestamp('approved_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex('weekly_plans_owner_week').on(table.ownerId, table.week)],
 );
 
 export const checkIns = pgTable(

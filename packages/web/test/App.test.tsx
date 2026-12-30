@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DEFAULT_TIME_ZONE, findLocalDate } from '@starter/core';
+import { DEFAULT_TIME_ZONE, findLocalDate, findPlanWeek } from '@starter/core';
 import { afterEach, expect, it, vi } from 'bun:test';
 import { fetchApi } from '#src/client.ts';
 import { App } from '#src/App.tsx';
@@ -14,6 +14,7 @@ const SIGNED_IN = {
   'GET /api/tasks': [{ tasks: [PASSPORT] }],
   'GET /api/tasks/finished': [{ tasks: [] }],
   'GET /api/check-ins/latest': [{ checkIn: null }],
+  'GET /api/plans/latest': [{ plan: null }],
   'GET /api/projects': [{ projects: [SHELVES] }],
   'GET /api/responsibilities': [{ responsibilities: [CLEANING] }],
 } satisfies Parameters<typeof stubApi>[0];
@@ -84,6 +85,16 @@ it('suggests something that fits after asking about energy', async () => {
   await userEvent.click(low);
   expect(await screen.findByRole('region', { name: 'What might fit' })).toBeVisible();
   expect(await screen.findByRole('heading', { name: 'Renew passport' })).toBeVisible();
+});
+
+it('approves a plan for the week, with a reminder of what is in the inbox', async () => {
+  const week = findPlanWeek(findLocalDate(new Date(), DEFAULT_TIME_ZONE));
+  stubApi({ ...SIGNED_IN, [`PUT /api/plans/${week}`]: [{}] });
+  render(<App />);
+  await visit('Week');
+  expect(await screen.findByText(/^One thing is waiting to be sorted/)).toBeVisible();
+  await press('That’s my week');
+  expect(await screen.findByText(/^That’s your week/)).toBeVisible();
 });
 
 it('turns something from the inbox into a task', async () => {

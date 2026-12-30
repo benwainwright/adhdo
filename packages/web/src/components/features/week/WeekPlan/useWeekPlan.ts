@@ -1,0 +1,30 @@
+import {
+  findCurrentPlan,
+  findLocalDate,
+  findPlanWeek,
+  type Clock,
+  type WeeklyPlan,
+} from '@starter/core';
+import { useAdding } from '#src/useAdding.ts';
+import { listPlanned, type WeekData } from './list-entries.ts';
+
+export interface WeekPlanOptions {
+  readonly data: WeekData;
+  readonly clock: Clock;
+  readonly savePlan: (plan: WeeklyPlan) => Promise<'saved' | 'failed'>;
+}
+
+export function useWeekPlan({ data, clock, savePlan }: WeekPlanOptions) {
+  const { isAdding, open, leave, save } = useAdding(savePlan);
+  const today = findLocalDate(clock.now, clock.timeZone);
+  const plan = findCurrentPlan(data.plan ?? null, today);
+  return {
+    week: findPlanWeek(today),
+    plan,
+    entries: plan ? listPlanned(plan, data) : [],
+    isPlanning: isAdding || plan === undefined,
+    open,
+    leave: plan && leave,
+    save,
+  };
+}

@@ -1,0 +1,49 @@
+import { MOST_OBJECTIVES } from '@starter/core';
+import { Button } from '#src/components/core/Button.tsx';
+import { SelectField } from '#src/components/core/SelectField.tsx';
+import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
+import { EntryRow } from './EntryRow.tsx';
+import type { usePlanner } from './usePlanner.ts';
+import styles from './WeekPlan.module.css';
+
+interface PlannerChoicesProperties {
+  readonly planner: ReturnType<typeof usePlanner>;
+}
+
+function PlannerExtras({ planner }: PlannerChoicesProperties) {
+  const { choices, wanted, setWanted, addWanted } = planner;
+  const options = [
+    { value: '', label: 'Choose something' },
+    ...choices.map(({ id, title }) => ({ value: id, label: title })),
+  ];
+  const field = { label: 'Something else you’d like to do', value: wanted, onChange: setWanted };
+  return choices.length === 0 ? null : (
+    <div className={styles['adding']}>
+      <SelectField {...field} options={options} />
+      <Button label="Add to the week" onPress={addWanted} />
+    </div>
+  );
+}
+
+export function PlannerChoices({ planner }: PlannerChoicesProperties) {
+  const { chosen, leaveOut } = planner;
+  return (
+    <>
+      {chosen.length === 0 && <p>Nothing planned. An empty week is fine too.</p>}
+      <ShortList name="For this week" items={chosen} limit={MOST_OBJECTIVES}>
+        {(entry) => (
+          <EntryRow entry={entry}>
+            <Button
+              label="Leave out"
+              description={`Leave out: ${entry.title}`}
+              onPress={() => {
+                leaveOut(entry.id);
+              }}
+            />
+          </EntryRow>
+        )}
+      </ShortList>
+      <PlannerExtras planner={planner} />
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 import { CheckInsRepository } from './check-ins-repository.ts';
 import { CompletionsRepository } from './completions-repository.ts';
 import { InboxRepository } from './inbox-repository.ts';
+import { PlansRepository } from './plans-repository.ts';
 import { ProjectsRepository } from './projects-repository.ts';
 import type { Database } from './repository.ts';
 import { ResponsibilitiesRepository } from './responsibilities-repository.ts';
@@ -21,6 +22,7 @@ export const createWithAppData = (database: Database) =>
     responsibilities: new ResponsibilitiesRepository(database),
     completions: new CompletionsRepository(database),
     checkIns: new CheckInsRepository(database),
+    plans: new PlansRepository(database),
   });
 
 export type WithAppData = ReturnType<typeof createWithAppData>;

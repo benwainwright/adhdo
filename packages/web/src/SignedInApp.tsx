@@ -7,6 +7,7 @@ import { ProjectsRoute } from './routes/ProjectsRoute.tsx';
 import { ResponsibilitiesRoute } from './routes/ResponsibilitiesRoute.tsx';
 import { SettingsRoute, type SettingsRouteProperties } from './routes/SettingsRoute.tsx';
 import { FinishedTasksRoute, TasksRoute } from './routes/TasksRoute.tsx';
+import { WeekRoute } from './routes/WeekRoute.tsx';
 import { useInbox } from './useInbox.ts';
 import { useMenuSession } from './useMenuSession.ts';
 
@@ -19,9 +20,11 @@ function AppRoutes(session: SettingsRouteProperties) {
     saveAgain: (item: Parameters<typeof saveAgain>[0]) => void saveAgain(item),
   };
   const inbox = <InboxRoute capture={capture} state={state} retry={retry} />;
+  const inboxCount = state.kind === 'ready' ? state.data.length : 0;
   return (
     <Routes>
       <Route path="/" element={<HomeRoute capture={capture} session={useMenuSession()} />} />
+      <Route path="/week" element={<WeekRoute inboxCount={inboxCount} />} />
       <Route path="/inbox" element={inbox} />
       <Route path="/tasks" element={<TasksRoute />} />
       <Route path="/tasks/finished" element={<FinishedTasksRoute />} />

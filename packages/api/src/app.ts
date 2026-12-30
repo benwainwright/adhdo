@@ -1,5 +1,6 @@
 import { settings as settingsSchema } from '@starter/core';
 import { Hono } from 'hono';
+import { createAccessKeyRoutes } from './access-keys/access-key-routes.ts';
 import { createAccountRoutes } from './accounts/account-routes.ts';
 import {
   authenticate,
@@ -17,6 +18,7 @@ import type { Database } from './data/repository.ts';
 import { createEngagementRoutes, rememberActivity } from './engagement/engagement-routes.ts';
 import { HttpStatus } from './http-status.ts';
 import { createInboxRoutes } from './inbox/inbox-routes.ts';
+import { createMcpRoutes } from './mcp/mcp-routes.ts';
 import { createPlanRoutes } from './plans/plan-routes.ts';
 import { createPreferenceRoutes } from './preferences/preference-routes.ts';
 import { createProjectRoutes } from './projects/project-routes.ts';
@@ -42,8 +44,8 @@ export interface AppOptions extends ReminderOptions {
 export function createApp(database: Database, { secure = true, ...reminders }: AppOptions = {}) {
   const data = createAppData(database);
   const withData = createWithAppData(data);
-  return new Hono<SessionEnvironment>()
-    .use(authenticate(data.sessions))
+  const app = new Hono<SessionEnvironment>()
+    .use(authenticate(data))
     .use(requireUserOutsidePublicPaths)
     .use('/api/accounts/*', requireAdmin)
     .use(rememberActivity(data.engagement))
@@ -51,6 +53,7 @@ export function createApp(database: Database, { secure = true, ...reminders }: A
     .route('/', createSettingsRoutes(withData))
     .route('/', createSessionRoutes(withData, { secure }))
     .route('/', createAccountRoutes(withData))
+    .route('/', createAccessKeyRoutes(withData))
     .route('/', createInboxRoutes(withData))
     .route('/', createTaskRoutes(withData))
     .route('/', createProjectRoutes(withData))
@@ -61,4 +64,9 @@ export function createApp(database: Database, { secure = true, ...reminders }: A
     .route('/', createPreferenceRoutes(withData))
     .route('/', createCalendarRoutes(withData, { secure, source: reminders.calendar }))
     .route('/', createReminderRoutes({ data, withData }, reminders));
+  app.route(
+    '/',
+    createMcpRoutes((request) => app.fetch(request)),
+  );
+  return app;
 }

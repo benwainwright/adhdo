@@ -7,11 +7,15 @@ import {
   type InboxOutcome,
 } from '@starter/core';
 import { Hono, type Context } from 'hono';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { findOwner, type SessionEnvironment } from '#src/accounts/authentication.ts';
 import { validateJsonBody, type JsonContext } from '#src/app/json-body.ts';
 import { readPathId } from '#src/app/path-id.ts';
 import type { WithAppData } from '#src/data/app-data.ts';
 import { HttpStatus } from '#src/http-status.ts';
+
+const captureOnce = capture.extend({ id: z.uuid().default(() => randomUUID()) });
 
 const listWith = (withData: WithAppData, state: 'unprocessed' | 'note') =>
   withData({ read: ['inbox'] }, async ({ inbox }, context: Context<SessionEnvironment>) => {
@@ -56,5 +60,5 @@ export const createInboxRoutes = (withData: WithAppData) =>
   new Hono()
     .get('/api/inbox', listWith(withData, 'unprocessed'))
     .get('/api/notes', listWith(withData, 'note'))
-    .post('/api/inbox', validateJsonBody(capture), saveWith(withData))
+    .post('/api/inbox', validateJsonBody(captureOnce), saveWith(withData))
     .put('/api/inbox/:id/outcome', validateJsonBody(inboxOutcome), updateOutcomeWith(withData));

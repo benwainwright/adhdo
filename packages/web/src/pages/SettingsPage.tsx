@@ -8,6 +8,10 @@ import {
   type AccountListProperties,
 } from '#src/components/features/accounts/AccountList/AccountList.tsx';
 import {
+  AccessKeys,
+  type AccessKeysProperties,
+} from '#src/components/features/settings/AccessKeys/AccessKeys.tsx';
+import {
   CalendarConnection,
   type CalendarConnectionProperties,
 } from '#src/components/features/settings/CalendarConnection/CalendarConnection.tsx';
@@ -34,11 +38,12 @@ interface SettingsPageProperties {
     readonly form: PreferencesFormProperties;
   }>;
   readonly retry: () => void;
+  readonly keys: AccessKeysProperties;
   readonly accounts: AccountListProperties | undefined;
 }
 
 export function SettingsPage(properties: SettingsPageProperties) {
-  const { person, reminders, calendar, preferences, retry, accounts } = properties;
+  const { person, reminders, calendar, preferences, retry, keys, accounts } = properties;
   return (
     <main>
       <h1>Settings</h1>
@@ -55,6 +60,7 @@ export function SettingsPage(properties: SettingsPageProperties) {
           <LoadStatus kind={preferences.kind} what="your preferences" retry={retry} />
         </div>
       )}
+      <AccessKeys {...keys} />
       {accounts && <AccountList {...accounts} />}
     </main>
   );

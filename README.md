@@ -69,6 +69,15 @@ Production needs three environment variables. Without them the app works, and **
 
 In the same Google Cloud project, turn on the Google Calendar API, and give the client the redirect URI `https://<production host>/api/calendar/callback`. While the OAuth app’s status is **Testing**, Google ends each connection after seven days, so publish it. The local server uses a fake calendar with one event, so it needs none of this.
 
+## Keys for other apps
+
+Under **Settings**, people can create a key that lets another app act for them. The key is shown once, only its hash is stored, and it stops working when it is removed. [is-key-allowed.ts](packages/api/src/access-keys/is-key-allowed.ts) lists what each kind of key can reach. No key can approve a weekly plan, or reach accounts, preferences, the calendar or other keys.
+
+- **For a phone shortcut.** A key that can only add to the inbox works with `POST /api/inbox`, the header `Authorization: Bearer <key>` and a JSON body such as `{ "text": "book dentist" }`. In the iPhone’s Shortcuts app, use **Ask for Input** or **Dictate Text**, then **Get Contents of URL**.
+- **For an assistant.** The MCP server at `/api/mcp` offers each kind of change as a tool. In Claude Code, run `claude mcp add --transport http adhdo https://<production host>/api/mcp --header "Authorization: Bearer <key>"`. Clients that can only sign in with OAuth can’t connect yet.
+
+When you add or change a route for the inbox, tasks, projects or responsibilities, update its tool in `packages/api/src/mcp/tools`. A test fails for a route that has neither a tool nor a reason not to have one.
+
 ## Declaring route data
 
 Register repository instances once with `createWithData`. Install `requireEtag` after authentication and authorisation. Each handler gets only the repositories it declares as its first argument, followed by the Hono context. When responses differ by user, pass `requireEtag` a function that returns the authenticated user's ID, as `createApp` does with `findOwner`. Without it, two users of one browser can share a cached response.

@@ -1,5 +1,6 @@
 import type { Account } from '@starter/core';
 import { SettingsPage } from '#src/pages/SettingsPage.tsx';
+import { useAccessKeys } from '#src/useAccessKeys.ts';
 import { useAccounts } from '#src/useAccounts.ts';
 import { useCalendarSettings } from '#src/useCalendarSettings.ts';
 import { useDeviceReminders } from '#src/useDeviceReminders.ts';
@@ -19,6 +20,7 @@ export function SettingsRoute({ user, hasFailedToSignOut, signOut }: SettingsRou
       {...usePreferenceSettings()}
       person={{ email: user.email, hasFailedToSignOut, signOut: () => void signOut() }}
       reminders={useDeviceReminders()}
+      keys={useAccessKeys()}
       calendar={useCalendarSettings()}
       accounts={isAdmin ? { ...accounts, approve: (account) => void approve(account) } : undefined}
     />

@@ -10,6 +10,19 @@ export const recordId = z.uuid();
 export const settings = z.object({ heading: z.string().trim().min(1) });
 
 export {
+  accessKey,
+  accessKeyList,
+  createdAccessKey,
+  KEY_ACCESS,
+  keyAccess,
+  LONGEST_KEY_NAME,
+  newAccessKey,
+  type AccessKey,
+  type KeyAccess,
+  type NewAccessKey,
+} from './access-keys.ts';
+
+export {
   account,
   accountList,
   credentials,

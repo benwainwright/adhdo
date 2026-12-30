@@ -14,6 +14,7 @@ const SIGNED_IN = {
   'GET /api/engagement': [{ lastActiveAt: null }],
   'GET /api/preferences': [preferences.parse({})],
   'GET /api/push': [{ publicKey: null, devices: [] }],
+  'GET /api/access-keys': [{ keys: [] }],
   'GET /api/calendar': [{ kind: 'unavailable', checkedAt: null, busy: [] }],
   'GET /api/tasks': [{ tasks: [{ ...PASSPORT, consideredAt: new Date().toISOString() }] }],
   'GET /api/tasks/finished': [{ tasks: [] }],

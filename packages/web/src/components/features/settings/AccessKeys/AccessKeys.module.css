@@ -1,0 +1,31 @@
+.keys {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+}
+
+.about p,
+.created p {
+  margin: 0;
+}
+
+.created {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.secret {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

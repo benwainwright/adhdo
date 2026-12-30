@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { USUAL_PREFERENCES } from '@starter/core';
 import { fn } from 'storybook/test';
 import { SettingsPage } from '#src/pages/SettingsPage.tsx';
+import { KEYS } from '#stories/sample-keys.ts';
 import { CLOCK } from '#stories/sample-data.ts';
 
 const notice = { text: '' };
@@ -34,6 +35,7 @@ const meta = {
       },
     },
     retry: fn(),
+    keys: KEYS,
     accounts: undefined,
   },
 } satisfies Meta<typeof SettingsPage>;

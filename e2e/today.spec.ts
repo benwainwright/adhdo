@@ -11,19 +11,42 @@ interface Example {
   readonly energy?: string;
   readonly importance?: string;
   readonly deadline?: string;
+  readonly minutes?: string;
 }
 
 const addTask = async (page: Page, { title, ...details }: Example) => {
-  const { energy = 'unknown', importance = 'normal', deadline = '' } = details;
+  const { energy = 'unknown', importance = 'normal', deadline = '', minutes = '' } = details;
   await page.getByRole('button', { name: 'New task' }).click();
   await page.getByLabel('Title').fill(title);
   await page.getByText('More details (optional)').click();
+  await page.getByLabel('Minutes it might take').fill(minutes);
   await page.getByLabel('Energy it needs').selectOption(energy);
   await page.getByLabel('How much it matters').selectOption(importance);
   await page.getByLabel('Deadline date').fill(deadline);
   await page.getByRole('button', { name: 'Save task' }).click();
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
 };
+
+test('suggests only as much as fits the time together', async ({ page, request }) => {
+  await startMeasuring(page);
+  await signInAsNewPerson(page, request);
+  await visit(page, 'Tasks');
+  await addTask(page, { title: 'Empty the bins', minutes: '10', importance: 'high' });
+  await addTask(page, { title: 'Have sofa cleaned', minutes: '15' });
+  await addTask(page, { title: 'Refill plant bottles', minutes: '2' });
+
+  await visit(page, 'Home');
+  await page.getByLabel('Time you’d like to spend').selectOption('15');
+  await page.getByRole('button', { name: 'Low', exact: true }).click();
+  const suggestions = page.getByRole('region', { name: 'What might fit' }).getByRole('listitem');
+  await expect(suggestions).toHaveText([/Empty the bins/, /Refill plant bottles/]);
+
+  await page.getByRole('button', { name: 'Show another: Empty the bins' }).click();
+  await expect(suggestions).toHaveText([/Refill plant bottles/]);
+  await page.getByRole('button', { name: 'Show another: Refill plant bottles' }).click();
+  await expect(suggestions).toHaveText([/Have sofa cleaned/]);
+  await stopMeasuring(page);
+});
 
 for (const width of [390, 1280]) {
   test(`suggests a little that fits at ${String(width)}px`, async ({ page, request }) => {

@@ -53,6 +53,28 @@ it.each([
   expect(choose({ tasks: SIZES }, choices)).toEqual({ menu: [...menu], tooBig });
 });
 
+const EVENING = [
+  makeTask('bins', { effort: 'low', estimateMinutes: 10, importance: 'high' }),
+  makeTask('sofa', { effort: 'low', estimateMinutes: 15 }),
+  makeTask('plants', { effort: 'low', estimateMinutes: 2 }),
+];
+
+it.each([
+  { choices: { minutes: 15 }, menu: ['bins', 'plants'] },
+  { choices: { minutes: 27 }, menu: ['bins', 'sofa', 'plants'] },
+  { choices: { minutes: 60, freeMinutes: 15 }, menu: ['bins', 'plants'] },
+  { choices: { minutes: 15, rejected: ['bins', 'plants'] }, menu: ['sofa'] },
+  { choices: { minutes: 15, shown: ['plants', 'bins', 'sofa'] }, menu: ['plants', 'bins'] },
+  { choices: { energy: 'low' }, menu: ['bins', 'sofa', 'plants'] },
+] as const)('fits everything on the menu into the time together: $choices', ({ choices, menu }) => {
+  expect(choose({ tasks: EVENING }, choices).menu).toEqual([...menu]);
+});
+
+it('still offers something with no estimate when the time is spoken for', () => {
+  const tasks = [...EVENING, makeTask('unsized', { effort: 'low' })];
+  expect(choose({ tasks }, { minutes: 12 }).menu).toEqual(['bins', 'plants', 'unsized']);
+});
+
 it.each([
   { energy: 'high', menu: ['big step'] },
   { energy: 'medium', menu: ['middling step'] },

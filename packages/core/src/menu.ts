@@ -39,13 +39,30 @@ function findNext(chosen: readonly Candidate[], ranked: readonly Candidate[]) {
   return free.find(({ group }) => chosen.every((other) => other.group !== group)) ?? free[0];
 }
 
+function addMinutes(candidates: readonly Candidate[]) {
+  let total = 0;
+  for (const { estimateMinutes } of candidates) {
+    total += estimateMinutes ?? 0;
+  }
+  return total;
+}
+
+const findTimeTogether = ({ minutes, freeMinutes = Infinity }: Capacity) =>
+  Math.min(minutes ?? Infinity, freeMinutes);
+
+const keepWithin = (candidates: readonly Candidate[], minutes: number) =>
+  candidates.filter((_candidate, index) => addMinutes(candidates.slice(0, index + 1)) <= minutes);
+
 interface Choices {
   readonly ranked: readonly Candidate[];
   readonly most: number;
+  readonly minutes?: number;
 }
 
 export function buildMenu(chosen: readonly Candidate[], choices: Choices): readonly Candidate[] {
-  const next = chosen.length < choices.most ? findNext(chosen, choices.ranked) : undefined;
+  const { ranked, most, minutes = Infinity } = choices;
+  const affordable = ranked.filter((candidate) => addMinutes([...chosen, candidate]) <= minutes);
+  const next = chosen.length < most ? findNext(chosen, affordable) : undefined;
   return next === undefined ? chosen : buildMenu([...chosen, next], choices);
 }
 
@@ -66,9 +83,10 @@ export function chooseMenu({
   const offered = candidates.filter(({ id }) => !rejected.includes(id));
   const fitting = offered.filter((candidate) => isWithinCapacity(candidate, capacity));
   const kept = shown.flatMap((id) => fitting.filter((candidate) => candidate.id === id));
+  const minutes = findTimeTogether(capacity);
+  const choices = { ranked: sortByEnergyUse(fitting), most, minutes };
   return {
-    menu:
-      capacity.energy === 'rest' ? [] : buildMenu(kept, { ranked: sortByEnergyUse(fitting), most }),
+    menu: capacity.energy === 'rest' ? [] : buildMenu(keepWithin(kept, minutes), choices),
     tooBig: offered.find(
       (candidate) => candidate.source.kind === 'task' && !isWithinCapacity(candidate, capacity),
     ),

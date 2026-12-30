@@ -43,10 +43,28 @@ describe('routine reminders', () => {
     expect(listKeys(SUNDAY, { preferences: choose({ weeklyDay: null }) })).toEqual([]);
   });
 
+  it('offers the same weekly reminder for a few days, until the week is planned', () => {
+    const monday = '2027-01-04T18:05:00Z';
+    const wednesday = '2027-01-06T18:05:00Z';
+    expect(listKeys(monday)).toEqual(['weekly:2027-01-03']);
+    expect(listKeys(wednesday)).toEqual(['weekly:2027-01-03']);
+    expect(listKeys(wednesday, { plannedWeek: '2027-01-04' })).toEqual([]);
+    expect(listKeys('2027-01-08T18:05:00Z')).toEqual([]);
+    expect(listKeys(monday, { preferences: choose({ weeklyDay: null }) })).toEqual([]);
+  });
+
+  it('never moves the weekly reminder onto a day with a check-in of its own', () => {
+    expect(listKeys('2027-01-05T18:05:00Z')).toEqual([]);
+    const busier = choose({ inboxDay: 'monday', inboxTime: '18:00' });
+    expect(listKeys('2027-01-04T18:05:00Z', { preferences: busier })).toEqual([]);
+    const together = choose({ inboxDay: 'sunday' });
+    expect(listKeys(SUNDAY, { preferences: together })).toEqual(['weekly:2027-01-03']);
+  });
+
   it('asks about energy midweek, unless that has been answered today', () => {
     expect(listKeys(TUESDAY)).toEqual(['midweek:2027-01-05']);
     expect(listKeys('2027-01-07T19:05:00Z')).toEqual(['midweek:2027-01-07']);
-    expect(listKeys('2027-01-06T19:05:00Z')).toEqual([]);
+    expect(listKeys('2027-01-06T19:05:00Z', { plannedWeek: '2027-01-04' })).toEqual([]);
     expect(listKeys(TUESDAY, { checkedInOn: '2027-01-05' })).toEqual([]);
   });
 

@@ -28,6 +28,7 @@ export interface Reminder {
 }
 
 const ROUTINE_MS = 10_800_000;
+const DAYS_TO_OFFER_WEEKLY = 4;
 const DAYS_IN_INBOX = 2;
 const ABSENCES_BEFORE_LAST_INVITATION = 3;
 
@@ -95,16 +96,26 @@ function findRestartKey({ lastActiveAt, preferences, clock }: ReminderFacts) {
   return `restart:${lastDay}:${isLast ? '2' : '1'}`;
 }
 
+function findWeeklyDate({ weeklyDay }: Preferences, today: string) {
+  const recentDays = Array.from({ length: DAYS_TO_OFFER_WEEKLY }, (_day, ago) =>
+    addDays(today, -ago),
+  );
+  return recentDays.find((date) => isWeekday(date, weeklyDay));
+}
+
 function listSchedule({ preferences: chosen, clock }: ReminderFacts) {
   const today = findToday(clock);
   const isMidweek =
     isWeekday(today, chosen.firstMidweekDay) || isWeekday(today, chosen.secondMidweekDay);
+  const isInbox = isWeekday(today, chosen.inboxDay);
+  const weeklyDate = findWeeklyDate(chosen, today);
+  const isWeekly = weeklyDate === today || (weeklyDate !== undefined && !isMidweek && !isInbox);
   return [
-    { kind: 'deadline', isDay: true, time: chosen.deadlineTime },
-    { kind: 'restart', isDay: true, time: chosen.midweekTime },
-    { kind: 'weekly', isDay: isWeekday(today, chosen.weeklyDay), time: chosen.weeklyTime },
-    { kind: 'midweek', isDay: isMidweek, time: chosen.midweekTime },
-    { kind: 'inbox', isDay: isWeekday(today, chosen.inboxDay), time: chosen.inboxTime },
+    { kind: 'deadline', isDay: true, time: chosen.deadlineTime, date: today },
+    { kind: 'restart', isDay: true, time: chosen.midweekTime, date: today },
+    { kind: 'weekly', isDay: isWeekly, time: chosen.weeklyTime, date: weeklyDate },
+    { kind: 'midweek', isDay: isMidweek, time: chosen.midweekTime, date: today },
+    { kind: 'inbox', isDay: isInbox, time: chosen.inboxTime, date: today },
   ] as const;
 }
 
@@ -114,10 +125,10 @@ export function listReminders(facts: ReminderFacts): Reminder[] {
   const midnight = findInstant({ date: addDays(date, 1), time: '00:00' }, timeZone);
   return listSchedule(facts)
     .filter(({ isDay }) => isDay)
-    .map(({ kind, time }) => {
+    .map(({ kind, time, date: firstOffered }) => {
       const startsAt = findInstant({ date, time }, timeZone);
       const routineEnd = new Date(startsAt.getTime() + ROUTINE_MS);
-      const key = kind === 'restart' ? findRestartKey(facts) : `${kind}:${date}`;
+      const key = kind === 'restart' ? findRestartKey(facts) : `${kind}:${String(firstOffered)}`;
       return { kind, key, startsAt, expiresAt: kind === 'deadline' ? midnight : routineEnd };
     })
     .filter(({ startsAt, expiresAt }) => startsAt <= now && now < expiresAt)

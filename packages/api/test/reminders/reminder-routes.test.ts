@@ -117,7 +117,13 @@ it(
       const cookie = await cookieFor(ADMIN);
       await send('/api/push/devices', { method: 'POST', cookie, body: PHONE });
       const anyTime = { deadlineTime: '00:00', quietFrom: '00:00', quietUntil: '00:00' };
-      const body = preferences.parse(anyTime);
+      const onlyDeadlines = {
+        weeklyDay: null,
+        firstMidweekDay: null,
+        secondMidweekDay: null,
+        inboxDay: null,
+      };
+      const body = preferences.parse({ ...anyTime, ...onlyDeadlines });
       await send('/api/preferences', { method: 'PUT', cookie, body });
       const dueDate = findLocalDate(new Date(), DEFAULT_TIME_ZONE);
       const task = newTask.parse({ id: PHONE.id, title: 'File tax return', dueDate });

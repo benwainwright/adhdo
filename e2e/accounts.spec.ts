@@ -1,13 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signIn } from './sign-in.ts';
-
-async function expectNoViolations(page: Page) {
-  const report = await new AxeBuilder({ page }).analyze();
-  expect(report.violations).toEqual([]);
-}
 
 for (const width of [390, 1280]) {
   test(`only lets someone in once the administrator approves them at ${String(width)}px`, async ({
@@ -19,11 +14,11 @@ for (const width of [390, 1280]) {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
-    await expectNoViolations(page);
+    await expectAccessible(page);
     await page.getByRole('button', { name: 'Create an account' }).click();
     await page.getByLabel('Email').fill(ada.email);
     await page.getByLabel('Password').fill(ada.password);
-    await expectNoViolations(page);
+    await expectAccessible(page);
     await page.getByLabel('Password').press('Enter');
     await expect(page.getByText('Thanks for registering.')).toBeVisible();
 
@@ -33,20 +28,21 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
     await signIn(page);
+    await page.getByRole('link', { name: 'Settings' }).click();
     const approve = page.getByRole('button', { name: `Approve ${ada.email}` });
     await expect(approve).toBeVisible();
-    await expectNoViolations(page);
+    await expectAccessible(page);
     await approve.click();
     await expect(page.getByText(`${ada.email} can now sign in.`)).toBeVisible();
     await expect(approve).toBeHidden();
     await page.getByRole('button', { name: 'Sign out' }).click();
 
     await signIn(page, ada);
-    await expect(page.getByText('Hello from PostgreSQL')).toBeVisible();
+    await page.getByRole('link', { name: 'Settings' }).click();
     await expect(page.getByText(ada.email)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Accounts' })).toBeHidden();
     await page.reload();
-    await expect(page.getByText('Hello from PostgreSQL')).toBeVisible();
+    await expect(page.getByText(ada.email)).toBeVisible();
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await stopMeasuring(page);

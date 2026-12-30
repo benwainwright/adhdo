@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { REVALIDATE_CACHE_CONTROL } from '@starter/core';
-import type { Context, Handler, MiddlewareHandler } from 'hono';
+import type { Context, MiddlewareHandler } from 'hono';
 import { matchedRoutes } from 'hono/route';
 import { HttpStatus } from '#src/http-status.ts';
 
@@ -12,7 +12,7 @@ const passThrough: MiddlewareHandler = async (_context, next) => next();
 
 const uncached = new WeakSet<object>();
 
-export function declarePolicy<Route extends Handler>(declaration: Route, generate?: Generator) {
+export function declarePolicy<Route extends object>(declaration: Route, generate?: Generator) {
   if (!generate) {
     uncached.add(declaration);
     return declaration;

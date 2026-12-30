@@ -4,7 +4,15 @@ import { expect, it } from 'bun:test';
 import { migratedDatabase } from '#test/support/migrated-database.ts';
 import { dataVersion, greetings } from '#src/schema.ts';
 
-const UNCHANGED = { settings: 1, greetings: 0, users: 0, sessions: 0, inbox_items: 0 };
+const UNCHANGED = {
+  settings: 1,
+  greetings: 0,
+  users: 0,
+  sessions: 0,
+  inbox_items: 0,
+  tasks: 0,
+  task_events: 0,
+};
 
 it('keeps the singleton constraint in the schema used for future migrations', () => {
   expect(getTableConfig(dataVersion).checks.map((check) => check.name)).toContain(

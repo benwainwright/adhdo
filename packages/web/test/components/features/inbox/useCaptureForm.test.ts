@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'bun:test';
-import { useCaptureForm } from '#src/components/features/inbox/Inbox/useCaptureForm.ts';
+import { useCaptureForm } from '#src/components/features/inbox/Capture/useCaptureForm.ts';
 
 it('hands over the text and clears the field for the next one', () => {
   const add = vi.fn();

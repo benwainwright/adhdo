@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { newTask } from './tasks.ts';
 
 export const LONGEST_CAPTURE = 2000;
 
@@ -16,3 +17,11 @@ export const inboxItem = z.object({
 export type InboxItem = z.infer<typeof inboxItem>;
 
 export const inboxList = z.object({ items: z.array(inboxItem) });
+
+export const inboxOutcome = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('unprocessed') }),
+  z.object({ kind: z.literal('note') }),
+  z.object({ kind: z.literal('discarded') }),
+  z.object({ kind: z.literal('task'), task: newTask }),
+]);
+export type InboxOutcome = z.infer<typeof inboxOutcome>;

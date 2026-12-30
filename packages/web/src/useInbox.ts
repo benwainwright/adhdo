@@ -2,8 +2,8 @@ import { inboxList, type Capture } from '@starter/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { client } from './client.ts';
-import type { CapturedItem } from './components/features/inbox/Inbox/CapturedRow.tsx';
-import type { InboxState } from './components/features/inbox/Inbox/Inbox.tsx';
+import type { CapturedItem } from './components/features/inbox/Capture/CapturedRow.tsx';
+import { toLoadable } from './toLoadable.ts';
 
 const SAVED = 'Saved to your inbox.';
 const NOT_SAVED = 'Couldn’t save that. It’s still here, so you can try again.';
@@ -39,15 +39,13 @@ export function useInbox() {
     setCaptured((current) => withItem(current, { ...item, status }));
     setNotice(status === 'saved' ? SAVED : NOT_SAVED);
     if (status === 'saved') {
-      void inbox.refetch();
+      await inbox.refetch();
     }
   };
 
   const listed = new Set(inbox.data?.map(({ id }) => id));
-  const unloaded: InboxState = { kind: inbox.isPending ? 'loading' : 'failed' };
-  const state: InboxState = inbox.data ? { kind: 'ready', items: inbox.data } : unloaded;
   return {
-    state,
+    state: toLoadable(inbox),
     captured: captured.filter(({ id }) => !listed.has(id)),
     notice,
     retry: () => void inbox.refetch(),

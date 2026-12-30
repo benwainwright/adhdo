@@ -1,0 +1,33 @@
+.more {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding-top: 1rem;
+}
+
+.group {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #c9d2d9;
+  border-radius: 0.5rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.hint {
+  margin: 0;
+  color: #4a5b69;
+  font-size: 0.95rem;
+}
+
+.summary {
+  min-height: 2rem;
+  cursor: pointer;
+}

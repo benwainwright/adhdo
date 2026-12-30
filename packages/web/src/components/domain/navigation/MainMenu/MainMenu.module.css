@@ -1,0 +1,31 @@
+.menu {
+  background: white;
+  border-bottom: 1px solid #c9d2d9;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.25rem 0.75rem;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 0.2rem solid transparent;
+  color: #172d40;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link[aria-current='page'] {
+  border-bottom-color: #127765;
+  font-weight: 600;
+}

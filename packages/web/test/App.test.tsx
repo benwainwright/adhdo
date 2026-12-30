@@ -1,60 +1,64 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'bun:test';
+import { afterEach, expect, it, vi } from 'bun:test';
 import { fetchApi } from '#src/client.ts';
 import { App } from '#src/App.tsx';
+import { BATHROOM, DENTIST, PASSPORT } from '#stories/sample-data.ts';
 import { ADA, ADMIN, stubApi } from '#test/support/stub-api.ts';
 
-it('signs a member in, retries a failed greeting and signs out', async () => {
-  const api = stubApi({
+const SIGNED_IN = {
+  'GET /api/session': [{ user: { ...ADA, status: 'active' } }],
+  'GET /api/inbox': [{ items: [DENTIST] }],
+  'GET /api/notes': [{ items: [BATHROOM] }],
+  'GET /api/tasks': [{ tasks: [PASSPORT] }],
+  'GET /api/tasks/finished': [{ tasks: [] }],
+} satisfies Parameters<typeof stubApi>[0];
+
+const press = async (name: string) => {
+  await userEvent.click(await screen.findByRole('button', { name }));
+};
+
+const visit = async (name: string) => {
+  await userEvent.click(await screen.findByRole('link', { name }));
+};
+
+afterEach(() => {
+  history.replaceState(null, '', '/');
+});
+
+it('signs a member in and out', async () => {
+  stubApi({
+    ...SIGNED_IN,
     'GET /api/session': [{ user: null }],
     'POST /api/session': [{ user: { ...ADA, status: 'active' } }],
     'DELETE /api/session': [{ user: null }],
-    'GET /api/greeting': [{ error: 'Missing greeting' }, 503],
-    'GET /api/settings': [{ heading: 'Dashboard' }],
-    'GET /api/inbox': [{ items: [] }],
   });
   render(<App />);
   await userEvent.type(await screen.findByLabelText('Email'), ADA.email);
   await userEvent.type(screen.getByLabelText('Password'), 'a long password');
-  expect(api.fetch).toHaveBeenCalledTimes(1);
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load the greeting');
-  expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await press('Sign in');
+  await visit('Settings');
+  expect(screen.getByText(ADA.email)).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Accounts' })).toBeNull();
-  expect(api.fetch).toHaveBeenCalledWith(
-    expect.stringContaining('/api/greeting'),
-    expect.objectContaining({ cache: 'no-cache' }),
-  );
-  api.answer('GET /api/greeting', [{ message: 'Hello' }]);
-  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('Hello')).toBeVisible();
-  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  await press('Sign out');
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
-  expect(screen.queryByText('Hello')).toBeNull();
 });
 
 it('lets an administrator approve an account', async () => {
   stubApi({
     'GET /api/session': [{ user: ADMIN }],
-    'GET /api/greeting': [{ message: 'Hello' }],
-    'GET /api/settings': [{ heading: 'Dashboard' }],
     'GET /api/accounts': [{ accounts: [ADMIN, ADA] }],
     [`POST /api/accounts/${ADA.id}/approval`]: [{ ...ADA, status: 'active' }],
   });
   render(<App />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Approve ada@example.com' }));
+  await visit('Settings');
+  await press('Approve ada@example.com');
   expect(await screen.findByText('ada@example.com can now sign in.')).toBeVisible();
   expect(screen.getAllByText('Active')).toHaveLength(2);
 });
 
 it('captures a thought, and lets one that couldn’t be saved be saved again', async () => {
-  const api = stubApi({
-    'GET /api/session': [{ user: { ...ADA, status: 'active' } }],
-    'GET /api/greeting': [{ message: 'Hello' }],
-    'GET /api/settings': [{ heading: 'Dashboard' }],
-    'GET /api/inbox': [{ items: [] }],
-  });
+  const api = stubApi({ ...SIGNED_IN, 'GET /api/inbox': [{ items: [] }] });
   render(<App />);
   const field = await screen.findByLabelText('What’s on your mind?');
   await userEvent.type(field, 'book dentist{Enter}');
@@ -64,6 +68,74 @@ it('captures a thought, and lets one that couldn’t be saved be saved again', a
   await userEvent.click(saveAgain);
   expect(await screen.findByText('Saved to your inbox.')).toBeVisible();
   expect(screen.getByText('book dentist')).toBeVisible();
+});
+
+it('turns something from the inbox into a task', async () => {
+  const api = stubApi({
+    ...SIGNED_IN,
+    [`PUT /api/inbox/${DENTIST.id}/outcome`]: [{ kind: 'task' }],
+  });
+  render(<App />);
+  await visit('Inbox');
+  await press('Make it a task: book dentist');
+  const form = screen.getByRole('form', { name: 'Make a task from book dentist' });
+  expect(within(form).getByLabelText('Title')).toHaveValue('book dentist');
+  api.answer('GET /api/inbox', [{ items: [] }]);
+  await press('Save task');
+  expect(await screen.findByText('Now a task.')).toBeVisible();
+  expect(await screen.findByText(/^Nothing here/)).toBeVisible();
+});
+
+it('discards a note', async () => {
+  stubApi({
+    ...SIGNED_IN,
+    [`PUT /api/inbox/${BATHROOM.id}/outcome`]: [{ kind: 'discarded' }],
+  });
+  render(<App />);
+  await visit('Inbox');
+  await press('Discard: clean bathroom');
+  expect(await screen.findByText('Discarded.')).toBeVisible();
+});
+
+it('adds a task without capturing it first', async () => {
+  stubApi({ ...SIGNED_IN, 'POST /api/tasks': [PASSPORT, 201] });
+  render(<App />);
+  await visit('Tasks');
+  await press('New task');
+  await userEvent.type(screen.getByLabelText('Title'), 'Renew passport');
+  await press('Save task');
+  expect(await screen.findByText('Added to your tasks.')).toBeVisible();
+});
+
+it('puts a note back in the inbox', async () => {
+  const api = stubApi({
+    ...SIGNED_IN,
+    [`PUT /api/inbox/${BATHROOM.id}/outcome`]: [{ kind: 'unprocessed' }],
+  });
+  render(<App />);
+  await visit('Inbox');
+  await screen.findByText('clean bathroom');
+  api.answer('GET /api/notes', [{ items: [] }]);
+  await press('Back to inbox: clean bathroom');
+  expect(await screen.findByText('Back in your inbox.')).toBeVisible();
+  expect(await screen.findByText('Nothing kept as a note.')).toBeVisible();
+});
+
+it('finishes a task and brings it back', async () => {
+  const path = `POST /api/tasks/${PASSPORT.id}/changes`;
+  const finished = { ...PASSPORT, status: 'completed', finishedAt: '2027-01-04T12:00:00.000Z' };
+  const api = stubApi({ ...SIGNED_IN, [path]: [finished] });
+  render(<App />);
+  await visit('Tasks');
+  await screen.findByRole('heading', { name: 'Renew passport' });
+  api.answer('GET /api/tasks', [{ tasks: [] }]);
+  api.answer('GET /api/tasks/finished', [{ tasks: [finished] }]);
+  await press('Done: Renew passport');
+  expect(await screen.findByText('Done. Nice one.')).toBeVisible();
+  await visit('Finished tasks');
+  expect(await screen.findByText('Done on Mon 4 Jan')).toBeVisible();
+  await press('Bring back: Renew passport');
+  expect(await screen.findByText('Back in your tasks.')).toBeVisible();
 });
 
 it('preserves write options and explicit cache policies', async () => {

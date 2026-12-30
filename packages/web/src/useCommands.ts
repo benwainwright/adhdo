@@ -1,0 +1,46 @@
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import type { NoticeProperties } from './components/core/Notice/Notice.tsx';
+
+export interface Command {
+  readonly send: () => Promise<{ readonly ok: boolean }>;
+  readonly done: string;
+  readonly undo?: () => void;
+  readonly expect?: (cache: QueryClient) => void;
+}
+
+export type Outcome = 'saved' | 'failed';
+
+const NOT_SAVED = 'Couldn’t save that. Nothing has changed, so you can try again.';
+
+async function sendCommand(send: Command['send']): Promise<Outcome> {
+  try {
+    const { ok } = await send();
+    return ok ? 'saved' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
+export function useCommands() {
+  const cache = useQueryClient();
+  const [notice, setNotice] = useState<NoticeProperties>({ text: '' });
+
+  const run = async ({ send, done, undo, expect }: Command) => {
+    setNotice({ text: '' });
+    await cache.cancelQueries();
+    const before = cache.getQueriesData({});
+    expect?.(cache);
+    const outcome = await sendCommand(send);
+    if (outcome === 'failed') {
+      for (const [key, data] of before) {
+        cache.setQueryData(key, data);
+      }
+    }
+    setNotice(outcome === 'saved' ? { text: done, undo } : { text: NOT_SAVED });
+    void cache.invalidateQueries();
+    return outcome;
+  };
+
+  return { notice, run };
+}

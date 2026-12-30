@@ -1,0 +1,79 @@
+import { z } from 'zod';
+import { findInstant, findLocalDate, localDate, localTime } from './dates.ts';
+
+export const LONGEST_TITLE = 200;
+export const LONGEST_NOTES = 5000;
+export const LONGEST_ESTIMATE = 1440;
+
+export const EFFORTS = ['unknown', 'low', 'medium', 'high'] as const;
+export const IMPORTANCES = ['low', 'normal', 'high'] as const;
+export const TASK_STATUSES = ['available', 'waiting', 'completed', 'archived'] as const;
+
+export const title = z.string().trim().min(1).max(LONGEST_TITLE);
+export const notes = z.string().trim().max(LONGEST_NOTES).default('');
+export const effort = z.enum(EFFORTS).default('unknown');
+export const importance = z.enum(IMPORTANCES).default('normal');
+export const estimateMinutes = z.int().min(1).max(LONGEST_ESTIMATE).nullable().default(null);
+
+const taskFields = z.object({
+  title,
+  notes,
+  dueDate: localDate.nullable().default(null),
+  dueTime: localTime.nullable().default(null),
+  hopedFrom: localDate.nullable().default(null),
+  hopedUntil: localDate.nullable().default(null),
+  estimateMinutes,
+  effort,
+  importance,
+});
+
+type Timing = Pick<z.infer<typeof taskFields>, 'dueDate' | 'dueTime' | 'hopedFrom' | 'hopedUntil'>;
+
+const hasPossibleTiming = ({ dueDate, dueTime, hopedFrom, hopedUntil }: Timing) =>
+  (dueTime === null || dueDate !== null) &&
+  (hopedFrom === null || hopedUntil === null || hopedFrom <= hopedUntil);
+
+export const taskDetails = taskFields.refine(hasPossibleTiming);
+export type TaskDetails = z.infer<typeof taskDetails>;
+
+export const newTask = taskFields.extend({ id: z.uuid() }).refine(hasPossibleTiming);
+export type NewTask = z.infer<typeof newTask>;
+
+export const task = taskFields.extend({
+  id: z.uuid(),
+  status: z.enum(TASK_STATUSES),
+  deferredUntil: localDate.nullable(),
+  originalText: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  consideredAt: z.iso.datetime(),
+  finishedAt: z.iso.datetime().nullable(),
+});
+export type Task = z.infer<typeof task>;
+
+export const taskList = z.object({ tasks: z.array(task) });
+
+export const taskChange = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('complete') }),
+  z.object({ kind: z.literal('archive') }),
+  z.object({ kind: z.literal('wait') }),
+  z.object({ kind: z.literal('reopen') }),
+  z.object({ kind: z.literal('defer'), until: localDate.nullable() }),
+]);
+export type TaskChange = z.infer<typeof taskChange>;
+
+export interface Clock {
+  readonly now: Date;
+  readonly timeZone: string;
+}
+
+export function hasMissedDeadline(
+  { dueDate, dueTime }: Pick<Task, 'dueDate' | 'dueTime'>,
+  { now, timeZone }: Clock,
+) {
+  if (dueDate === null) {
+    return false;
+  }
+  return dueTime === null
+    ? dueDate < findLocalDate(now, timeZone)
+    : findInstant({ date: dueDate, time: dueTime }, timeZone) < now;
+}

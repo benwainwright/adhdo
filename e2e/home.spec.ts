@@ -1,32 +1,30 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
-import { signIn } from './sign-in.ts';
+import { expectAccessible } from './expect-accessible.ts';
+import { signInAsNewPerson } from './new-person.ts';
 
 for (const width of [390, 1280]) {
-  test(`reads a greeting from the database at ${String(width)}px`, async ({ page }) => {
-    await startMeasuring(page);
+  test(`moves between the pages at ${String(width)}px`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    await signIn(page);
-    await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
-    await expect(page.getByText('Hello from PostgreSQL')).toBeVisible();
-    const report = await new AxeBuilder({ page }).analyze();
-    expect(report.violations).toEqual([]);
-    await stopMeasuring(page);
+    await signInAsNewPerson(page, request);
+    for (const name of ['Inbox', 'Tasks', 'Settings', 'Home']) {
+      await page.getByRole('link', { name, exact: true }).click();
+      await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+      await expectAccessible(page);
+    }
   });
 }
 
-test('revalidates settings and the greeting and renders both cached bodies after 304s', async ({
+test('revalidates the inbox and tasks and shows both cached bodies after 304s', async ({
   page,
+  request,
 }) => {
   const network = await page.context().newCDPSession(page);
   await network.send('Network.enable');
   const reads = new Map<string, string>();
   const unchanged = new Set<string>();
-  network.on('Network.requestWillBeSent', ({ request, requestId }) => {
-    if (request.method === 'GET') {
-      reads.set(requestId, new URL(request.url).pathname);
+  network.on('Network.requestWillBeSent', ({ request: sent, requestId }) => {
+    if (sent.method === 'GET') {
+      reads.set(requestId, new URL(sent.url).pathname);
     }
   });
   network.on('Network.responseReceivedExtraInfo', ({ requestId, statusCode }) => {
@@ -34,15 +32,13 @@ test('revalidates settings and the greeting and renders both cached bodies after
       unchanged.add(requestId);
     }
   });
-  await page.goto('/');
-  await signIn(page);
-  await expect(page.getByText('Hello from PostgreSQL')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
-  await page.goto('/');
-  await expect(page.getByText('Hello from PostgreSQL')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+  await signInAsNewPerson(page, request);
+  await page.goto('/tasks');
+  await expect(page.getByText('No tasks at the moment.')).toBeVisible();
+  await page.goto('/tasks');
+  await expect(page.getByText('No tasks at the moment.')).toBeVisible();
   await expect
     .poll(() => [...unchanged].map((id) => reads.get(id)))
-    .toEqual(expect.arrayContaining(['/api/greeting', '/api/settings']));
+    .toEqual(expect.arrayContaining(['/api/inbox', '/api/tasks']));
   await network.detach();
 });

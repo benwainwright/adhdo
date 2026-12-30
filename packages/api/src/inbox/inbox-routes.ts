@@ -1,13 +1,21 @@
-import { capture, inboxItem, inboxList, type Capture } from '@starter/core';
+import {
+  capture,
+  inboxItem,
+  inboxList,
+  inboxOutcome,
+  type Capture,
+  type InboxOutcome,
+} from '@starter/core';
 import { Hono, type Context } from 'hono';
 import { findOwner, type SessionEnvironment } from '#src/accounts/authentication.ts';
 import { validateJsonBody, type JsonContext } from '#src/app/json-body.ts';
+import { readPathId } from '#src/app/path-id.ts';
 import type { WithAppData } from '#src/data/app-data.ts';
 import { HttpStatus } from '#src/http-status.ts';
 
-const listWith = (withData: WithAppData) =>
+const listWith = (withData: WithAppData, state: 'unprocessed' | 'note') =>
   withData({ read: ['inbox'] }, async ({ inbox }, context: Context<SessionEnvironment>) => {
-    const items = await inbox.listItems(findOwner(context));
+    const items = await inbox.listItems(findOwner(context), state);
     return context.json(inboxList.parse({ items }), HttpStatus.Ok);
   });
 
@@ -22,7 +30,27 @@ const saveWith = (withData: WithAppData) =>
     },
   );
 
+const updateOutcomeWith = (withData: WithAppData) =>
+  withData(
+    { write: ['inbox', 'tasks'] },
+    async ({ inbox }, context: JsonContext<InboxOutcome, SessionEnvironment>) => {
+      const outcome = context.req.valid('json');
+      const result = await inbox.updateOutcome(findOwner(context), {
+        id: readPathId(context),
+        outcome,
+      });
+      if (result === 'missing') {
+        return context.json({ error: 'No such item' }, HttpStatus.NotFound);
+      }
+      return result === 'saved'
+        ? context.json({ kind: outcome.kind }, HttpStatus.Ok)
+        : context.json({ error: 'Already turned into something else' }, HttpStatus.Conflict);
+    },
+  );
+
 export const createInboxRoutes = (withData: WithAppData) =>
   new Hono()
-    .get('/api/inbox', listWith(withData))
-    .post('/api/inbox', validateJsonBody(capture), saveWith(withData));
+    .get('/api/inbox', listWith(withData, 'unprocessed'))
+    .get('/api/notes', listWith(withData, 'note'))
+    .post('/api/inbox', validateJsonBody(capture), saveWith(withData))
+    .put('/api/inbox/:id/outcome', validateJsonBody(inboxOutcome), updateOutcomeWith(withData));

@@ -1,5 +1,16 @@
+import { EFFORTS, IMPORTANCES, TASK_STATUSES } from '@starter/core';
 import { sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 export const greetings = pgTable('greetings', {
   id: integer('id').primaryKey(),
@@ -57,7 +68,60 @@ export const inboxItems = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     text: text('text').notNull(),
+    state: text('state', {
+      enum: ['unprocessed', 'note', 'discarded', 'task', 'project', 'responsibility'],
+    })
+      .default('unprocessed')
+      .notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    resultId: uuid('result_id'),
+    processedAt: timestamp('processed_at', { withTimezone: true }),
   },
   (table) => [index('inbox_items_owner_created').on(table.ownerId, table.createdAt)],
+);
+
+export const tasks = pgTable(
+  'tasks',
+  {
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    notes: text('notes').notNull(),
+    originalText: text('original_text'),
+    dueDate: date('due_date'),
+    dueTime: text('due_time'),
+    hopedFrom: date('hoped_from'),
+    hopedUntil: date('hoped_until'),
+    estimateMinutes: integer('estimate_minutes'),
+    effort: text('effort', { enum: EFFORTS }).notNull(),
+    importance: text('importance', { enum: IMPORTANCES }).notNull(),
+    status: text('status', { enum: TASK_STATUSES }).default('available').notNull(),
+    deferredUntil: date('deferred_until'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    consideredAt: timestamp('considered_at', { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('tasks_owner_status').on(table.ownerId, table.status),
+    check('tasks_due_time', sql`${table.dueTime} IS NULL OR ${table.dueDate} IS NOT NULL`),
+  ],
+);
+
+export const taskEvents = pgTable(
+  'task_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    taskId: uuid('task_id')
+      .notNull()
+      .references(() => tasks.id, { onDelete: 'cascade' }),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['complete', 'archive', 'wait', 'reopen', 'defer'] }).notNull(),
+    deferredUntil: date('deferred_until'),
+    at: timestamp('at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('task_events_owner_at').on(table.ownerId, table.at)],
 );

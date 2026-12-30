@@ -43,12 +43,13 @@ export function createWithData<Registry extends Record<keyof Registry, Versioned
     Read extends Name = never,
     Write extends Name = never,
     Both extends Name = never,
+    Received extends Context = Context,
   >(
     declaration: Declaration<Read, Write, Both>,
-    handle: (data: Access<Registry, Read, Write, Both>, context: Context) => Result,
+    handle: (data: Access<Registry, Read, Write, Both>, context: Received) => Result,
   ) {
     const { data, generate } = selectData(repositories, declaration);
-    return declarePolicy((context: Context) => {
+    return declarePolicy((context: Received) => {
       if (!generate) {
         context.header('cache-control', 'no-store');
       }

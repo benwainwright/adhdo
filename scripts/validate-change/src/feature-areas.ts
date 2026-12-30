@@ -5,7 +5,8 @@ export interface FeatureArea {
 
 export const FEATURE_AREAS: FeatureArea[] = [
   { name: 'welcome', phrases: ['welcome', 'greeting', 'home', 'message'] },
-  { name: 'inbox', phrases: ['inbox', 'capture'] },
+  { name: 'inbox', phrases: ['inbox', 'capture', 'note'] },
+  { name: 'tasks', phrases: ['task', 'deadline', 'defer', 'backlog'] },
   { name: 'rules', phrases: ['rule', 'automation', 'matching'] },
   { name: 'categories', phrases: ['category'] },
   { name: 'search', phrases: ['core src query', 'core test query', 'search'] },

@@ -9,7 +9,7 @@ interface Schema<Body> {
 export type JsonContext<Body, Environment extends Env = Env> = Context<
   Environment,
   string,
-  { out: { json: Body } }
+  { in: { json: Body }; out: { json: Body } }
 >;
 
 export const validateJsonBody = <Body>(schema: Schema<Body>) =>

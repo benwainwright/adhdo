@@ -7,13 +7,22 @@ body {
     sans-serif;
 }
 main {
-  max-width: 32rem;
+  box-sizing: border-box;
+  max-width: 44rem;
   min-height: 12rem;
-  margin: 12vh auto;
+  margin: 1rem auto;
   background: white;
-  padding: 2rem;
+  padding: 1.25rem;
   border-top: 0.3rem solid #127765;
 }
 h1 {
-  margin: 0;
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+a {
+  color: #0b5c4e;
 }

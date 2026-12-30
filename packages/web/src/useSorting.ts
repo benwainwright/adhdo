@@ -1,0 +1,55 @@
+import { inboxList, type InboxItem, type InboxOutcome } from '@starter/core';
+import { useQuery } from '@tanstack/react-query';
+import { client } from './client.ts';
+import { toLoadable } from './toLoadable.ts';
+import { useCommands } from './useCommands.ts';
+
+function describeOutcome({ kind }: InboxOutcome) {
+  switch (kind) {
+    case 'unprocessed': {
+      return 'Back in your inbox.';
+    }
+    case 'note': {
+      return 'Kept as a note.';
+    }
+    case 'discarded': {
+      return 'Discarded.';
+    }
+    case 'task': {
+      return 'Now a task.';
+    }
+  }
+}
+
+const isReversible = ({ kind }: InboxOutcome) => kind === 'note' || kind === 'discarded';
+
+async function loadNotes() {
+  const response = await client.api.notes.$get();
+  return inboxList.parse(await response.json()).items;
+}
+
+export function useSorting() {
+  const { notice, run } = useCommands();
+  const notes = useQuery({ queryKey: ['notes'], queryFn: loadNotes });
+
+  const sort = async (item: InboxItem, outcome: InboxOutcome): Promise<'saved' | 'failed'> =>
+    run({
+      send: () => client.api.inbox[':id'].outcome.$put({ param: { id: item.id }, json: outcome }),
+      done: describeOutcome(outcome),
+      expect: (cache) => {
+        for (const key of ['inbox', 'notes']) {
+          cache.setQueryData<InboxItem[]>([key], (items) =>
+            items?.filter(({ id }) => id !== item.id),
+          );
+        }
+      },
+      ...(isReversible(outcome) && { undo: () => void sort(item, { kind: 'unprocessed' }) }),
+    });
+
+  return {
+    notice,
+    notes: toLoadable(notes),
+    retryNotes: () => void notes.refetch(),
+    sort,
+  };
+}

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { TextField } from '#src/components/core/TextField/TextField.tsx';
+import { TextField } from '#src/components/core/TextField.tsx';
 
 const meta = { component: TextField, args: { onChange: fn() } } satisfies Meta<typeof TextField>;
 export default meta;

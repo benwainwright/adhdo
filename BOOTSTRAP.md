@@ -138,7 +138,7 @@ gh run list --repo "$REPO" --workflow ci.yml --branch main --limit 5
 gh run watch RUN_ID --repo "$REPO" --exit-status
 ```
 
-Match the run to the intended commit. Require both **Upload to Vercel** and **Deploy to Vercel** to succeed. Skipped jobs mean no deployment. Check the production domain shown by Vercel, not the temporary upload URL. Have the owner check that the browser tab shows the app name, sign in as the administrator and verify the greeting, then open `/storybook` and inspect the HomePage story. From a shell, verify that the API answers at the actual production origin and refuses anonymous reads.
+Match the run to the intended commit. Require both **Upload to Vercel** and **Deploy to Vercel** to succeed. Skipped jobs mean no deployment. Check the production domain shown by Vercel, not the temporary upload URL. Have the owner check that the browser tab shows the app name, sign in as the administrator and add something to the inbox, then open `/storybook` and inspect the HomePage story. From a shell, verify that the API answers at the actual production origin and refuses anonymous reads.
 
 ```sh
 curl -fsS "$PRODUCTION_ORIGIN/api/session" | jq -e '.user == null'

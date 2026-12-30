@@ -1,0 +1,18 @@
+const MINUTES_IN_HOUR = 60;
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+export const formatDay = (date: string) => dayFormat.format(new Date(date)).replace(',', '');
+
+export function formatMinutes(minutes: number) {
+  const hours = Math.floor(minutes / MINUTES_IN_HOUR);
+  const rest = minutes % MINUTES_IN_HOUR;
+  return [hours > 0 && `${String(hours)} h`, rest > 0 && `${String(rest)} min`]
+    .filter(Boolean)
+    .join(' ');
+}

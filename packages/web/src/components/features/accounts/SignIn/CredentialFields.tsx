@@ -1,10 +1,11 @@
-import { TextField } from '#src/components/core/TextField/TextField.tsx';
+import { TextField } from '#src/components/core/TextField.tsx';
 import type { useSignIn } from './useSignIn.ts';
 
 export function CredentialFields({ form }: { readonly form: ReturnType<typeof useSignIn> }) {
   return (
     <>
       <TextField
+        required
         name="email"
         label="Email"
         type="email"
@@ -14,6 +15,7 @@ export function CredentialFields({ form }: { readonly form: ReturnType<typeof us
       />
       <TextField
         {...form.text.passwordField}
+        required
         name="password"
         label={form.text.passwordLabel}
         type="password"

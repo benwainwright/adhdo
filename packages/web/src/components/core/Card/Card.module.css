@@ -1,0 +1,27 @@
+.card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c9d2d9;
+  border-radius: 0.75rem;
+}
+
+.card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.card p:empty {
+  display: none;
+}
+
+.card :is(h2, h3) {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.card strong {
+  font-weight: 600;
+}

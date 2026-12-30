@@ -1,0 +1,17 @@
+.field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.control {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #767f87;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}

@@ -24,7 +24,7 @@ it('loads the inbox after retrying a failure', async () => {
     result.current.retry();
   });
   await waitFor(() => {
-    expect(result.current.state).toEqual({ kind: 'ready', items: [DENTIST] });
+    expect(result.current.state).toEqual({ kind: 'ready', data: [DENTIST] });
   });
 });
 
@@ -47,7 +47,7 @@ it('shows a captured item at once, and only once after the list includes it', as
   await act(async () => saving);
   expect(result.current.notice).toBe('Saved to your inbox.');
   await waitFor(() => {
-    expect(result.current.state).toMatchObject({ items: [{ text: 'book dentist' }] });
+    expect(result.current.state).toMatchObject({ data: [{ text: 'book dentist' }] });
   });
   expect(result.current.captured).toEqual([]);
 });

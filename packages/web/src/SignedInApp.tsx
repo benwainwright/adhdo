@@ -1,33 +1,33 @@
-import type { Account } from '@starter/core';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { MainMenu } from './components/domain/navigation/MainMenu/MainMenu.tsx';
 import { HomePage } from './pages/HomePage.tsx';
-import { useAccounts } from './useAccounts.ts';
-import { useGreeting } from './useGreeting.ts';
+import { InboxRoute } from './routes/InboxRoute.tsx';
+import { SettingsRoute, type SettingsRouteProperties } from './routes/SettingsRoute.tsx';
+import { FinishedTasksRoute, TasksRoute } from './routes/TasksRoute.tsx';
 import { useInbox } from './useInbox.ts';
-import { useSettings } from './useSettings.ts';
 
-interface SignedInAppProperties {
-  readonly user: Account;
-  readonly hasFailedToSignOut: boolean;
-  readonly signOut: () => Promise<void>;
-}
-
-export function SignedInApp({ user, hasFailedToSignOut, signOut }: SignedInAppProperties) {
-  const isAdmin = user.role === 'admin';
-  const welcome = useGreeting();
-  const settings = useSettings();
-  const { approve, ...accounts } = useAccounts(isAdmin);
-  const { add, saveAgain, ...inbox } = useInbox();
+export function SignedInApp(session: SettingsRouteProperties) {
+  const { state, retry, captured, notice, add, saveAgain } = useInbox();
+  const capture = {
+    captured,
+    notice,
+    add: (text: string) => void add(text),
+    saveAgain: (item: Parameters<typeof saveAgain>[0]) => void saveAgain(item),
+  };
   return (
-    <HomePage
-      heading={settings?.heading ?? '…'}
-      welcome={welcome}
-      inbox={{
-        ...inbox,
-        add: (text) => void add(text),
-        saveAgain: (item) => void saveAgain(item),
-      }}
-      person={{ email: user.email, hasFailedToSignOut, signOut: () => void signOut() }}
-      accounts={isAdmin ? { ...accounts, approve: (account) => void approve(account) } : undefined}
-    />
+    <BrowserRouter>
+      <MainMenu />
+      <Routes>
+        <Route path="/" element={<HomePage capture={capture} />} />
+        <Route
+          path="/inbox"
+          element={<InboxRoute capture={capture} state={state} retry={retry} />}
+        />
+        <Route path="/tasks" element={<TasksRoute />} />
+        <Route path="/tasks/finished" element={<FinishedTasksRoute />} />
+        <Route path="/settings" element={<SettingsRoute {...session} />} />
+        <Route path="*" element={<Navigate replace to="/" />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

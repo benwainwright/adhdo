@@ -1,0 +1,45 @@
+import type { Task, TaskChange } from '@starter/core';
+import { formatDay } from './lib/format.ts';
+
+export function describeDone(change: TaskChange) {
+  switch (change.kind) {
+    case 'complete': {
+      return 'Done. Nice one.';
+    }
+    case 'archive': {
+      return 'Let go. It’s with your finished tasks if you want it back.';
+    }
+    case 'wait': {
+      return 'Marked as waiting on someone.';
+    }
+    case 'reopen': {
+      return 'Back in your tasks.';
+    }
+    case 'defer': {
+      return change.until === null
+        ? 'Back in your tasks.'
+        : `No problem. It’ll be back on ${formatDay(change.until)}.`;
+    }
+  }
+}
+
+export function findReverse({ status, deferredUntil }: Task): TaskChange {
+  if (status === 'completed') {
+    return { kind: 'complete' };
+  }
+  if (status === 'archived') {
+    return { kind: 'archive' };
+  }
+  if (status === 'waiting') {
+    return { kind: 'wait' };
+  }
+  return deferredUntil === null ? { kind: 'reopen' } : { kind: 'defer', until: deferredUntil };
+}
+
+export function updateTask(task: Task, change: TaskChange): Task[] {
+  if (change.kind === 'complete' || change.kind === 'archive') {
+    return [];
+  }
+  const deferredUntil = change.kind === 'defer' ? change.until : null;
+  return [{ ...task, status: change.kind === 'wait' ? 'waiting' : 'available', deferredUntil }];
+}

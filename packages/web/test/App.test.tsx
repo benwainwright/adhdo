@@ -115,6 +115,17 @@ it('approves a plan for the week,with a reminder of what is in the inbox', async
   expect(await screen.findByText(/^That’s your week/)).toBeVisible();
 });
 
+it('mentions the inbox on Home once something has waited a while', async () => {
+  const on = findLocalDate(new Date(), DEFAULT_TIME_ZONE);
+  stubApi({
+    ...SIGNED_IN,
+    'GET /api/inbox': [{ items: [{ ...DENTIST, createdAt: '2026-01-01T12:00:00.000Z' }] }],
+    'GET /api/check-ins/latest': [{ checkIn: { id: DENTIST.id, energy: 'medium', on } }],
+  });
+  render(<App />);
+  expect(await screen.findByText('One thing is waiting to be sorted.')).toBeVisible();
+});
+
 it('goes through the inbox one at a time, or all at once', async () => {
   const items = [DENTIST, { ...DENTIST, id: PASSPORT.id, text: 'gift idea' }];
   stubApi({ ...SIGNED_IN, 'GET /api/inbox': [{ items }] });

@@ -1,4 +1,10 @@
-import type { NewTask, TaskChange, TaskDetails, TaskSteps } from '@starter/core';
+import {
+  countDeferrals,
+  type NewTask,
+  type TaskChange,
+  type TaskDetails,
+  type TaskSteps,
+} from '@starter/core';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { taskEvents, tasks } from '#src/schema.ts';
 import { Repository, type Database } from './repository.ts';
@@ -14,8 +20,11 @@ const toTask = ({ ownerId: _ownerId, ...row }: Row) => ({
   finishedAt: row.finishedAt?.toISOString() ?? null,
 });
 
-function describeChange(change: TaskChange) {
+function describeChange(change: TaskChange, { status, deferredUntil }: Row) {
   switch (change.kind) {
+    case 'keep': {
+      return { status, deferredUntil };
+    }
     case 'complete': {
       return { status: 'completed', deferredUntil: null } as const;
     }
@@ -35,6 +44,21 @@ function describeChange(change: TaskChange) {
 }
 
 const isFinished = (status: Row['status']) => status === 'completed' || status === 'archived';
+
+function describeUpdate(current: Row, change: TaskChange) {
+  const next = describeChange(change, current);
+  const isSame = current.status === next.status && current.deferredUntil === next.deferredUntil;
+  if (isSame && change.kind !== 'keep') {
+    return;
+  }
+  const now = new Date();
+  return {
+    ...next,
+    timesDeferred: countDeferrals(current, change),
+    consideredAt: now,
+    finishedAt: isFinished(next.status) ? now : null,
+  };
+}
 
 export interface OwnedTask extends NewTask {
   readonly ownerId: string;
@@ -117,30 +141,21 @@ export class TasksRepository extends Repository<typeof tasks> {
   }
 
   public async updateStatus(ownerId: string, { id, change }: { id: string; change: TaskChange }) {
-    const next = describeChange(change);
     const owned = and(eq(this.table.id, id), eq(this.table.ownerId, ownerId));
     return this.database.transaction(async (transaction) => {
       const [current] = await transaction.select().from(this.table).where(owned).for('update');
-      if (!current) {
-        return;
+      const update = current && describeUpdate(current, change);
+      if (!update) {
+        return current && toTask(current);
       }
-      if (current.status === next.status && current.deferredUntil === next.deferredUntil) {
-        return toTask(current);
-      }
-      const now = new Date();
-      const changes = {
-        ...next,
-        consideredAt: now,
-        finishedAt: isFinished(next.status) ? now : null,
-      };
-      await transaction.update(this.table).set(changes).where(owned);
+      await transaction.update(this.table).set(update).where(owned);
       await transaction.insert(taskEvents).values({
         taskId: id,
         ownerId,
         kind: change.kind,
-        deferredUntil: next.deferredUntil,
+        deferredUntil: update.deferredUntil,
       });
-      return toTask({ ...current, ...changes });
+      return toTask({ ...current, ...update });
     });
   }
 }

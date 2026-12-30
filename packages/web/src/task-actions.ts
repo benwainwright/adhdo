@@ -12,7 +12,7 @@ const createUpdate = (run: Run) => {
     run({
       send: () => client.api.tasks[':id'].changes.$post({ param: { id: task.id }, json: change }),
       done: describeDone(change),
-      undo: () => void update(task, findReverse(task)),
+      ...(change.kind !== 'keep' && { undo: () => void update(task, findReverse(task)) }),
       expect: (cache) => {
         updateOpen(cache, (other) => (other.id === task.id ? updateTask(other, change) : [other]));
       },

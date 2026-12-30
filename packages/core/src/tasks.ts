@@ -52,6 +52,7 @@ export const task = taskFields.extend({
   parentId: z.uuid().nullable(),
   status: z.enum(TASK_STATUSES),
   deferredUntil: localDate.nullable(),
+  timesDeferred: z.int().min(0),
   originalText: z.string().nullable(),
   createdAt: z.iso.datetime(),
   consideredAt: z.iso.datetime(),
@@ -66,6 +67,7 @@ export const taskChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('archive') }),
   z.object({ kind: z.literal('wait') }),
   z.object({ kind: z.literal('reopen') }),
+  z.object({ kind: z.literal('keep') }),
   z.object({ kind: z.literal('defer'), until: localDate.nullable() }),
 ]);
 export type TaskChange = z.infer<typeof taskChange>;

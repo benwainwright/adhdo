@@ -104,6 +104,7 @@ export const projects = pgTable(
     importance: text('importance', { enum: IMPORTANCES }).notNull(),
     status: text('status', { enum: PROJECT_STATUSES }).default('active').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    consideredAt: timestamp('considered_at', { withTimezone: true }).defaultNow().notNull(),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
   },
   (table) => [index('projects_owner').on(table.ownerId)],
@@ -171,6 +172,7 @@ export const tasks = pgTable(
     importance: text('importance', { enum: IMPORTANCES }).notNull(),
     status: text('status', { enum: TASK_STATUSES }).default('available').notNull(),
     deferredUntil: date('deferred_until'),
+    timesDeferred: integer('times_deferred').default(0).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     consideredAt: timestamp('considered_at', { withTimezone: true }).defaultNow().notNull(),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
@@ -191,7 +193,9 @@ export const taskEvents = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    kind: text('kind', { enum: ['complete', 'archive', 'wait', 'reopen', 'defer'] }).notNull(),
+    kind: text('kind', {
+      enum: ['complete', 'archive', 'wait', 'reopen', 'keep', 'defer'],
+    }).notNull(),
     deferredUntil: date('deferred_until'),
     at: timestamp('at', { withTimezone: true }).defaultNow().notNull(),
   },
@@ -214,6 +218,13 @@ export const weeklyPlans = pgTable(
   },
   (table) => [uniqueIndex('weekly_plans_owner_week').on(table.ownerId, table.week)],
 );
+
+export const engagement = pgTable('engagement', {
+  ownerId: uuid('owner_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  lastActiveAt: timestamp('last_active_at', { withTimezone: true }).notNull(),
+});
 
 export const checkIns = pgTable(
   'check_ins',

@@ -85,6 +85,13 @@
       "when": 1798643922834,
       "tag": "0011_weekly_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798644835381,
+      "tag": "0012_second_looks",
+      "breakpoints": true
     }
   ]
 }

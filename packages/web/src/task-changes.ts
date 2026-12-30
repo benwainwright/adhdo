@@ -1,4 +1,4 @@
-import type { Task, TaskChange } from '@starter/core';
+import { countDeferrals, type Task, type TaskChange } from '@starter/core';
 import { formatDay } from './lib/format.ts';
 
 export function describeDone(change: TaskChange) {
@@ -14,6 +14,9 @@ export function describeDone(change: TaskChange) {
     }
     case 'reopen': {
       return 'Back in your tasks.';
+    }
+    case 'keep': {
+      return 'Good to know. It’s back among your suggestions.';
     }
     case 'defer': {
       return change.until === null
@@ -40,6 +43,15 @@ export function updateTask(task: Task, change: TaskChange): Task[] {
   if (change.kind === 'complete' || change.kind === 'archive') {
     return [];
   }
+  const considered = {
+    ...task,
+    timesDeferred: countDeferrals(task, change),
+    consideredAt: new Date().toISOString(),
+  };
+  if (change.kind === 'keep') {
+    return [considered];
+  }
   const deferredUntil = change.kind === 'defer' ? change.until : null;
-  return [{ ...task, status: change.kind === 'wait' ? 'waiting' : 'available', deferredUntil }];
+  const status = change.kind === 'wait' ? 'waiting' : 'available';
+  return [{ ...considered, status, deferredUntil }];
 }

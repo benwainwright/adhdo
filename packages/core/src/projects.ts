@@ -13,6 +13,7 @@ export type NewProject = z.infer<typeof newProject>;
 export const project = newProject.extend({
   status: z.enum(PROJECT_STATUSES),
   createdAt: z.iso.datetime(),
+  movedAt: z.iso.datetime(),
   finishedAt: z.iso.datetime().nullable(),
 });
 export type Project = z.infer<typeof project>;
@@ -20,7 +21,7 @@ export type Project = z.infer<typeof project>;
 export const projectList = z.object({ projects: z.array(project) });
 
 export const projectChange = z.object({
-  kind: z.enum(['pause', 'resume', 'complete', 'archive']),
+  kind: z.enum(['pause', 'resume', 'keep', 'complete', 'archive']),
 });
 export type ProjectChange = z.infer<typeof projectChange>;
 
@@ -29,6 +30,7 @@ export function findProjectStatus({ kind }: ProjectChange) {
     case 'pause': {
       return 'paused';
     }
+    case 'keep':
     case 'resume': {
       return 'active';
     }

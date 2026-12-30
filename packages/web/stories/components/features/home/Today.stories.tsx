@@ -12,6 +12,12 @@ const BIG = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
 
 export const Answered: Story = {};
 export const Asking: Story = { args: { state: { kind: 'ready', data: WORK } } };
+export const Returning: Story = {
+  args: {
+    state: { kind: 'ready', data: WORK },
+    welcome: { ...TODAY.welcome, isWelcoming: true },
+  },
+};
 export const Resting: Story = {
   args: { state: { kind: 'ready', data: { ...WORK, checkIn: { ...MEDIUM, energy: 'rest' } } } },
 };

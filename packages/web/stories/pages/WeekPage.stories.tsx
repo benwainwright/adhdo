@@ -12,7 +12,7 @@ const meta = {
     inboxCount: 3,
     notice: { text: '' },
     clock: CLOCK,
-    tasks: TODAY.actions.tasks,
+    actions: TODAY.actions,
     savePlan: fn(() => Promise.resolve('saved' as const)),
     retry: fn(),
   },

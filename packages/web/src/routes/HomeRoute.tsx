@@ -4,13 +4,23 @@ import { useClock } from '#src/useClock.ts';
 import { useHomeActions } from '#src/useHomeActions.ts';
 import { useHomeData } from '#src/useHomeData.ts';
 import type { MenuSession } from '#src/useMenuSession.ts';
+import type { useWelcome } from '#src/useWelcome.ts';
 
 interface HomeRouteProperties {
   readonly capture: CaptureProperties;
   readonly session: MenuSession;
+  readonly welcome: ReturnType<typeof useWelcome>;
 }
 
-export function HomeRoute({ capture, session }: HomeRouteProperties) {
-  const today = { ...useHomeData(), ...useHomeActions(), clock: useClock(), session };
+export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
+  const { state, retry } = useHomeData();
+  const today = {
+    ...useHomeActions(),
+    state: welcome.isPending ? { kind: 'loading' as const } : state,
+    retry,
+    clock: useClock(),
+    session,
+    welcome,
+  };
   return <HomePage capture={capture} today={today} />;
 }

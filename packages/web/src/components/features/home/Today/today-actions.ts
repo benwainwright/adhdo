@@ -1,18 +1,11 @@
-import type {
-  NewCheckIn,
-  Responsibility,
-  ResponsibilityChange,
-  TaskDetails,
-  Workload,
-} from '@starter/core';
-import type { TaskActions } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
+import type { NewCheckIn, Responsibility, ResponsibilityChange, Workload } from '@starter/core';
+import type { SecondLookActions } from '#src/components/domain/tasks/SecondLook/second-look-actions.ts';
 
 type Saved = Promise<'saved' | 'failed'>;
 
 export type Answer = Pick<NewCheckIn, 'energy' | 'minutes' | 'on'>;
 
-export interface TodayActions {
-  readonly tasks: TaskActions & { readonly add: (details: TaskDetails) => Saved };
+export interface TodayActions extends SecondLookActions {
   readonly responsibilities: {
     readonly update: (responsibility: Responsibility, change: ResponsibilityChange) => Saved;
     readonly complete: (responsibility: Responsibility, today: string) => Saved;

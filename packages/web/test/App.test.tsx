@@ -11,7 +11,8 @@ const SIGNED_IN = {
   'GET /api/session': [{ user: { ...ADA, status: 'active' } }],
   'GET /api/inbox': [{ items: [DENTIST] }],
   'GET /api/notes': [{ items: [BATHROOM] }],
-  'GET /api/tasks': [{ tasks: [PASSPORT] }],
+  'GET /api/engagement': [{ lastActiveAt: null }],
+  'GET /api/tasks': [{ tasks: [{ ...PASSPORT, consideredAt: new Date().toISOString() }] }],
   'GET /api/tasks/finished': [{ tasks: [] }],
   'GET /api/check-ins/latest': [{ checkIn: null }],
   'GET /api/plans/latest': [{ plan: null }],
@@ -87,7 +88,20 @@ it('suggests something that fits after asking about energy', async () => {
   expect(await screen.findByRole('heading', { name: 'Renew passport' })).toBeVisible();
 });
 
-it('approves a plan for the week, with a reminder of what is in the inbox', async () => {
+it('welcomes someone back, and suggests a gentle week', async () => {
+  stubApi({ ...SIGNED_IN, 'GET /api/engagement': [{ lastActiveAt: '2026-01-01T12:00:00.000Z' }] });
+  render(<App />);
+  expect(await screen.findByRole('region', { name: 'Welcome back' })).toBeVisible();
+  await userEvent.click(screen.getByRole('link', { name: 'plan a small week' }));
+  expect(await screen.findByLabelText('How would you like this week to feel?')).toHaveValue(
+    'recovery',
+  );
+  await visit('Home');
+  await press('Just carry on');
+  expect(screen.queryByRole('region', { name: 'Welcome back' })).toBeNull();
+});
+
+it('approves a plan for the week,with a reminder of what is in the inbox', async () => {
   const week = findPlanWeek(findLocalDate(new Date(), DEFAULT_TIME_ZONE));
   stubApi({ ...SIGNED_IN, [`PUT /api/plans/${week}`]: [{}] });
   render(<App />);

@@ -97,6 +97,16 @@ it.each(CASES)('can undo $change.kind on a task that is $task.status', async (ex
   });
 });
 
+it('keeps a task that still matters, with nothing to undo', async () => {
+  const { api, result } = await renderTasks({
+    [`POST /api/tasks/${PASSPORT.id}/changes`]: [PASSPORT],
+  });
+  await act(() => result.current.actions.update(PASSPORT, { kind: 'keep' }));
+  expect(readSent(api, 'POST')).toEqual([{ kind: 'keep' }]);
+  expect(result.current.notice.text).toMatch(/\S/);
+  expect(result.current.notice.undo).toBeUndefined();
+});
+
 it('shows a change at once, and puts it back if it couldn’t be saved', async () => {
   const { api, result } = await renderTasks();
   const request = Promise.withResolvers<Response>();

@@ -4,13 +4,13 @@ export interface FeatureArea {
 }
 
 export const FEATURE_AREAS: FeatureArea[] = [
-  { name: 'welcome', phrases: ['welcome', 'message'] },
+  { name: 'welcome', phrases: ['welcome', 'message', 'engagement'] },
   { name: 'home', phrases: ['home', 'today', 'check in', 'suggestion', 'candidate'] },
   { name: 'week', phrases: ['week', 'plan', 'proposal', 'review'] },
   { name: 'projects', phrases: ['project'] },
   { name: 'responsibilities', phrases: ['responsibility', 'completion'] },
   { name: 'inbox', phrases: ['inbox', 'capture', 'note'] },
-  { name: 'tasks', phrases: ['task', 'deadline', 'defer', 'backlog'] },
+  { name: 'tasks', phrases: ['task', 'deadline', 'defer', 'backlog', 'stuck', 'second look'] },
   { name: 'rules', phrases: ['rule', 'automation', 'matching'] },
   { name: 'categories', phrases: ['category'] },
   { name: 'search', phrases: ['core src query', 'core test query', 'search'] },

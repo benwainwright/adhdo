@@ -16,10 +16,13 @@ import type { WithAppData } from '#src/data/app-data.ts';
 import { HttpStatus } from '#src/http-status.ts';
 
 const listWith = (withData: WithAppData) =>
-  withData({ read: ['projects'] }, async ({ projects }, context: Context<SessionEnvironment>) => {
-    const listed = await projects.listProjects(findOwner(context));
-    return context.json(projectList.parse({ projects: listed }), HttpStatus.Ok);
-  });
+  withData(
+    { read: ['projects', 'tasks'] },
+    async ({ projects }, context: Context<SessionEnvironment>) => {
+      const listed = await projects.listProjects(findOwner(context));
+      return context.json(projectList.parse({ projects: listed }), HttpStatus.Ok);
+    },
+  );
 
 const createWith = (withData: WithAppData) =>
   withData(

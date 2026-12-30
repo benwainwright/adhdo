@@ -1,5 +1,6 @@
 import type { NewCheckIn } from '@starter/core';
 import { client } from './client.ts';
+import { createProjectActions } from './project-actions.ts';
 import { createResponsibilityActions } from './responsibility-actions.ts';
 import { createTaskActions } from './task-actions.ts';
 import { useCommands, type Run } from './useCommands.ts';
@@ -23,6 +24,7 @@ export function useHomeActions() {
     notice,
     actions: {
       tasks: createTaskActions(run),
+      projects: createProjectActions(run),
       responsibilities: createResponsibilityActions(run),
       answer: createAnswer(run),
     },

@@ -1,5 +1,6 @@
 import type { WeeklyPlan } from '@starter/core';
 import { client } from './client.ts';
+import { createProjectActions } from './project-actions.ts';
 import { createTaskActions } from './task-actions.ts';
 import { useCommands, type Run } from './useCommands.ts';
 
@@ -19,5 +20,9 @@ const createSavePlan =
 
 export function useWeekActions() {
   const { notice, run } = useCommands();
-  return { notice, savePlan: createSavePlan(run), tasks: createTaskActions(run) };
+  return {
+    notice,
+    savePlan: createSavePlan(run),
+    actions: { tasks: createTaskActions(run), projects: createProjectActions(run) },
+  };
 }

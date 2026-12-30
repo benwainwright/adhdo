@@ -5,10 +5,17 @@ import { useWeekData } from '#src/useWeekData.ts';
 
 interface WeekRouteProperties {
   readonly inboxCount: number;
+  readonly isReturning: boolean;
 }
 
-export function WeekRoute({ inboxCount }: WeekRouteProperties) {
+export function WeekRoute({ inboxCount, isReturning }: WeekRouteProperties) {
   return (
-    <WeekPage {...useWeekData()} {...useWeekActions()} clock={useClock()} inboxCount={inboxCount} />
+    <WeekPage
+      {...useWeekData()}
+      {...useWeekActions()}
+      clock={useClock()}
+      inboxCount={inboxCount}
+      usualMode={isReturning ? 'recovery' : 'steady'}
+    />
   );
 }

@@ -4,11 +4,25 @@ import { expect, it } from 'bun:test';
 import { PrivateCache } from '#src/PrivateCache.tsx';
 import { usePlan } from '#src/usePlan.ts';
 import { useWeekActions } from '#src/useWeekActions.ts';
+import { LOFT, NOVEL } from '#stories/sample-data.ts';
 import { PLAN } from '#stories/sample-week.ts';
 import { readSent } from '#test/support/read-sent.ts';
 import { stubApi } from '#test/support/stub-api.ts';
 
 const useBoth = () => ({ plan: usePlan(), ...useWeekActions() });
+
+it('says what happened to a stuck task or project in one place', async () => {
+  stubApi({
+    'GET /api/plans/latest': [{ plan: null }],
+    [`POST /api/tasks/${LOFT.id}/changes`]: [LOFT],
+    [`POST /api/projects/${NOVEL.id}/changes`]: [NOVEL],
+  });
+  const { result } = renderHook(useBoth, { wrapper: PrivateCache });
+  await act(() => result.current.actions.tasks.update(LOFT, { kind: 'archive' }));
+  expect(result.current.notice.text).toMatch(/^Let go/);
+  await act(() => result.current.actions.projects.update(NOVEL, { kind: 'pause' }));
+  expect(result.current.notice.text).toMatch(/^Paused/);
+});
 
 it.each<{ what: string; plan: WeeklyPlan; notice: RegExp }>([
   { what: 'a plan', plan: PLAN, notice: /^That’s your week/ },

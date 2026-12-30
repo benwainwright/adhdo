@@ -1,6 +1,7 @@
 import {
   listCandidates,
   listPlannedItems,
+  listStuck,
   preparePlan,
   type Clock,
   type Mode,
@@ -41,10 +42,16 @@ export const listPlanned = (plan: WeeklyPlan, data: WeekData): Entry[] =>
     ({ kind, id, title, isDone }) => ({ kind, id, title, text: isDone ? 'Done' : '' }),
   );
 
+const listStuckTasks = (data: WeekData, clock: Clock): Entry[] =>
+  listStuck({ ...data, plan: null }, clock)
+    .filter(({ kind }) => kind === 'task')
+    .map(({ kind, id, title }) => ({ kind, id, title, text: 'Been here a while' }));
+
 export function listChoices(data: WeekData, clock: Clock): Entry[] {
-  const candidates = listCandidates({ ...data, plan: null }, clock).map((each) =>
-    toEntry(each, clock),
-  );
+  const candidates = [
+    ...listCandidates({ ...data, plan: null }, clock).map((each) => toEntry(each, clock)),
+    ...listStuckTasks(data, clock),
+  ];
   const offered = new Set(candidates.map(({ id }) => id));
   const projects = data.projects
     .filter(({ id, status }) => status === 'active' && !offered.has(id))

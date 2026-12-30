@@ -12,8 +12,10 @@ import { createSessionRoutes } from './accounts/session-routes.ts';
 import { requireEtag } from './app/answer-not-modified.ts';
 import { createCheckInRoutes } from './check-ins/check-in-routes.ts';
 import { createWithAppData, type WithAppData } from './data/app-data.ts';
+import { EngagementRepository } from './data/engagement-repository.ts';
 import type { Database } from './data/repository.ts';
 import { SessionsRepository } from './data/sessions-repository.ts';
+import { createEngagementRoutes, rememberActivity } from './engagement/engagement-routes.ts';
 import { HttpStatus } from './http-status.ts';
 import { createInboxRoutes } from './inbox/inbox-routes.ts';
 import { createPlanRoutes } from './plans/plan-routes.ts';
@@ -38,6 +40,7 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .use(authenticate(new SessionsRepository(database)))
     .use(requireUserOutsidePublicPaths)
     .use('/api/accounts/*', requireAdmin)
+    .use(rememberActivity(new EngagementRepository(database)))
     .use(requireEtag(process.env['VERCEL_DEPLOYMENT_ID'], findOwner))
     .route('/', createSettingsRoutes(withData))
     .route('/', createSessionRoutes(withData, { secure }))
@@ -47,5 +50,6 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .route('/', createProjectRoutes(withData))
     .route('/', createResponsibilityRoutes(withData))
     .route('/', createCheckInRoutes(withData))
-    .route('/', createPlanRoutes(withData));
+    .route('/', createPlanRoutes(withData))
+    .route('/', createEngagementRoutes(withData));
 }

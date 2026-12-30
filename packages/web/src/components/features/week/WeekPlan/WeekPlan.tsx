@@ -10,7 +10,8 @@ import { useWeekPlan, type WeekPlanOptions } from './useWeekPlan.ts';
 
 export function WeekPlan(options: WeekPlanOptions) {
   const { week, plan, entries, isPlanning, open, leave, save } = useWeekPlan(options);
-  const planner = { data: options.data, clock: options.clock, week, plan, save, close: leave };
+  const { data, clock, usualMode } = options;
+  const planner = { data, clock, usualMode, week, plan, save, close: leave };
   const actions = [{ label: 'Change the plan', onPress: open }];
   return (
     <Part name="Your week" heading={`The week from ${formatDay(week)}`}>

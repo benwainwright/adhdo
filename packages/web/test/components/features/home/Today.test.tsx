@@ -18,7 +18,8 @@ const renderToday = (data: Partial<TodayData>) => {
   };
   const responsibilities = { update: vi.fn(succeed), complete: vi.fn(succeed) };
   const session = { ...TODAY.session, reject: vi.fn() };
-  const actions = { tasks, responsibilities, answer: vi.fn(succeed) };
+  const { projects } = TODAY.actions;
+  const actions = { tasks, projects, responsibilities, answer: vi.fn(succeed) };
   const state = { kind: 'ready' as const, data: { ...NOTHING, ...data } };
   render(<Today {...TODAY} state={state} session={session} actions={actions} />);
   return { ...actions, session };

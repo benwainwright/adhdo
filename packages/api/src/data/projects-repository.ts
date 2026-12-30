@@ -1,26 +1,40 @@
 import { findProjectStatus, type NewProject, type ProjectChange } from '@starter/core';
-import { and, asc, eq } from 'drizzle-orm';
-import { projects } from '#src/schema.ts';
+import { and, asc, eq, getTableColumns, sql, type SQL } from 'drizzle-orm';
+import { projects, tasks } from '#src/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
-type Row = typeof projects.$inferSelect;
+const movedAt =
+  sql<Date>`greatest(${projects.consideredAt}, max(${tasks.createdAt}), max(${tasks.finishedAt}))`.mapWith(
+    projects.consideredAt,
+  );
 
-const toProject = ({ ownerId: _ownerId, ...row }: Row) => ({
-  ...row,
-  createdAt: row.createdAt.toISOString(),
-  finishedAt: row.finishedAt?.toISOString() ?? null,
-});
+async function listWhere(database: Database, condition: SQL | undefined) {
+  const { ownerId: _ownerId, consideredAt: _consideredAt, ...columns } = getTableColumns(projects);
+  const rows = await database
+    .select({ ...columns, movedAt })
+    .from(projects)
+    .leftJoin(tasks, eq(tasks.projectId, projects.id))
+    .where(condition)
+    .groupBy(projects.id)
+    .orderBy(asc(projects.createdAt), asc(projects.id));
+  return rows.map((row) => ({
+    ...row,
+    createdAt: row.createdAt.toISOString(),
+    movedAt: row.movedAt.toISOString(),
+    finishedAt: row.finishedAt?.toISOString() ?? null,
+  }));
+}
+
+const withOwner = (ownerId: string, id: string) =>
+  and(eq(projects.id, id), eq(projects.ownerId, ownerId));
 
 export async function createProjectOnce(
   database: Database,
   values: NewProject & { readonly ownerId: string },
 ) {
   await database.insert(projects).values(values).onConflictDoNothing();
-  const [row] = await database
-    .select()
-    .from(projects)
-    .where(and(eq(projects.id, values.id), eq(projects.ownerId, values.ownerId)));
-  return row && toProject(row);
+  const [saved] = await listWhere(database, withOwner(values.ownerId, values.id));
+  return saved;
 }
 
 export class ProjectsRepository extends Repository<typeof projects> {
@@ -29,12 +43,7 @@ export class ProjectsRepository extends Repository<typeof projects> {
   }
 
   public async listProjects(ownerId: string) {
-    const rows = await this.database
-      .select()
-      .from(this.table)
-      .where(eq(this.table.ownerId, ownerId))
-      .orderBy(asc(this.table.createdAt), asc(this.table.id));
-    return rows.map((row) => toProject(row));
+    return listWhere(this.database, eq(this.table.ownerId, ownerId));
   }
 
   public async isAllowed(ownerId: string, projectId: string | null) {
@@ -44,7 +53,7 @@ export class ProjectsRepository extends Repository<typeof projects> {
     const rows = await this.database
       .select({ id: this.table.id })
       .from(this.table)
-      .where(and(eq(this.table.id, projectId), eq(this.table.ownerId, ownerId)));
+      .where(withOwner(ownerId, projectId));
     return rows.length > 0;
   }
 
@@ -53,22 +62,25 @@ export class ProjectsRepository extends Repository<typeof projects> {
   }
 
   public async updateDetails(ownerId: string, { id, ...details }: NewProject) {
-    const [row] = await this.database
+    const owned = withOwner(ownerId, id);
+    await this.database
       .update(this.table)
-      .set(details)
-      .where(and(eq(this.table.id, id), eq(this.table.ownerId, ownerId)))
-      .returning();
-    return row && toProject(row);
+      .set({ ...details, consideredAt: new Date() })
+      .where(owned);
+    const [saved] = await listWhere(this.database, owned);
+    return saved;
   }
 
   public async updateStatus(ownerId: string, { id, kind }: ProjectChange & { id: string }) {
     const status = findProjectStatus({ kind });
     const isFinished = status === 'completed' || status === 'archived';
-    const [row] = await this.database
+    const owned = withOwner(ownerId, id);
+    const now = new Date();
+    await this.database
       .update(this.table)
-      .set({ status, finishedAt: isFinished ? new Date() : null })
-      .where(and(eq(this.table.id, id), eq(this.table.ownerId, ownerId)))
-      .returning();
-    return row && toProject(row);
+      .set({ status, consideredAt: now, finishedAt: isFinished ? now : null })
+      .where(owned);
+    const [saved] = await listWhere(this.database, owned);
+    return saved;
   }
 }

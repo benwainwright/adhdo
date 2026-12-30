@@ -29,6 +29,7 @@ export const PASSPORT: Task = {
   importance: 'normal',
   status: 'available',
   deferredUntil: null,
+  timesDeferred: 0,
   originalText: null,
   createdAt: '2026-12-30T12:00:00.000Z',
   consideredAt: '2026-12-30T12:00:00.000Z',
@@ -58,7 +59,22 @@ export const SHELVES: Project = {
   importance: 'normal',
   status: 'active',
   createdAt: '2026-12-01T12:00:00.000Z',
+  movedAt: '2026-12-30T12:00:00.000Z',
   finishedAt: null,
+};
+
+export const LOFT: Task = {
+  ...PASSPORT,
+  id: '27cae8da-46bb-48ca-99fb-d5e6f7081920',
+  title: 'Clear the loft',
+  timesDeferred: 3,
+};
+
+export const NOVEL: Project = {
+  ...SHELVES,
+  id: '38dbf9eb-57cc-49db-8a0c-e6f708192031',
+  title: 'Write a novel',
+  movedAt: '2026-11-01T12:00:00.000Z',
 };
 
 export const SPANISH: Project = {

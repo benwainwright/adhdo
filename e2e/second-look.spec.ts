@@ -1,0 +1,91 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './expect-accessible.ts';
+import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
+import { signInAsNewPerson } from './new-person.ts';
+
+const DAY = 86_400_000;
+const LONG_TIME = 60;
+
+const visit = async (page: Page, name: string) => {
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+};
+
+const addTask = async (page: Page, title: string) => {
+  await page.getByRole('button', { name: 'New task' }).click();
+  await page.getByLabel('Title').fill(title);
+  await page.getByRole('button', { name: 'Save task' }).click();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+};
+
+for (const width of [390, 1280]) {
+  test(`welcomes someone back without a backlog at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await startMeasuring(page);
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await visit(page, 'Tasks');
+    await addTask(page, 'Clear the loft');
+    await addTask(page, 'Learn the ukulele');
+    await visit(page, 'Home');
+    await expect(page.getByRole('region', { name: 'Your energy' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Welcome back' })).toBeHidden();
+
+    await page.clock.setFixedTime(Date.now() + LONG_TIME * DAY);
+    await page.reload();
+    const welcome = page.getByRole('region', { name: 'Welcome back' });
+    await expect(welcome).toContainText('There’s nothing to catch up on.');
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'plan a small week' }).click();
+    await expect(page.getByLabel('How would you like this week to feel?')).toHaveValue('recovery');
+
+    const look = page.getByRole('region', { name: 'Worth a second look' });
+    await expect(look).toContainText('Does it still matter?');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Let it go: Learn the ukulele' }).click();
+    await expect(page.getByText(/^Let go\./)).toBeVisible();
+    await expect(look).not.toContainText('Learn the ukulele');
+    await page.getByRole('button', { name: 'Break it down: Clear the loft' }).click();
+    await page.getByLabel('Small steps, one on each line').fill('Fill one bag');
+    await page.getByRole('button', { name: 'Save steps' }).click();
+    await expect(page.getByText(/^Broken down\./)).toBeVisible();
+    await expect(look).not.toContainText('Clear the loft');
+
+    await visit(page, 'Home');
+    await page.getByRole('button', { name: 'Just carry on' }).click();
+    await expect(welcome).toBeHidden();
+    await stopMeasuring(page);
+  });
+
+  test(`asks whether something put off still matters at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await startMeasuring(page);
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await visit(page, 'Tasks');
+    await addTask(page, 'Ring the bank');
+    for (const choice of ['Tomorrow', 'In a week', 'Tomorrow']) {
+      await page.getByRole('button', { name: 'Not now: Ring the bank' }).click();
+      await page.getByRole('button', { name: choice }).click();
+      await expect(page.getByText(/^No problem\./)).toBeVisible();
+    }
+
+    await page.clock.setFixedTime(Date.now() + 2 * DAY);
+    await page.reload();
+    await visit(page, 'Home');
+    await page.getByRole('button', { name: 'Medium', exact: true }).click();
+    const menu = page.getByRole('region', { name: 'What might fit' });
+    await expect(menu).not.toContainText('Ring the bank');
+    await expect(page.getByRole('region', { name: 'Worth a second look' })).toContainText(
+      'This keeps getting put off, and that’s fine.',
+    );
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Still matters: Ring the bank' }).click();
+    await expect(menu).toContainText('Ring the bank');
+    await stopMeasuring(page);
+  });
+}

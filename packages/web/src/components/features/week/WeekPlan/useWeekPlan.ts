@@ -3,6 +3,7 @@ import {
   findLocalDate,
   findPlanWeek,
   type Clock,
+  type Mode,
   type WeeklyPlan,
 } from '@starter/core';
 import { useAdding } from '#src/useAdding.ts';
@@ -11,6 +12,7 @@ import { listPlanned, type WeekData } from './list-entries.ts';
 export interface WeekPlanOptions {
   readonly data: WeekData;
   readonly clock: Clock;
+  readonly usualMode?: Mode;
   readonly savePlan: (plan: WeeklyPlan) => Promise<'saved' | 'failed'>;
 }
 

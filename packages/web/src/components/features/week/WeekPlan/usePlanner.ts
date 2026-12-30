@@ -7,11 +7,14 @@ export interface PlannerOptions {
   readonly week: string;
   readonly plan: WeeklyPlan | undefined;
   readonly clock: Clock;
+  readonly usualMode?: Mode | undefined;
   readonly save: (plan: WeeklyPlan) => Promise<unknown>;
 }
 
-function useChosen({ data, plan, clock }: Pick<PlannerOptions, 'data' | 'plan' | 'clock'>) {
-  const [mode, setMode] = useState<Mode>(plan?.mode ?? 'steady');
+type ChoosingOptions = Omit<PlannerOptions, 'week' | 'save'>;
+
+function useChosen({ data, plan, clock, usualMode = 'steady' }: ChoosingOptions) {
+  const [mode, setMode] = useState<Mode>(plan?.mode ?? usualMode);
   const [chosen, setChosen] = useState(() =>
     plan ? listPlanned(plan, data) : listProposed({ data, mode }, clock),
   );

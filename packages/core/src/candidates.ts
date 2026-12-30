@@ -1,8 +1,9 @@
-import { countDaysBetween, findLocalDate } from './dates.ts';
-import { findDeadlineRisks, isOpenTask } from './deadlines.ts';
-import { findCurrentPlan } from './plans.ts';
+import { countDaysBetween } from './dates.ts';
+import { findDeadlineRisks } from './deadlines.ts';
 import { isMissingStep, type Project } from './projects.ts';
 import { findNextDate, isOpportunity, type Responsibility } from './responsibilities.ts';
+import { describeSituation, isPlanned, isReady, type Situation } from './situation.ts';
+import { isStuckTask } from './stuck.ts';
 import { summariseFactors, type Candidate, type Factor, type Workload } from './suggestions.ts';
 import type { Clock, Task } from './tasks.ts';
 
@@ -20,20 +21,11 @@ const DAYS_IN_SIGHT = 30;
 const MOST_NEGLECT = 2;
 const NEXT_STEP_MINUTES = 5;
 
-interface Situation extends Workload {
-  readonly clock: Clock;
-  readonly today: string;
-  readonly planned: ReadonlySet<string>;
-}
-
 const isHopedFor = ({ hopedFrom, hopedUntil }: Task, today: string) =>
   (hopedFrom !== null || hopedUntil !== null) && (hopedUntil === null || hopedUntil >= today);
 
 const isInSight = ({ dueDate }: Task, today: string) =>
   dueDate !== null && countDaysBetween(today, dueDate) <= DAYS_IN_SIGHT;
-
-const isPlanned = ({ id, projectId, parentId }: Task, planned: ReadonlySet<string>) =>
-  [id, projectId, parentId].some((each) => each !== null && planned.has(each));
 
 const listPlannedFactors = (id: string, { planned }: Situation): Factor[] =>
   planned.has(id) ? [{ reason: 'planned', points: PLANNED_POINTS }] : [];
@@ -43,9 +35,10 @@ function findAgePoints({ createdAt }: Task, { now }: Clock) {
   return (Math.min(days, DAYS_TO_FULL_AGE) / DAYS_TO_FULL_AGE) * MOST_AGE_POINTS;
 }
 
-function listFactors(task: Task, { clock, today, planned }: Situation): Factor[] {
+function listFactors(task: Task, situation: Situation): Factor[] {
+  const { clock, today } = situation;
   const earned: [boolean, Factor][] = [
-    [isPlanned(task, planned), { reason: 'planned', points: PLANNED_POINTS }],
+    [isPlanned(task, situation), { reason: 'planned', points: PLANNED_POINTS }],
     [isHopedFor(task, today), { reason: 'hoped', points: HOPED_POINTS }],
     [isInSight(task, today), { reason: 'deadline', points: DEADLINE_POINTS }],
     [task.importance === 'high', { reason: 'matters', points: MATTERS_POINTS }],
@@ -56,22 +49,6 @@ function listFactors(task: Task, { clock, today, planned }: Situation): Factor[]
     ...earned.filter(([isEarned]) => isEarned).map(([, factor]) => factor),
     { reason: 'age', points: findAgePoints(task, clock) },
   ];
-}
-
-function isRestingUntilLater({ status, deferredUntil, hopedFrom }: Task, today: string) {
-  const isLater = [deferredUntil, hopedFrom].some((date) => date !== null && date > today);
-  return status !== 'available' || isLater;
-}
-
-function isReady(task: Task, { tasks, projects, today }: Situation) {
-  const parent = tasks.find(({ id }) => id === task.parentId);
-  const project = projects.find(({ id }) => id === task.projectId);
-  return (
-    !isRestingUntilLater(task, today) &&
-    (parent === undefined || !isRestingUntilLater(parent, today)) &&
-    (project === undefined || project.status === 'active') &&
-    tasks.every((other) => other.parentId !== task.id || !isOpenTask(other))
-  );
 }
 
 const describeTaskCandidate = (task: Task, situation: Situation): Candidate => ({
@@ -132,12 +109,6 @@ const describeProjectCandidate = (project: Project, situation: Situation): Candi
   ).score,
 });
 
-function describeSituation(workload: Workload, clock: Clock): Situation {
-  const today = findLocalDate(clock.now, clock.timeZone);
-  const objectives = findCurrentPlan(workload.plan ?? null, today)?.objectives ?? [];
-  return { ...workload, clock, today, planned: new Set(objectives.map(({ id }) => id)) };
-}
-
 export function listCandidates(workload: Workload, clock: Clock) {
   const { tasks, projects, responsibilities } = workload;
   const situation = describeSituation(workload, clock);
@@ -145,6 +116,7 @@ export function listCandidates(workload: Workload, clock: Clock) {
   return [
     ...tasks
       .filter((task) => !atRisk.has(task.id) && isReady(task, situation))
+      .filter((task) => !isStuckTask(task, situation))
       .map((task) => describeTaskCandidate(task, situation)),
     ...projects
       .filter((project) => isMissingStep(project, tasks))

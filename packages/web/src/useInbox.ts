@@ -1,5 +1,5 @@
 import { inboxList, type Capture } from '@starter/core';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { client } from './client.ts';
 import type { CapturedItem } from './components/features/inbox/Capture/CapturedRow.tsx';
@@ -28,6 +28,7 @@ const withItem = (items: readonly CapturedItem[], item: CapturedItem) =>
     : [item, ...items];
 
 export function useInbox() {
+  const cache = useQueryClient();
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: loadInbox });
   const [captured, setCaptured] = useState<readonly CapturedItem[]>([]);
   const [notice, setNotice] = useState('');
@@ -38,9 +39,11 @@ export function useInbox() {
     const status = await sendCapture(item);
     setCaptured((current) => withItem(current, { ...item, status }));
     setNotice(status === 'saved' ? SAVED : NOT_SAVED);
-    if (status === 'saved') {
-      await inbox.refetch();
+    if (status === 'failed') {
+      return;
     }
+    await cache.cancelQueries({ queryKey: ['inbox'] });
+    await inbox.refetch();
   };
 
   const listed = new Set(inbox.data?.map(({ id }) => id));

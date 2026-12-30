@@ -73,6 +73,16 @@ it.each(CASES)('can undo $kind on a project that is $project.status', async (exa
   });
 });
 
+it('keeps a project that still matters, with nothing to undo', async () => {
+  const { api, result } = await renderProjects({
+    [`POST /api/projects/${SHELVES.id}/changes`]: [SHELVES],
+  });
+  await act(() => result.current.actions.update(SHELVES, { kind: 'keep' }));
+  expect(readSent(api, 'POST')).toEqual([{ kind: 'keep' }]);
+  expect(result.current.notice.text).toMatch(/\S/);
+  expect(result.current.notice.undo).toBeUndefined();
+});
+
 it('shows a change at once, and puts it back if it couldn’t be saved', async () => {
   const { api, result } = await renderProjects();
   const request = Promise.withResolvers<Response>();

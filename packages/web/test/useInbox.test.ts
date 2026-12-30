@@ -52,6 +52,29 @@ it('shows a captured item at once, and only once after the list includes it', as
   expect(result.current.captured).toEqual([]);
 });
 
+it('lists an item that was saved while the inbox was still loading', async () => {
+  const api = stubApi({
+    'GET /api/inbox': [{ items: [DENTIST] }],
+    'POST /api/inbox': [DENTIST, 201],
+  });
+  const slow = Promise.withResolvers<Response>();
+  api.fetch.mockImplementationOnce(() => slow.promise);
+  const { result } = renderInbox();
+  act(() => {
+    void result.current.add('book dentist');
+  });
+  await waitFor(() => {
+    expect(result.current.notice).toBe('Saved to your inbox.');
+  });
+  await act(async () => {
+    slow.resolve(Response.json({ items: [] }));
+    await slow.promise;
+  });
+  await waitFor(() => {
+    expect(result.current.state).toEqual({ kind: 'ready', data: [DENTIST] });
+  });
+});
+
 it('keeps items that couldn’t be saved, and saves one again under the same ID', async () => {
   const api = stubApi({ 'POST /api/inbox': [{ error: 'Broken' }, 503] });
   const { result } = renderInbox();

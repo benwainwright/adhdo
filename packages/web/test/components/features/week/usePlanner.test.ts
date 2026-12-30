@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { WeeklyPlan } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { usePlanner } from '#src/components/features/week/WeekPlan/usePlanner.ts';
-import { CLEANING, CLOCK, MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
+import { CLEANING, CLOCK, LOFT, MEASURE, NOVEL, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';
 
 const renderPlanner = ({ plan, data = WEEK }: { plan?: WeeklyPlan; data?: typeof WEEK } = {}) => {
@@ -13,6 +13,23 @@ const renderPlanner = ({ plan, data = WEEK }: { plan?: WeeklyPlan; data?: typeof
 
 const listIds = (entries: readonly { readonly id: string }[]) =>
   new Set(entries.map(({ id }) => id));
+
+it('starts gently for someone coming back', () => {
+  const options = { data: WEEK, week: '2027-01-04', plan: undefined, clock: CLOCK, save: vi.fn() };
+  const { result } = renderHook(() => usePlanner({ ...options, usualMode: 'recovery' }));
+  expect(result.current.mode).toBe('recovery');
+  expect(result.current.chosen).toHaveLength(2);
+});
+
+it('offers a stuck task without proposing it', () => {
+  const data = { ...WEEK, tasks: [LOFT], projects: [NOVEL], responsibilities: [] };
+  const { result } = renderPlanner({ data });
+  expect(result.current.chosen.map(({ id }) => id)).not.toContain(LOFT.id);
+  const offered = result.current.choices.filter(({ id }) => id === LOFT.id);
+  expect(offered).toEqual([
+    { kind: 'task', id: LOFT.id, title: 'Clear the loft', text: 'Been here a while' },
+  ]);
+});
 
 it('proposes a few things, and less for a week of recovering', () => {
   const { result } = renderPlanner();

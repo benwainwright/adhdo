@@ -23,6 +23,7 @@ export const makeTask = (id: string, details: Partial<Task> = {}): Task => ({
   importance: 'normal',
   status: 'available',
   deferredUntil: null,
+  timesDeferred: 0,
   originalText: null,
   createdAt: CREATED,
   consideredAt: CREATED,
@@ -37,6 +38,7 @@ export const makeProject = (id: string, details: Partial<Project> = {}): Project
   importance: 'normal',
   status: 'active',
   createdAt: CREATED,
+  movedAt: CREATED,
   finishedAt: null,
   ...details,
 });

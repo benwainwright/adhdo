@@ -12,6 +12,7 @@ const EMPTY = { tasks: [], projects: [], responsibilities: [] };
 const BIG = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
 
 export const Answered: Story = {};
+export const InboxWaiting: Story = { args: { inboxCount: 4 } };
 export const Asking: Story = { args: { state: { kind: 'ready', data: WORK } } };
 export const Returning: Story = {
   args: {

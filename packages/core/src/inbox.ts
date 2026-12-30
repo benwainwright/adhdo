@@ -1,9 +1,19 @@
 import { z } from 'zod';
+import { countDaysBetween, findLocalDate } from './dates.ts';
 import { newProject } from './projects.ts';
 import { newResponsibility } from './responsibilities.ts';
-import { newTask } from './tasks.ts';
+import { newTask, type Clock } from './tasks.ts';
 
 export const LONGEST_CAPTURE = 2000;
+const DAYS_BEFORE_MENTION = 2;
+
+export function isInboxWaiting(oldestAt: string | null, { now, timeZone }: Clock) {
+  return (
+    oldestAt !== null &&
+    countDaysBetween(findLocalDate(new Date(oldestAt), timeZone), findLocalDate(now, timeZone)) >=
+      DAYS_BEFORE_MENTION
+  );
+}
 
 export const capture = z.object({
   id: z.uuid(),

@@ -12,9 +12,10 @@ interface HomeRouteProperties {
   readonly capture: CaptureProperties;
   readonly session: MenuSession;
   readonly welcome: ReturnType<typeof useWelcome>;
+  readonly inboxCount: number;
 }
 
-export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
+export function HomeRoute({ capture, session, welcome, inboxCount }: HomeRouteProperties) {
   const { state, retry } = useHomeData();
   const freeTime = useFreeTime();
   const start = useSharedCapture();
@@ -28,6 +29,7 @@ export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
     welcome,
     availability: freeTime.availability,
     commitments: freeTime.today,
+    inboxCount,
   };
   return <HomePage capture={{ ...capture, start }} today={today} />;
 }

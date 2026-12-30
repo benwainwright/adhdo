@@ -1,4 +1,5 @@
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import { ProjectForm } from '#src/components/domain/projects/ProjectForm/ProjectForm.tsx';
 import { ResponsibilityForm } from '#src/components/domain/responsibilities/ResponsibilityForm/ResponsibilityForm.tsx';
 import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
@@ -13,7 +14,9 @@ function EntryButtons({ text, entry }: EntryChoiceProperties) {
   const row = { look: 'quiet' as const, subject: text };
   return (
     <>
-      <ButtonRow {...row} name={`What to do with ${text}`} actions={entry.actions} />
+      <Meta items={['If it’s a task, how big is it?']} />
+      <ButtonRow {...row} look="tile" name={`How big is ${text}?`} actions={entry.sizes} />
+      <ButtonRow {...row} name={`What else to do with ${text}`} actions={entry.actions} />
       {entry.panel === 'more' && (
         <ButtonRow {...row} name={`More for ${text}`} actions={entry.more} />
       )}

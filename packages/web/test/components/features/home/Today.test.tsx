@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
+import { MemoryRouter } from 'react-router';
 import { Today } from '#src/components/features/home/Today/Today.tsx';
 import type { TodayData } from '#src/components/features/home/Today/today-actions.ts';
 import { DINNER } from '#stories/sample-calendar.ts';
@@ -42,6 +43,16 @@ it('asks about energy each day before suggesting anything', async () => {
   fill('Time you’d like to spend', '30');
   await press('Low');
   expect(answer).toHaveBeenCalledWith({ energy: 'low', minutes: 30, on: '2027-01-04' });
+});
+
+it.each([
+  { when: 'once suggestions are showing', checkIn: MEDIUM, mentions: 1 },
+  { when: 'never before the check-in', checkIn: null, mentions: 0 },
+  { when: 'never on a rest day', checkIn: { ...MEDIUM, energy: 'rest' as const }, mentions: 0 },
+])('mentions a waiting inbox $when', ({ checkIn, mentions }) => {
+  const state = { kind: 'ready' as const, data: { ...WORK, checkIn } };
+  render(<Today {...TODAY} state={state} inboxCount={4} />, { wrapper: MemoryRouter });
+  expect(screen.queryAllByRole('region', { name: 'Still in your inbox' })).toHaveLength(mentions);
 });
 
 it('suggests nothing on a rest day', () => {

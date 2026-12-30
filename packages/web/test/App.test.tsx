@@ -115,6 +115,22 @@ it('approves a plan for the week,with a reminder of what is in the inbox', async
   expect(await screen.findByText(/^That’s your week/)).toBeVisible();
 });
 
+it('goes through the inbox one at a time, or all at once', async () => {
+  const items = [DENTIST, { ...DENTIST, id: PASSPORT.id, text: 'gift idea' }];
+  stubApi({ ...SIGNED_IN, 'GET /api/inbox': [{ items }] });
+  render(<App />);
+  await visit('Inbox');
+  await press('Skip for now: gift idea');
+  await press('Skip for now: book dentist');
+  expect(await screen.findByText(/^That’s plenty for now/)).toBeVisible();
+  await press('Sort a few more');
+  expect(screen.queryByRole('button', { name: 'Discard: book dentist' })).toBeNull();
+  await press('See all 2');
+  expect(screen.getByRole('button', { name: 'Discard: book dentist' })).toBeVisible();
+  await press('One at a time');
+  expect(screen.queryByRole('button', { name: 'Discard: book dentist' })).toBeNull();
+});
+
 it('turns something from the inbox into a task', async () => {
   const api = stubApi({
     ...SIGNED_IN,
@@ -122,7 +138,8 @@ it('turns something from the inbox into a task', async () => {
   });
   render(<App />);
   await visit('Inbox');
-  await press('Make it a task: book dentist');
+  await press('More: book dentist');
+  await press('Make it a task with details: book dentist');
   const form = screen.getByRole('form', { name: 'Make a task from book dentist' });
   expect(within(form).getByLabelText('Title')).toHaveValue('book dentist');
   api.answer('GET /api/inbox', [{ items: [] }]);

@@ -1,3 +1,4 @@
+import { isInboxWaiting, type Clock } from '@starter/core';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AppFrame } from './components/domain/navigation/AppFrame/AppFrame.tsx';
 import { ProjectsProvider } from './ProjectsProvider.tsx';
@@ -13,19 +14,30 @@ import { useInbox } from './useInbox.ts';
 import { useMenuSession } from './useMenuSession.ts';
 import { useWelcome } from './useWelcome.ts';
 
+type Inbox = ReturnType<typeof useInbox>;
+
+const toCapture = ({ captured, notice, add, saveAgain }: Inbox) => ({
+  captured,
+  notice,
+  add: (text: string) => void add(text),
+  saveAgain: (item: Parameters<typeof saveAgain>[0]) => void saveAgain(item),
+});
+
+function countInbox({ state }: Inbox, clock: Clock) {
+  const items = state.kind === 'ready' ? state.data : [];
+  const isWaiting = isInboxWaiting(items.at(-1)?.createdAt ?? null, clock);
+  return { all: items.length, waiting: isWaiting ? items.length : 0 };
+}
+
 function AppRoutes(account: SettingsRouteProperties) {
-  const { state, retry, captured, notice, add, saveAgain } = useInbox();
-  const capture = {
-    captured,
-    notice,
-    add: (text: string) => void add(text),
-    saveAgain: (item: Parameters<typeof saveAgain>[0]) => void saveAgain(item),
-  };
-  const welcome = useWelcome(useClock());
-  const home = { capture, welcome, session: useMenuSession() };
-  const inbox = <InboxRoute capture={capture} state={state} retry={retry} />;
-  const inboxCount = state.kind === 'ready' ? state.data.length : 0;
-  const week = <WeekRoute inboxCount={inboxCount} isReturning={welcome.isWelcoming} />;
+  const items = useInbox();
+  const capture = toCapture(items);
+  const clock = useClock();
+  const welcome = useWelcome(clock);
+  const count = countInbox(items, clock);
+  const home = { capture, welcome, session: useMenuSession(), inboxCount: count.waiting };
+  const inbox = <InboxRoute capture={capture} state={items.state} retry={items.retry} />;
+  const week = <WeekRoute inboxCount={count.all} isReturning={welcome.isWelcoming} />;
   return (
     <Routes>
       <Route path="/" element={<HomeRoute {...home} />} />

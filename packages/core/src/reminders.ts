@@ -3,6 +3,7 @@ import { findBusyEnd, type CalendarStatus } from './calendar.ts';
 import { addDays, countDaysBetween, findInstant, findLocalDate, isWeekday } from './dates.ts';
 import { findNoticeDays, listDeadlines } from './deadlines.ts';
 import { isReturning } from './engagement.ts';
+import { isInboxWaiting } from './inbox.ts';
 import { findPlanWeek } from './plans.ts';
 import type { Preferences } from './preferences.ts';
 import type { Clock, Task } from './tasks.ts';
@@ -29,7 +30,6 @@ export interface Reminder {
 
 const ROUTINE_MS = 10_800_000;
 const DAYS_TO_OFFER_WEEKLY = 4;
-const DAYS_IN_INBOX = 2;
 const ABSENCES_BEFORE_LAST_INVITATION = 3;
 
 const findToday = ({ now, timeZone }: Clock) => findLocalDate(now, timeZone);
@@ -68,7 +68,7 @@ function isWantedRoutine(kind: 'weekly' | 'midweek' | 'inbox', facts: ReminderFa
       return checkedInOn !== findToday(clock);
     }
     case 'inbox': {
-      return oldestInboxAt !== null && countDaysSince(oldestInboxAt, clock) >= DAYS_IN_INBOX;
+      return isInboxWaiting(oldestInboxAt, clock);
     }
   }
 }

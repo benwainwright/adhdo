@@ -1,5 +1,6 @@
 import {
   LONGEST_TITLE,
+  taskDetails,
   type InboxItem,
   type InboxOutcome,
   type NewResponsibility,
@@ -8,6 +9,7 @@ import {
 } from '@starter/core';
 import { Ellipsis, Trash2 } from 'lucide-react';
 import { usePanels } from '#src/usePanels.ts';
+import { TASK_SIZES } from './task-sizes.ts';
 
 const DISCARD = { label: 'Discard', icon: Trash2, hidesLabel: 'always' as const };
 const MORE = { label: 'More', icon: Ellipsis, hidesLabel: 'always' as const };
@@ -44,6 +46,9 @@ const makeSaves = (sortItem: SortItem) => ({
     }),
 });
 
+const listSizes = (save: (size: Pick<TaskDetails, 'estimateMinutes' | 'effort'>) => unknown) =>
+  TASK_SIZES.map(({ label, icon, ...size }) => ({ label, icon, onPress: () => void save(size) }));
+
 export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
   const { panel, leave, switchTo } = usePanels<'more' | 'task' | 'project' | 'responsibility'>();
   const makeOutcome = (kind: 'note' | 'discarded') => () => void sort(item, { kind });
@@ -51,23 +56,26 @@ export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
     leave();
     skip(item);
   };
+  const starts = makeStarts(item.text);
+  const saves = makeSaves((outcome) => sort(item, outcome));
   return {
     panel,
     leave,
-    starts: makeStarts(item.text),
-    ...makeSaves((outcome) => sort(item, outcome)),
+    starts,
+    ...saves,
+    sizes: listSizes((size) => saves.saveTask(taskDetails.parse({ ...starts.task, ...size }))),
     actions: [
-      { label: 'Make it a task', onPress: switchTo('task') },
       { label: 'Keep as a note', onPress: makeOutcome('note') },
+      { label: 'Skip for now', onPress: skipItem },
     ],
     aside: [
       { ...DISCARD, onPress: makeOutcome('discarded') },
       { ...MORE, isExpanded: panel === 'more', onPress: switchTo('more') },
     ],
     more: [
+      { label: 'Make it a task with details', onPress: switchTo('task') },
       { label: 'Make it a project', onPress: switchTo('project') },
       { label: 'Make it a responsibility', onPress: switchTo('responsibility') },
-      { label: 'Skip for now', onPress: skipItem },
     ],
   };
 }

@@ -1,6 +1,7 @@
 import { findCurrentPlan, findLocalDate } from '@starter/core';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
+import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
 import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
 import type { Welcome as WelcomeState } from '#src/useWelcome.ts';
@@ -17,9 +18,11 @@ import { Welcome } from './Welcome.tsx';
 interface TodayPlanProperties
   extends Omit<MenuOptions, 'answer' | 'freeMinutes'>, TodayCalendarProperties {
   readonly welcome: WelcomeState;
+  readonly inboxCount: number;
 }
 
-function TodayPlan({ welcome, availability, commitments, ...menu }: TodayPlanProperties) {
+function TodayPlan(properties: TodayPlanProperties) {
+  const { welcome, availability, commitments, inboxCount, ...menu } = properties;
   const { data, clock, actions } = menu;
   const today = findLocalDate(clock.now, clock.timeZone);
   const answer = data.checkIn?.on === today ? data.checkIn : undefined;
@@ -40,6 +43,7 @@ function TodayPlan({ welcome, availability, commitments, ...menu }: TodayPlanPro
         <>
           <Menu {...menu} answer={answer} freeMinutes={freeMinutes} />
           <SecondLook data={data} clock={clock} most={1} actions={actions} />
+          <InboxReminder count={inboxCount} />
         </>
       )}
     </>

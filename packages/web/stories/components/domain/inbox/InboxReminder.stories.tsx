@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { InboxReminder } from '#src/components/features/week/InboxReminder.tsx';
+import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 
 const meta = { component: InboxReminder, args: { count: 5 } } satisfies Meta<typeof InboxReminder>;
 export default meta;

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Mode } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
-import { InboxReminder } from '#src/components/features/week/InboxReminder.tsx';
+import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
 import { CLEANING, CLOCK, MEASURE, SHELVES } from '#stories/sample-data.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';

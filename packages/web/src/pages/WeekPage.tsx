@@ -1,10 +1,10 @@
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { PageHeader } from '#src/components/core/PageHeader/PageHeader.tsx';
+import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
 import type { SecondLookActions } from '#src/components/domain/tasks/SecondLook/second-look-actions.ts';
 import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
-import { InboxReminder } from '#src/components/features/week/InboxReminder.tsx';
 import {
   WeekCalendar,
   type WeekCalendarProperties,

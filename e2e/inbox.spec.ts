@@ -3,6 +3,8 @@ import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
 
+const DAY = 86_400_000;
+
 for (const width of [390, 1280]) {
   test(`captures a thought and sorts it later at ${String(width)}px`, async ({ page, request }) => {
     await startMeasuring(page);
@@ -18,9 +20,11 @@ for (const width of [390, 1280]) {
     }
     await page.goto('/inbox');
     const inbox = page.getByRole('list', { name: 'Inbox' });
-    await expect(inbox.getByRole('listitem')).toHaveCount(3);
+    await expect(inbox.getByRole('listitem')).toHaveText([/book dentist/]);
     await expectAccessible(page);
 
+    await page.getByRole('button', { name: 'Medium: book dentist' }).click();
+    await expect(page.getByText('Now a task.')).toBeVisible();
     await page.getByRole('button', { name: 'Keep as a note: gift idea' }).click();
     await expect(page.getByText('Kept as a note.', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Discard: old errand' }).click();
@@ -28,17 +32,47 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByRole('button', { name: 'Discard: old errand' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Make it a task: book dentist' }).click();
-    await expect(page.getByLabel('Title')).toHaveValue('book dentist');
+    await page.getByRole('button', { name: 'More: old errand' }).click();
+    await page.getByRole('button', { name: 'Make it a task with details: old errand' }).click();
+    await expect(page.getByLabel('Title')).toHaveValue('old errand');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Save task' }).click();
-    await expect(page.getByText('Now a task.')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
     await page.reload();
     await expect(inbox.getByRole('listitem')).toHaveText([/old errand/]);
     await expect(page.getByRole('button', { name: 'Back to inbox: gift idea' })).toBeVisible();
     await page.getByRole('link', { name: 'Tasks', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'book dentist' })).toBeVisible();
     await stopMeasuring(page);
+  });
+
+  test(`sorts a full inbox a few at a time at ${String(width)}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    for (const text of ['one', 'two', 'three', 'four', 'five']) {
+      const sent = await page.request.post('/api/inbox', {
+        data: { id: crypto.randomUUID(), text },
+      });
+      expect(sent.ok()).toBe(true);
+    }
+    await page.clock.setFixedTime(Date.now() + 2 * DAY);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Medium', exact: true }).click();
+    const reminder = page.getByRole('region', { name: 'Still in your inbox' });
+    await expect(reminder).toContainText('5 things are waiting');
+    await expectAccessible(page);
+    await reminder.getByRole('link', { name: 'Sort a few' }).click();
+
+    await page.getByRole('button', { name: 'Quick: one' }).click();
+    await page.getByRole('button', { name: 'Skip for now: two' }).click();
+    await page.getByRole('button', { name: 'Discard: three' }).click();
+    await expect(page.getByText(/^That’s plenty for now/)).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Sort a few more' }).click();
+    await expect(page.getByRole('button', { name: 'Quick: four' })).toBeVisible();
+    await page.getByRole('button', { name: 'See all 3' }).click();
+    const items = page.getByRole('list', { name: 'Inbox' }).getByRole('listitem');
+    await expect(items).toHaveText([/four/, /five/, /two/]);
+    await expectAccessible(page);
   });
 }
 

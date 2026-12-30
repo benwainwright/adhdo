@@ -140,6 +140,7 @@ export {
   inboxItem,
   inboxList,
   inboxOutcome,
+  isInboxWaiting,
   LONGEST_CAPTURE,
   type Capture,
   type InboxItem,

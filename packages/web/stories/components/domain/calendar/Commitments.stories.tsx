@@ -5,12 +5,13 @@ import { CLOCK } from '#stories/sample-data.ts';
 
 const meta = {
   component: Commitments,
-  args: { commitments: [DINNER, TRAINING], clock: CLOCK },
+  args: { commitments: [DINNER, TRAINING], clock: CLOCK, showsDay: true },
 } satisfies Meta<typeof Commitments>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {};
+export const JustToday: Story = { args: { commitments: [DINNER], showsDay: false } };
 export const Many: Story = {
   args: { commitments: [DINNER, DINNER, TRAINING, { ...TRAINING, title: '' }] },
 };

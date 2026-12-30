@@ -6,7 +6,7 @@ import type { CapturedItem } from './components/features/inbox/Capture/CapturedR
 import { toLoadable } from './toLoadable.ts';
 
 const SAVED = 'Saved to your inbox.';
-const NOT_SAVED = 'Couldn’t save that. It’s still here, so you can try again.';
+const NOT_SAVED = 'Couldn’t save that. Press + to try again.';
 
 async function loadInbox() {
   const response = await client.api.inbox.$get();

@@ -63,6 +63,14 @@ h3 {
   font-weight: 600;
 }
 
+p {
+  margin: 0;
+}
+
+main > p {
+  margin: 1rem 0;
+}
+
 a {
   color: var(--brand-dark);
   text-underline-offset: 0.2em;
@@ -126,6 +134,26 @@ a {
   width: 1.5rem;
   height: 1.5rem;
   color: var(--brand);
+}
+
+.ant-btn.button-floating {
+  height: 3.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-raised);
+}
+
+.ant-btn.button-floating .lucide {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.ant-btn.button-icon.button-floating {
+  min-width: 3.5rem;
+}
+
+.ant-skeleton .ant-skeleton-paragraph {
+  margin-block: 0;
 }
 
 .ant-btn.button-icon {

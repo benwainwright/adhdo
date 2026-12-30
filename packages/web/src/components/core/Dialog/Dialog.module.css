@@ -1,0 +1,32 @@
+.dialog {
+  width: min(32rem, calc(100% - 2rem));
+  margin: clamp(1rem, 14vh, 8rem) auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  box-shadow: var(--shadow-raised);
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  animation: appear 0.15s ease-out;
+}
+
+.dialog::backdrop {
+  background: rgb(23 33 43 / 45%);
+}
+
+.content {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}

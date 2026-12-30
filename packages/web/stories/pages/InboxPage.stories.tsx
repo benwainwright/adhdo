@@ -6,7 +6,6 @@ import { BATHROOM, DENTIST } from '#stories/sample-data.ts';
 const meta = {
   component: InboxPage,
   args: {
-    capture: { captured: [], notice: '', add: fn(), saveAgain: fn() },
     inbox: {
       state: { kind: 'ready', data: [DENTIST] },
       notice: { text: '' },

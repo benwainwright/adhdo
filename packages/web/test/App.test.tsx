@@ -70,14 +70,25 @@ it('lets an administrator approve an account', async () => {
 it('captures a thought, and lets one that couldn’t be saved be saved again', async () => {
   const api = stubApi({ ...SIGNED_IN, 'GET /api/inbox': [{ items: [] }] });
   render(<App />);
-  const field = await screen.findByLabelText('What’s on your mind?');
+  await press('Add a thought');
+  const field = screen.getByLabelText('What’s on your mind?');
   await userEvent.type(field, 'book dentist{Enter}');
   expect(field).toHaveValue('');
-  const saveAgain = await screen.findByRole('button', { name: 'Save again: book dentist' });
+  expect(field).not.toBeVisible();
+  await press('Add a thought, 1 not saved');
   api.answer('POST /api/inbox', [{}, 201]);
-  await userEvent.click(saveAgain);
+  await press('Save again: book dentist');
   expect(await screen.findByText('Saved to your inbox.')).toBeVisible();
-  expect(screen.getByText('book dentist')).toBeVisible();
+  expect(screen.queryByText('book dentist')).toBeNull();
+});
+
+it('opens ready to add what another app shared', async () => {
+  history.replaceState(null, '', '/?title=Soup');
+  stubApi(SIGNED_IN);
+  render(<App />);
+  const field = await screen.findByLabelText('What’s on your mind?');
+  expect(field).toHaveValue('Soup');
+  expect(field).toBeVisible();
 });
 
 it('suggests something that fits after asking about energy', async () => {

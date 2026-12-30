@@ -21,7 +21,7 @@ export function WeekCalendar({ freeDays, commitments, clock }: WeekCalendarPrope
   return freeDays === undefined ? null : (
     <Part isFramed name="Your calendar">
       <p>{describeFreeDays(freeDays)}</p>
-      <Commitments commitments={commitments} clock={clock} />
+      <Commitments showsDay commitments={commitments} clock={clock} />
     </Part>
   );
 }

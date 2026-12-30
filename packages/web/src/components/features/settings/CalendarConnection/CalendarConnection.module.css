@@ -1,5 +1,6 @@
 .calendar {
   display: grid;
+  align-content: start;
   min-width: 0;
   min-height: 11.75rem;
 }
@@ -11,9 +12,11 @@
 }
 
 .connect {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 2.75rem;
+  width: fit-content;
+  min-height: 2.5rem;
+  font-size: 0.9375rem;
   padding: 0 1rem;
   border-radius: 0.625rem;
   background: var(--brand);

@@ -1,7 +1,7 @@
 .area {
   position: fixed;
   right: 0.75rem;
-  bottom: calc(var(--tab-bar, 0px) + 0.75rem);
+  bottom: calc(var(--tab-bar, 0px) + 5.25rem);
   left: calc(var(--side-bar, 0px) + 0.75rem);
   z-index: 8;
   display: grid;

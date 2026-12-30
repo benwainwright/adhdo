@@ -15,16 +15,14 @@ export function CapturedRow({ item, saveAgain }: CapturedRowProperties) {
   return (
     <li className={styles['item']}>
       <span className={styles['text']}>{item.text}</span>
-      {item.status === 'saving' && <span>Saving…</span>}
-      {item.status === 'failed' && (
-        <Button
-          label="Save again"
-          description={`Save again: ${item.text}`}
-          onPress={() => {
-            saveAgain(item);
-          }}
-        />
-      )}
+      <Button
+        look="quiet"
+        label="Save again"
+        description={`Save again: ${item.text}`}
+        onPress={() => {
+          saveAgain(item);
+        }}
+      />
     </li>
   );
 }

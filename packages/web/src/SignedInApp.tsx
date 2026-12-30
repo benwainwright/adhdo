@@ -1,6 +1,7 @@
 import { isInboxWaiting, type Clock } from '@starter/core';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AppFrame } from './components/domain/navigation/AppFrame/AppFrame.tsx';
+import { Capture } from './components/features/inbox/Capture/Capture.tsx';
 import { ProjectsProvider } from './ProjectsProvider.tsx';
 import { HomeRoute } from './routes/HomeRoute.tsx';
 import { InboxRoute } from './routes/InboxRoute.tsx';
@@ -12,6 +13,7 @@ import { WeekRoute } from './routes/WeekRoute.tsx';
 import { useClock } from './useClock.ts';
 import { useInbox } from './useInbox.ts';
 import { useMenuSession } from './useMenuSession.ts';
+import { useSharedCapture } from './useSharedCapture.ts';
 import { useWelcome } from './useWelcome.ts';
 
 type Inbox = ReturnType<typeof useInbox>;
@@ -31,25 +33,28 @@ function countInbox({ state }: Inbox, clock: Clock) {
 
 function AppRoutes(account: SettingsRouteProperties) {
   const items = useInbox();
-  const capture = toCapture(items);
+  const start = useSharedCapture();
   const clock = useClock();
   const welcome = useWelcome(clock);
   const count = countInbox(items, clock);
-  const home = { capture, welcome, session: useMenuSession(), inboxCount: count.waiting };
-  const inbox = <InboxRoute capture={capture} state={items.state} retry={items.retry} />;
+  const home = { welcome, session: useMenuSession(), inboxCount: count.waiting };
+  const inbox = <InboxRoute state={items.state} retry={items.retry} />;
   const week = <WeekRoute inboxCount={count.all} isReturning={welcome.isWelcoming} />;
   return (
-    <Routes>
-      <Route path="/" element={<HomeRoute {...home} />} />
-      <Route path="/week" element={week} />
-      <Route path="/inbox" element={inbox} />
-      <Route path="/tasks" element={<TasksRoute />} />
-      <Route path="/tasks/finished" element={<FinishedTasksRoute />} />
-      <Route path="/projects" element={<ProjectsRoute />} />
-      <Route path="/responsibilities" element={<ResponsibilitiesRoute />} />
-      <Route path="/settings" element={<SettingsRoute {...account} />} />
-      <Route path="*" element={<Navigate replace to="/" />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<HomeRoute {...home} />} />
+        <Route path="/week" element={week} />
+        <Route path="/inbox" element={inbox} />
+        <Route path="/tasks" element={<TasksRoute />} />
+        <Route path="/tasks/finished" element={<FinishedTasksRoute />} />
+        <Route path="/projects" element={<ProjectsRoute />} />
+        <Route path="/responsibilities" element={<ResponsibilitiesRoute />} />
+        <Route path="/settings" element={<SettingsRoute {...account} />} />
+        <Route path="*" element={<Navigate replace to="/" />} />
+      </Routes>
+      <Capture {...toCapture(items)} start={start} />
+    </>
   );
 }
 

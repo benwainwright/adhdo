@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { captureThought } from './capture-thought.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -12,9 +13,7 @@ for (const width of [390, 1280]) {
     await startMeasuring(page);
     await page.setViewportSize({ width, height: 800 });
     await signInAsNewPerson(page, request);
-    await page.getByLabel('What’s on your mind?').fill('book dentist');
-    await page.keyboard.press('Enter');
-    await expect(page.getByText('Saved to your inbox.')).toBeVisible();
+    await captureThought(page, 'book dentist');
     await visit(page, 'Tasks');
     for (const title of ['Post the letter', 'Ring the bank', 'Water the plants']) {
       await page.getByRole('button', { name: 'New task' }).click();

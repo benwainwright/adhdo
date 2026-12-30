@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { LinkButton } from '#src/components/core/LinkButton/LinkButton.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 
 interface InboxReminderProperties {
@@ -13,11 +13,7 @@ export function InboxReminder({ count }: InboxReminderProperties) {
           ? 'One thing is waiting to be sorted.'
           : `${String(count)} things are waiting to be sorted. Two or three is plenty.`}
       </p>
-      <div>
-        <Link to="/inbox" className="page-link">
-          Sort a few
-        </Link>
-      </div>
+      <LinkButton to="/inbox" label="Sort a few" />
     </Part>
   );
 }

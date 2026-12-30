@@ -79,7 +79,7 @@ it('keeps items that couldn’t be saved, and saves one again under the same ID'
   const api = stubApi({ 'POST /api/inbox': [{ error: 'Broken' }, 503] });
   const { result } = renderInbox();
   await act(() => result.current.add('book dentist'));
-  expect(result.current.notice).toBe('Couldn’t save that. It’s still here, so you can try again.');
+  expect(result.current.notice).toBe('Couldn’t save that. Press + to try again.');
   api.answer('POST /api/inbox', [DENTIST, 201]);
   await act(() => result.current.add('clean bathroom'));
   const [bathroom, dentist] = result.current.captured;

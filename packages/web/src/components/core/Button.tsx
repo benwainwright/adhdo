@@ -3,7 +3,8 @@ import type { LucideIcon } from 'lucide-react';
 
 export interface ButtonAppearance {
   readonly isMain?: boolean;
-  readonly look?: 'plain' | 'quiet' | 'bare' | 'tile';
+  readonly isDanger?: boolean;
+  readonly look?: 'plain' | 'quiet' | 'bare' | 'tile' | 'floating';
   readonly icon?: LucideIcon;
   readonly hidesLabel?: 'always' | 'onPhones';
   readonly isExpanded?: boolean;
@@ -20,7 +21,10 @@ const LOOKS = {
   quiet: { color: 'default', variant: 'filled' },
   bare: { color: 'default', variant: 'text' },
   tile: { color: 'default', variant: 'outlined' },
+  floating: { type: 'primary' },
 } as const;
+
+const DANGER = { color: 'danger' } as const;
 
 const LABEL_CLASSES = new Map([
   ['always', 'button-icon'],
@@ -28,9 +32,10 @@ const LABEL_CLASSES = new Map([
 ]);
 
 function describeLook({ isMain = false, look = 'plain', ...appearance }: ButtonAppearance) {
-  const { icon: Icon, hidesLabel = 'never', isExpanded } = appearance;
+  const { icon: Icon, hidesLabel = 'never', isDanger = false, isExpanded } = appearance;
   return {
     ...LOOKS[isMain ? 'main' : look],
+    ...(isDanger && DANGER),
     className: `button-${look} ${LABEL_CLASSES.get(hidesLabel) ?? ''}`,
     icon: Icon && <Icon />,
     'aria-expanded': isExpanded,

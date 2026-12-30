@@ -4,6 +4,7 @@ import { Commitments } from '#src/components/domain/calendar/Commitments.tsx';
 import { formatMinutes } from '#src/lib/format.ts';
 
 const HALF_HOUR = 30;
+const NAME = 'Your calendar';
 
 export interface TodayCalendarProperties {
   readonly availability: Availability;
@@ -18,13 +19,17 @@ function describeFreeTime(minutes: number) {
 
 export function TodayCalendar({ availability, commitments, clock }: TodayCalendarProperties) {
   if (availability.kind === 'unknown') {
-    return <p>I couldn’t check your calendar, so I don’t know how free you are today.</p>;
+    return (
+      <Part isFramed name={NAME}>
+        <p>I couldn’t check your calendar, so I don’t know how free you are today.</p>
+      </Part>
+    );
   }
   const isFree = availability.kind === 'free';
   return isFree || commitments.length > 0 ? (
-    <Part isFramed name="Your calendar">
-      <Commitments commitments={commitments} clock={clock} />
+    <Part isFramed name={NAME}>
       {isFree && <p>{describeFreeTime(availability.minutes)}</p>}
+      <Commitments commitments={commitments} clock={clock} />
     </Part>
   ) : null;
 }

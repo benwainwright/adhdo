@@ -19,5 +19,5 @@ export async function signInAsNewPerson(page: Page, request: APIRequestContext) 
   const person = await createPerson(request);
   await page.goto('/');
   await signIn(page, person);
-  await expect(page.getByLabel('What’s on your mind?')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add a thought' })).toBeVisible();
 }

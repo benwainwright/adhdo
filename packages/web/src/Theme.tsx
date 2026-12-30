@@ -6,6 +6,7 @@ const THEME = {
     colorPrimary: '#127765',
     colorPrimaryHover: '#0b5c4e',
     colorPrimaryActive: '#08463b',
+    colorError: '#a4262c',
     colorText: '#17212b',
     colorBorder: '#87929c',
     fontFamily: 'inherit',

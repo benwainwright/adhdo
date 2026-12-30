@@ -81,9 +81,10 @@ it('admits when it couldn’t check the calendar', () => {
 it('shows what’s in the calendar, and suggests only what fits around it', () => {
   const long = { ...PASSPORT, id: 'long', title: 'Sort the loft', estimateMinutes: 60 };
   const state = { kind: 'ready' as const, data: { ...NOTHING, tasks: [long, PASSPORT] } };
-  const calendar = { availability: { kind: 'free' as const, minutes: 50 }, commitments: [DINNER] };
-  render(<Today {...TODAY} {...calendar} state={state} />);
-  expect(screen.getByText('Today, 19:00 to 21:00: Dinner with Sam')).toBeVisible();
+  const free = { availability: { kind: 'free' as const, minutes: 50 }, commitments: [DINNER] };
+  render(<Today {...TODAY} {...free} state={state} />);
+  const calendar = within(screen.getByRole('list', { name: 'Already in your calendar' }));
+  expect(calendar.getByRole('listitem')).toHaveTextContent(/^19:00 to 21:00.*Dinner with Sam$/);
   expect(screen.getByText('Around 30 min looks free.')).toBeVisible();
   expect(screen.getByText('Renew passport')).toBeVisible();
   expect(screen.queryByText('Sort the loft')).toBeNull();

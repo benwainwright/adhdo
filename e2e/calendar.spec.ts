@@ -21,19 +21,19 @@ for (const width of [390, 1280]) {
     await expect(page.getByText(/^Google Calendar is connected/)).toBeVisible();
     await expectAccessible(page);
     await visit(page, 'Home');
-    await expect(page.getByText(/: Visiting family$/)).toBeVisible();
+    await expect(page.getByText('Visiting family')).toBeVisible();
     await expect(page.getByRole('button', { name: 'I’d like to do something' })).toBeVisible();
     await expectAccessible(page);
     await visit(page, 'Week');
     const calendar = page.getByRole('region', { name: 'Your calendar' });
-    await expect(calendar.getByText(/: Visiting family$/)).toBeVisible();
+    await expect(calendar.getByText('Visiting family')).toBeVisible();
     await expectAccessible(page);
     await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Disconnect your calendar' }).click();
     await expect(page.getByText(/^Disconnected\./)).toBeVisible();
     await visit(page, 'Home');
     await expect(page.getByRole('button', { name: 'Medium', exact: true })).toBeVisible();
-    await expect(page.getByText(/: Visiting family$/)).toHaveCount(0);
+    await expect(page.getByText('Visiting family')).toHaveCount(0);
   });
 
   test(`says when a calendar didn’t connect at ${String(width)}px`, async ({ page, request }) => {

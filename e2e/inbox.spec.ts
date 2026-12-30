@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { captureThought } from './capture-thought.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -10,13 +11,17 @@ for (const width of [390, 1280]) {
     await startMeasuring(page);
     await page.setViewportSize({ width, height: 800 });
     await signInAsNewPerson(page, request);
-    const field = page.getByLabel('What’s on your mind?');
+    const adding = page.getByRole('button', { name: 'Add a thought' });
+    await adding.click();
+    await page.getByLabel('What’s on your mind?').fill('half a thought');
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+    await expect(adding).toBeFocused();
+    await adding.click();
+    await expect(page.getByLabel('What’s on your mind?')).toHaveValue('half a thought');
+    await page.getByRole('button', { name: 'Cancel' }).click();
     for (const thought of ['book dentist', 'gift idea', 'old errand']) {
-      await field.fill(thought);
-      await page.keyboard.press('Enter');
-      await expect(page.getByText('Saved to your inbox.')).toBeVisible();
-      await expect(field).toHaveValue('');
-      await expect(field).toBeFocused();
+      await captureThought(page, thought);
     }
     await page.goto('/inbox');
     const inbox = page.getByRole('list', { name: 'Inbox' });
@@ -79,8 +84,10 @@ for (const width of [390, 1280]) {
 test('keeps a thought that couldn’t be saved until it can be', async ({ page, request }) => {
   await signInAsNewPerson(page, request);
   await page.route('**/api/inbox', (route) => route.abort());
+  await page.getByRole('button', { name: 'Add a thought' }).click();
   await page.getByLabel('What’s on your mind?').fill('clean bathroom');
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Add to inbox' }).click();
+  await page.getByRole('button', { name: 'Add a thought, 1 not saved' }).click();
   const saveAgain = page.getByRole('button', { name: 'Save again: clean bathroom' });
   await expect(saveAgain).toBeVisible();
   await expectAccessible(page);
@@ -98,10 +105,11 @@ test('keeps something shared from another app only once it’s added', async ({ 
   await expect(field).toHaveValue('Soup https://example.com/soup');
   await expect(field).toBeFocused();
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Add to inbox' }).click();
   await expect(page.getByText('Saved to your inbox.')).toBeVisible();
   await page.reload();
-  await expect(field).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Add a thought' })).toBeVisible();
+  await expect(field).toBeHidden();
   await page.goto('/?capture');
   await expect(field).toBeFocused();
 });

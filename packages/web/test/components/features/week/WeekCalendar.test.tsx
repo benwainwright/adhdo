@@ -11,7 +11,9 @@ it.each([
 ])('says how much of the week is free with $freeDays days', ({ freeDays, text }) => {
   render(<WeekCalendar freeDays={freeDays} commitments={[DINNER]} clock={CLOCK} />);
   expect(screen.getByText(text)).toBeVisible();
-  expect(screen.getByText('Today, 19:00 to 21:00: Dinner with Sam')).toBeVisible();
+  expect(screen.getByRole('listitem')).toHaveTextContent(
+    /^Today.*Dinner with Sam.*19:00 to 21:00$/,
+  );
 });
 
 it('says nothing without a calendar', () => {

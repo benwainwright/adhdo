@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
+import { visit } from './visit.ts';
 
 for (const width of [390, 1280]) {
   test(`looks after something that comes round again at ${String(width)}px`, async ({
@@ -11,7 +12,7 @@ for (const width of [390, 1280]) {
     await startMeasuring(page);
     await page.setViewportSize({ width, height: 800 });
     await signInAsNewPerson(page, request);
-    await page.getByRole('link', { name: 'Responsibilities', exact: true }).click();
+    await visit(page, 'Responsibilities');
     await page.getByRole('button', { name: 'New responsibility' }).click();
     await page.getByLabel('Title').fill('Clean the bathroom');
     await page.getByLabel('Roughly how many days between times').fill('7');

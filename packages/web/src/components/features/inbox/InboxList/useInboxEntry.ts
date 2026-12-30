@@ -6,7 +6,11 @@ import {
   type ProjectDetails,
   type TaskDetails,
 } from '@starter/core';
+import { Ellipsis, Trash2 } from 'lucide-react';
 import { usePanels } from '#src/usePanels.ts';
+
+const DISCARD = { label: 'Discard', icon: Trash2, hidesLabel: 'always' as const };
+const MORE = { label: 'More', icon: Ellipsis, hidesLabel: 'always' as const };
 
 type SortItem = (outcome: InboxOutcome) => Promise<'saved' | 'failed'>;
 
@@ -44,6 +48,7 @@ export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
   const { panel, leave, switchTo } = usePanels<'more' | 'task' | 'project' | 'responsibility'>();
   const makeOutcome = (kind: 'note' | 'discarded') => () => void sort(item, { kind });
   const skipItem = () => {
+    leave();
     skip(item);
   };
   return {
@@ -54,13 +59,15 @@ export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
     actions: [
       { label: 'Make it a task', onPress: switchTo('task') },
       { label: 'Keep as a note', onPress: makeOutcome('note') },
-      { label: 'Discard', onPress: makeOutcome('discarded') },
-      { label: 'Skip for now', onPress: skipItem },
-      { label: 'More', onPress: switchTo('more') },
+    ],
+    aside: [
+      { ...DISCARD, onPress: makeOutcome('discarded') },
+      { ...MORE, isExpanded: panel === 'more', onPress: switchTo('more') },
     ],
     more: [
       { label: 'Make it a project', onPress: switchTo('project') },
       { label: 'Make it a responsibility', onPress: switchTo('responsibility') },
+      { label: 'Skip for now', onPress: skipItem },
     ],
   };
 }

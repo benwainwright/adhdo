@@ -1,4 +1,5 @@
 import { MOST_OBJECTIVES } from '@starter/core';
+import { X } from 'lucide-react';
 import { Button } from '#src/components/core/Button.tsx';
 import { SelectField } from '#src/components/core/SelectField.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
@@ -20,7 +21,7 @@ function PlannerExtras({ planner }: PlannerChoicesProperties) {
   return choices.length === 0 ? null : (
     <div className={styles['adding']}>
       <SelectField {...field} options={options} />
-      <Button label="Add to the week" onPress={addWanted} />
+      <Button look="quiet" label="Add" description="Add to the week" onPress={addWanted} />
     </div>
   );
 }
@@ -34,6 +35,9 @@ export function PlannerChoices({ planner }: PlannerChoicesProperties) {
         {(entry) => (
           <EntryRow entry={entry}>
             <Button
+              look="bare"
+              icon={X}
+              hidesLabel="onPhones"
               label="Leave out"
               description={`Leave out: ${entry.title}`}
               onPress={() => {

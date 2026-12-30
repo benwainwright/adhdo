@@ -1,5 +1,6 @@
 import type { Task } from '@starter/core';
-import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { DoneButton } from '#src/components/core/DoneButton/DoneButton.tsx';
+import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
 import { describeEffort } from '#src/components/domain/tasks/describe-task.ts';
 import styles from './ProjectList.module.css';
@@ -13,25 +14,24 @@ interface ProjectStepsProperties {
 }
 
 export function ProjectSteps({ name, steps, finish }: ProjectStepsProperties) {
-  return (
-    <ShortList name={name} items={steps} limit={FEW}>
-      {(step) => (
-        <div className={styles['step']}>
-          <p>{[step.title, describeEffort(step)].filter(Boolean).join(' · ')}</p>
-          <ButtonRow
-            name={`Actions for ${step.title}`}
-            subject={step.title}
-            actions={[
-              {
-                label: 'Done',
-                onPress: () => {
-                  finish(step);
-                },
-              },
-            ]}
-          />
-        </div>
-      )}
-    </ShortList>
+  return steps.length === 0 ? null : (
+    <div className={styles['steps']}>
+      <ShortList name={name} items={steps} limit={FEW}>
+        {(step) => (
+          <div className={styles['step']}>
+            <DoneButton
+              subject={step.title}
+              onPress={() => {
+                finish(step);
+              }}
+            />
+            <div className={styles['text']}>
+              <p>{step.title}</p>
+              <Meta items={[describeEffort(step)]} />
+            </div>
+          </div>
+        )}
+      </ShortList>
+    </div>
   );
 }

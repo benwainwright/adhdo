@@ -1,4 +1,5 @@
 import type { NewCheckIn, Responsibility, ResponsibilityChange, Workload } from '@starter/core';
+import type { ReactNode } from 'react';
 import type { SecondLookActions } from '#src/components/domain/tasks/SecondLook/second-look-actions.ts';
 
 type Saved = Promise<'saved' | 'failed'>;
@@ -18,6 +19,7 @@ export interface TodayData extends Workload {
 }
 
 export interface SuggestionControls {
+  readonly about: ReactNode;
   readonly today: string;
   readonly actions: TodayActions;
   readonly skip: () => void;

@@ -13,15 +13,16 @@ export function ProjectButtons({ project, card }: ProjectButtonsProperties) {
   const name = `Actions for ${title}`;
   if (status === 'completed' || status === 'archived') {
     const actions = [{ label: 'Bring back', onPress: run('resume') }];
-    return <ButtonRow name={name} subject={title} actions={actions} />;
+    return <ButtonRow look="quiet" name={name} subject={title} actions={actions} />;
   }
   const pause = { label: 'Pause', onPress: run('pause') };
   const resume = { label: 'Resume', onPress: run('resume') };
   const actions = [
-    { label: 'Add a step', onPress: switchTo('step') },
+    { label: 'Add a step', isExpanded: panel === 'step', onPress: switchTo('step') },
     status === 'active' ? pause : resume,
-    { label: 'More', onPress: switchTo('more') },
+    { label: 'More', isExpanded: panel === 'more', onPress: switchTo('more') },
   ];
+  const row = { look: 'quiet' as const, subject: title };
   const more = [
     { label: 'Edit', onPress: switchTo('edit') },
     { label: 'It’s finished', onPress: run('complete') },
@@ -29,8 +30,8 @@ export function ProjectButtons({ project, card }: ProjectButtonsProperties) {
   ];
   return (
     <>
-      <ButtonRow name={name} subject={title} actions={actions} />
-      {panel === 'more' && <ButtonRow name={`More for ${title}`} subject={title} actions={more} />}
+      <ButtonRow {...row} name={name} actions={actions} />
+      {panel === 'more' && <ButtonRow {...row} name={`More for ${title}`} actions={more} />}
     </>
   );
 }

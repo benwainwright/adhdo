@@ -19,7 +19,7 @@ function describeFreeDays(freeDays: number) {
 
 export function WeekCalendar({ freeDays, commitments, clock }: WeekCalendarProperties) {
   return freeDays === undefined ? null : (
-    <Part name="Your calendar">
+    <Part isFramed name="Your calendar">
       <p>{describeFreeDays(freeDays)}</p>
       <Commitments commitments={commitments} clock={clock} />
     </Part>

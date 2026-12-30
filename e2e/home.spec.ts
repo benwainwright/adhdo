@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { signInAsNewPerson } from './new-person.ts';
+import { visit } from './visit.ts';
 
 for (const width of [390, 1280]) {
   test(`moves between the pages at ${String(width)}px`, async ({ page, request }) => {
@@ -8,8 +9,8 @@ for (const width of [390, 1280]) {
     await signInAsNewPerson(page, request);
     const places = ['Week', 'Inbox', 'Tasks', 'Projects', 'Responsibilities', 'Settings', 'Home'];
     for (const name of places) {
-      await page.getByRole('link', { name, exact: true }).click();
-      await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+      await visit(page, name);
+      await expect(page.getByRole('navigation').getByText(name, { exact: true })).toBeAttached();
       await expectAccessible(page);
     }
   });

@@ -25,11 +25,14 @@ export function ShortList<Item extends { readonly id: string }>({
         ))}
       </ul>
       {hiddenCount > 0 && (
-        <Button
-          label={`Show ${String(hiddenCount)} more`}
-          description={`Show ${String(hiddenCount)} more: ${name}`}
-          onPress={showAll}
-        />
+        <div className={styles['more']}>
+          <Button
+            look="quiet"
+            label={`Show ${String(hiddenCount)} more`}
+            description={`Show ${String(hiddenCount)} more: ${name}`}
+            onPress={showAll}
+          />
+        </div>
       )}
     </>
   );

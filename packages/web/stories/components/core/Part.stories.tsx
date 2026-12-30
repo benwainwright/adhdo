@@ -8,4 +8,5 @@ const meta = {
 export default meta;
 
 export const Ready: StoryObj<typeof meta> = {};
+export const Framed: StoryObj<typeof meta> = { args: { isFramed: true } };
 export const WithoutHeading: StoryObj<typeof meta> = { args: { heading: '' } };

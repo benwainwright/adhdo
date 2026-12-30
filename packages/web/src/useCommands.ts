@@ -1,5 +1,5 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { NoticeProperties } from './components/core/Notice/Notice.tsx';
 
 export interface Command {
@@ -27,8 +27,10 @@ async function sendCommand(send: Command['send']): Promise<Outcome> {
 export function useCommands() {
   const cache = useQueryClient();
   const [notice, setNotice] = useState<NoticeProperties>({ text: '' });
+  const latest = useRef<Command['send']>(undefined);
 
   const run = async ({ send, done, failed = NOT_SAVED, undo, expect }: Command) => {
+    latest.current = send;
     setNotice({ text: '' });
     await cache.cancelQueries();
     const before = cache.getQueriesData({});
@@ -38,8 +40,10 @@ export function useCommands() {
       for (const [key, data] of before) {
         cache.setQueryData(key, data);
       }
+      setNotice({ text: failed });
+    } else if (latest.current === send) {
+      setNotice({ text: done, undo });
     }
-    setNotice(outcome === 'saved' ? { text: done, undo } : { text: failed });
     void cache.invalidateQueries();
     return outcome;
   };

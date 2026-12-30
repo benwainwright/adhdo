@@ -1,4 +1,6 @@
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
+import { PageHeader } from '#src/components/core/PageHeader/PageHeader.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import {
   AccountBar,
   type AccountBarProperties,
@@ -46,8 +48,10 @@ export function SettingsPage(properties: SettingsPageProperties) {
   const { person, reminders, calendar, preferences, retry, keys, accounts } = properties;
   return (
     <main>
-      <h1>Settings</h1>
-      <AccountBar {...person} />
+      <PageHeader title="Settings" />
+      <Panel>
+        <AccountBar {...person} />
+      </Panel>
       <DeviceReminders {...reminders} />
       <CalendarConnection {...calendar} />
       {preferences.kind === 'ready' ? (

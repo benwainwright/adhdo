@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
+import { visit } from './visit.ts';
 
 for (const width of [390, 1280]) {
   test(`moves a project along one step at a time at ${String(width)}px`, async ({
@@ -21,7 +22,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Save project' }).click();
     await expect(page.getByText('Now a project.')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Projects', exact: true }).click();
+    await visit(page, 'Projects');
     await expect(page.getByText('What’s the next small step?')).toBeVisible();
     await page.getByRole('button', { name: 'Add a step: build shelves' }).click();
     await page.getByLabel('Title').fill('Measure the alcove');
@@ -37,7 +38,7 @@ for (const width of [390, 1280]) {
     const paused = page.getByRole('region', { name: 'In a paused project' });
     await expect(paused).toContainText('Part of build shelves');
 
-    await page.getByRole('link', { name: 'Projects', exact: true }).click();
+    await visit(page, 'Projects');
     await page.getByRole('button', { name: 'Resume: build shelves' }).click();
     await expect(page.getByRole('region', { name: 'Active' })).toContainText('build shelves');
     await page.getByRole('button', { name: 'Done: Measure the alcove' }).click();
@@ -56,7 +57,7 @@ test('suggests pausing something after a fourth project, without refusing it', a
   request,
 }) => {
   await signInAsNewPerson(page, request);
-  await page.getByRole('link', { name: 'Projects', exact: true }).click();
+  await visit(page, 'Projects');
   for (const title of ['One', 'Two', 'Three', 'Four']) {
     await page.getByRole('button', { name: 'New project' }).click();
     await page.getByLabel('Title').fill(title);

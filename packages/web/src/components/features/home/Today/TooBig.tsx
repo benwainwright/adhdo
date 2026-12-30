@@ -20,7 +20,7 @@ export function TooBig({ task, actions }: TooBigProperties) {
   ) : (
     <>
       <p>{`If you like, “${title}” could become something smaller.`}</p>
-      <ButtonRow name={`Actions for ${title}`} subject={title} actions={choices} />
+      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
     </>
   );
 }

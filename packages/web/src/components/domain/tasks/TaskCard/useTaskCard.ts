@@ -20,14 +20,22 @@ export function useTaskCard(task: Task, actions: TaskActions) {
     }
   };
 
+  const run = (change: TaskChange) => {
+    leave();
+    void actions.update(task, change);
+  };
+
   return {
     panel,
     projectText: project ? `Part of ${project.title}` : '',
     leave,
     switchTo,
-    run: (change: TaskChange) => {
-      leave();
-      void actions.update(task, change);
+    run,
+    finish: () => {
+      run({ kind: 'complete' });
+    },
+    delay: (until: string) => {
+      run({ kind: 'defer', until });
     },
     save: (details: TaskDetails) => leaveOnceSaved(actions.save(task, details)),
     split: (titles: readonly string[]) => leaveOnceSaved(actions.split(task, titles)),

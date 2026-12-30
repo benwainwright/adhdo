@@ -14,6 +14,30 @@ it('says what was done and offers to undo it', async () => {
   expect(result.current.notice).toEqual({ text: 'Saved.', undo });
 });
 
+const delayAnswer = () => {
+  const { promise, resolve } = Promise.withResolvers<{ ok: boolean }>();
+  return { send: () => promise, answer: resolve };
+};
+
+it.each([
+  { ok: true, text: 'Second.' },
+  { ok: false, text: 'Couldn’t save the first.' },
+])('offers to undo the latest thing, unless an earlier one failed: $ok', async ({ ok, text }) => {
+  const { result } = renderCommands();
+  const slow = delayAnswer();
+  await act(async () => {
+    const first = result.current.run({
+      send: slow.send,
+      done: 'First.',
+      failed: 'Couldn’t save the first.',
+    });
+    await result.current.run({ send: () => Promise.resolve({ ok: true }), done: 'Second.' });
+    slow.answer({ ok });
+    await first;
+  });
+  expect(result.current.notice.text).toBe(text);
+});
+
 it.each([
   { how: 'is refused', send: () => Promise.resolve({ ok: false }) },
   { how: 'never arrives', send: () => Promise.reject(new Error('offline')) },

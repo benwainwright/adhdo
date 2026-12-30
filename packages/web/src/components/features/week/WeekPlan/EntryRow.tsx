@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import type { Entry } from './list-entries.ts';
 import styles from './WeekPlan.module.css';
 
@@ -12,7 +13,7 @@ export function EntryRow({ entry: { title, text }, children }: EntryRowPropertie
     <div className={styles['entry']}>
       <div>
         <p className={styles['title']}>{title}</p>
-        <p>{text}</p>
+        <Meta items={[text]} />
       </div>
       {children}
     </div>

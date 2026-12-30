@@ -21,7 +21,7 @@ export function ReminderBreak({
 }: ReminderBreakProperties) {
   const isOnBreak = isPaused({ pausedUntil }, findLocalDate(now, timeZone));
   return (
-    <Part name="A break from reminders">
+    <Part isFramed name="A break from reminders">
       <p>
         {isOnBreak
           ? `You’re having a break until ${formatDay(String(pausedUntil))}. Only real deadlines will come through.`
@@ -29,9 +29,9 @@ export function ReminderBreak({
       </p>
       <div>
         {isOnBreak ? (
-          <Button label="End the break" onPress={endBreak} />
+          <Button look="quiet" label="End the break" onPress={endBreak} />
         ) : (
-          <Button label="Take a week off" onPress={takeBreak} />
+          <Button look="quiet" label="Take a week off" onPress={takeBreak} />
         )}
       </div>
       <Notice {...notice} />

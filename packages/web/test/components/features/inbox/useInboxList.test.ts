@@ -23,7 +23,7 @@ const renderEntry = (text = DENTIST.text) => {
 
 it('sorts an item with one press', () => {
   const { item, sort, skip, result } = renderEntry();
-  const panels = result.current.actions.map(({ label, onPress }) => {
+  const panels = [...result.current.actions, ...result.current.aside].map(({ label, onPress }) => {
     act(() => {
       onPress();
     });
@@ -33,29 +33,33 @@ it('sorts an item with one press', () => {
     ['Make it a task', 'task'],
     ['Keep as a note', 'task'],
     ['Discard', 'task'],
-    ['Skip for now', 'task'],
     ['More', 'more'],
   ]);
   expect(sort.mock.calls).toEqual([
     [item, { kind: 'note' }],
     [item, { kind: 'discarded' }],
   ] as never);
-  expect(skip).toHaveBeenCalledWith(item);
+  expect(skip).not.toHaveBeenCalled();
   act(() => {
     result.current.leave();
   });
   expect(result.current.panel).toBe('none');
 });
 
-it('offers a project and a responsibility behind one more press', () => {
-  const { result } = renderEntry();
-  const panels = result.current.more.map(({ onPress }) => {
+it('offers a project, a responsibility and skipping behind one more press', () => {
+  const { item, skip, result } = renderEntry();
+  const panels = result.current.more.map(({ label, onPress }) => {
     act(() => {
       onPress();
     });
-    return result.current.panel;
+    return [label, result.current.panel];
   });
-  expect(panels).toEqual(['project', 'responsibility']);
+  expect(panels).toEqual([
+    ['Make it a project', 'project'],
+    ['Make it a responsibility', 'responsibility'],
+    ['Skip for now', 'none'],
+  ]);
+  expect(skip).toHaveBeenCalledWith(item);
 });
 
 const NEW_ID = expect.any(String) as unknown;

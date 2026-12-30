@@ -23,6 +23,11 @@ it('says what each key can do and when it was used, and removes one', async () =
   expect(remove).toHaveBeenCalledWith(PHONE_KEY);
 });
 
+it('says when there are no keys', () => {
+  render(<AccessKeys {...KEYS} state={{ kind: 'ready', data: [] }} />);
+  expect(screen.getByText('You haven’t made any keys yet.')).toBeVisible();
+});
+
 it('creates a key only once it has a name', async () => {
   const create = vi.fn(() => Promise.resolve());
   render(<AccessKeys {...KEYS} create={create} />);

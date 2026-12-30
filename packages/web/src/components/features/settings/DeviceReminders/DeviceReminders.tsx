@@ -1,6 +1,7 @@
 import type { PushDevice } from '@starter/core';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import styles from './DeviceReminders.module.css';
 import { OtherDevices } from './OtherDevices.tsx';
@@ -25,13 +26,15 @@ export function DeviceReminders(properties: DeviceRemindersProperties) {
     <Part name="Reminders">
       <div className={styles['here']}>
         {state.kind === 'ready' ? (
-          <ThisDevice {...actions} here={state.data.here} />
+          <Panel>
+            <ThisDevice {...actions} here={state.data.here} />
+            {others.length > 0 && <OtherDevices devices={others} remove={remove} />}
+          </Panel>
         ) : (
           <LoadStatus kind={state.kind} what="your reminders" retry={retry} />
         )}
       </div>
       <Notice {...notice} />
-      {others.length > 0 && <OtherDevices devices={others} remove={remove} />}
     </Part>
   );
 }

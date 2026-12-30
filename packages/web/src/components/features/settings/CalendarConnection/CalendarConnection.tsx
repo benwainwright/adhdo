@@ -2,6 +2,7 @@ import type { CalendarStatus, Clock } from '@starter/core';
 import { Button } from '#src/components/core/Button.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import styles from './CalendarConnection.module.css';
 import { describeConnection } from './describe-connection.ts';
@@ -34,7 +35,12 @@ function Connection({ calendar, clock, disconnect }: ConnectionProperties) {
       )}
       {canDisconnect && (
         <div>
-          <Button label="Disconnect" description="Disconnect your calendar" onPress={disconnect} />
+          <Button
+            look="quiet"
+            label="Disconnect"
+            description="Disconnect your calendar"
+            onPress={disconnect}
+          />
         </div>
       )}
     </>
@@ -52,7 +58,9 @@ export function CalendarConnection({
     <Part name="Calendar">
       <div className={styles['calendar']}>
         {state.kind === 'ready' ? (
-          <Connection calendar={state.data} clock={clock} disconnect={disconnect} />
+          <Panel>
+            <Connection calendar={state.data} clock={clock} disconnect={disconnect} />
+          </Panel>
         ) : (
           <LoadStatus kind={state.kind} what="your calendar" retry={retry} />
         )}

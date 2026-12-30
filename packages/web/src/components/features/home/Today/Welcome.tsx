@@ -9,7 +9,7 @@ interface WelcomeProperties {
 export function Welcome({ close }: WelcomeProperties) {
   const actions = [{ label: 'Just carry on', onPress: close }];
   return (
-    <Part name="Welcome back">
+    <Part isFramed name="Welcome back">
       <p>
         There’s nothing to catch up on. If you’d like a fresh start,{' '}
         <Link to="/week">plan a small week</Link>.

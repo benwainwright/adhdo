@@ -1,5 +1,6 @@
 import { LONGEST_MENU } from '@starter/core';
 import { Button } from '#src/components/core/Button.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
 import { SuggestionCard } from './SuggestionCard.tsx';
@@ -14,7 +15,11 @@ export function Menu(options: MenuOptions) {
   return (
     <Part name={NAME}>
       {menu.length === 0 && <p>Nothing here fits right now, and that’s fine.</p>}
-      {tooBig && <TooBig key={tooBig.id} task={tooBig} actions={actions} />}
+      {tooBig && (
+        <Panel key={tooBig.id}>
+          <TooBig task={tooBig} actions={actions} />
+        </Panel>
+      )}
       <ShortList name={NAME} items={menu} limit={LONGEST_MENU}>
         {(suggestion) => (
           <SuggestionCard
@@ -28,7 +33,7 @@ export function Menu(options: MenuOptions) {
       </ShortList>
       {takeEasier && (
         <div>
-          <Button label="Something easier" onPress={takeEasier} />
+          <Button look="quiet" label="Something easier" onPress={takeEasier} />
         </div>
       )}
     </Part>

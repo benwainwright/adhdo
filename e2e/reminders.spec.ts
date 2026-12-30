@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { signInAsNewPerson } from './new-person.ts';
+import { visit } from './visit.ts';
 
 async function useFakePushService(page: Page) {
   await page.addInitScript(() => {
@@ -47,7 +48,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await useFakePushService(page);
     await signInAsNewPerson(page, request);
-    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Turn on reminders' }).click();
     await expect(page.getByText('Reminders are on for this device.')).toBeVisible();
     await page.getByRole('button', { name: 'Send a test' }).click();
@@ -64,7 +65,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await signInAsNewPerson(page, request);
-    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await visit(page, 'Settings');
     await page.getByLabel('Look at the week ahead on').selectOption('Saturday');
     await page.getByLabel('Week ahead time').selectOption('10:30');
     await page.getByLabel('Quiet from').fill('');
@@ -90,7 +91,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await signInAsNewPerson(page, request);
-    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await visit(page, 'Settings');
     const days = page.getByRole('region', { name: 'Days to keep for rest' });
     await expect(days.getByRole('checkbox')).toHaveCount(7);
     const everyDay = await days.getByRole('checkbox').all();
@@ -100,7 +101,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Save preferences' }).click();
     await expect(page.getByText('Saved.')).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('link', { name: 'Home', exact: true }).click();
+    await visit(page, 'Home');
     await expect(page.getByText('You’ve kept today for rest. Nothing needs doing.')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'I’d like to do something' }).click();

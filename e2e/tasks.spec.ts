@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
+import { visit } from './visit.ts';
 
 for (const width of [390, 1280]) {
   test(`looks after tasks without pressure at ${String(width)}px`, async ({ page, request }) => {
@@ -38,6 +39,8 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('Back in your tasks.')).toBeVisible();
     await done.click();
     await expect(page.getByText('Done. Nice one.')).toBeVisible();
+    await visit(page, 'Settings');
+    await visit(page, 'Tasks');
     await page.getByRole('link', { name: 'Finished tasks' }).click();
     await expect(page.getByRole('button', { name: 'Bring back: File tax return' })).toBeVisible();
     await expectAccessible(page);

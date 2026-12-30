@@ -2,9 +2,10 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { signInAsNewPerson } from './new-person.ts';
+import { visit } from './visit.ts';
 
 async function createKey(page: Page, access: string) {
-  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await visit(page, 'Settings');
   await page.getByLabel('What’s it for?').fill('My phone');
   await page.getByLabel('What can it do?').selectOption(access);
   await page.getByRole('button', { name: 'Create a key' }).click();
@@ -29,7 +30,7 @@ for (const width of [390, 1280]) {
     expect(sent.status()).toBe(201);
     await page.goto('/inbox');
     await expect(page.getByRole('button', { name: 'Discard: book dentist' })).toBeVisible();
-    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Remove the key for My phone' }).click();
     await expect(page.getByText(/^Removed the key for My phone/)).toBeVisible();
     const refused = await request.post('/api/inbox', { headers, data: { text: 'too late' } });

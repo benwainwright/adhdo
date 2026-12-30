@@ -1,0 +1,20 @@
+.frame {
+  --side-bar: 0px;
+  --tab-bar: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
+.page {
+  padding-top: calc(var(--title-bar, 0px) + env(safe-area-inset-top));
+  padding-bottom: var(--tab-bar);
+}
+
+@media (min-width: 56rem) {
+  .frame {
+    --side-bar: 15rem;
+    --tab-bar: 0px;
+  }
+
+  .page {
+    padding-left: var(--side-bar);
+  }
+}

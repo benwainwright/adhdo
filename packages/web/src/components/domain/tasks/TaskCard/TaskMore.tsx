@@ -23,5 +23,6 @@ export function TaskMore({ task, card: { run, switchTo } }: TaskMoreProperties) 
     ...(isWaiting ? [] : [makeAction('Waiting on someone', { kind: 'wait' })]),
     makeAction('Let it go', { kind: 'archive' }),
   ];
-  return <ButtonRow name={`More for ${task.title}`} subject={task.title} actions={actions} />;
+  const { title } = task;
+  return <ButtonRow look="quiet" name={`More for ${title}`} subject={title} actions={actions} />;
 }

@@ -1,7 +1,8 @@
 .part {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
+  gap: 0.625rem;
+  min-width: 0;
+  margin-top: 1.75rem;
 }
 
 .part > :is(h2, p) {

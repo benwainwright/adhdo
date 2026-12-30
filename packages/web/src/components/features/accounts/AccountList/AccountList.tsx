@@ -1,5 +1,8 @@
 import type { Account } from '@starter/core';
-import { Button } from '#src/components/core/Button.tsx';
+import { LoadStatus } from '#src/components/core/LoadStatus.tsx';
+import { Notice } from '#src/components/core/Notice/Notice.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
+import { Part } from '#src/components/core/Part/Part.tsx';
 import styles from './AccountList.module.css';
 import { AccountRow } from './AccountRow.tsx';
 
@@ -15,34 +18,21 @@ export interface AccountListProperties {
   readonly approve: (account: Account) => void;
 }
 
-function AccountRows({ state, retry, approve }: Omit<AccountListProperties, 'notice'>) {
-  if (state.kind === 'failed') {
-    return (
-      <>
-        <p role="alert">Couldn’t load the accounts.</p>
-        <Button label="Try again" description="Try again to load the accounts" onPress={retry} />
-      </>
-    );
-  }
-  return state.kind === 'loading' ? (
-    <p role="status">Loading accounts…</p>
-  ) : (
-    <ul className={styles['accounts']}>
-      {state.accounts.map((account) => (
-        <AccountRow key={account.id} account={account} approve={approve} />
-      ))}
-    </ul>
-  );
-}
-
-export function AccountList({ notice, ...properties }: AccountListProperties) {
+export function AccountList({ state, notice, retry, approve }: AccountListProperties) {
   return (
-    <section aria-labelledby="accounts-heading">
-      <h2 id="accounts-heading">Accounts</h2>
-      <p role="status" className={styles['notice']}>
-        {notice}
-      </p>
-      <AccountRows {...properties} />
-    </section>
+    <Part name="Accounts">
+      <Notice text={notice} />
+      {state.kind === 'ready' ? (
+        <Panel>
+          <ul className={styles['accounts']}>
+            {state.accounts.map((account) => (
+              <AccountRow key={account.id} account={account} approve={approve} />
+            ))}
+          </ul>
+        </Panel>
+      ) : (
+        <LoadStatus kind={state.kind} what="the accounts" retry={retry} />
+      )}
+    </Part>
   );
 }

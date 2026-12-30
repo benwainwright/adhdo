@@ -1,0 +1,13 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.hint {
+  margin: 0.125rem 0 0;
+  color: var(--muted);
+}

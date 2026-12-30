@@ -1,0 +1,44 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  color: var(--brand);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.ring svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 3;
+}
+
+.button:active .ring {
+  background: var(--brand);
+  color: white;
+}
+
+@media (hover: hover) {
+  .button:hover .ring {
+    background: var(--brand);
+    color: white;
+  }
+}

@@ -1,4 +1,5 @@
 import { Notice } from '#src/components/core/Notice/Notice.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import type { CaptureStart } from './capture-start.ts';
 import styles from './Capture.module.css';
 import { CapturedRow, type CapturedItem } from './CapturedRow.tsx';
@@ -14,7 +15,7 @@ export interface CaptureProperties {
 
 export function Capture({ captured, notice, start, add, saveAgain }: CaptureProperties) {
   return (
-    <div>
+    <Panel>
       <CaptureForm add={add} start={start} />
       <Notice text={notice} />
       <ul className={styles['items']} aria-label="Just added">
@@ -22,6 +23,6 @@ export function Capture({ captured, notice, start, add, saveAgain }: CaptureProp
           <CapturedRow key={item.id} item={item} saveAgain={saveAgain} />
         ))}
       </ul>
-    </div>
+    </Panel>
   );
 }

@@ -1,28 +1,162 @@
+:root {
+  --ink: #17212b;
+  --muted: #566370;
+  --line: #e2e7eb;
+  --line-strong: #87929c;
+  --page: #f5f7f8;
+  --surface: #ffffff;
+  --tint: #eff2f4;
+  --brand: #127765;
+  --brand-dark: #0b5c4e;
+  --brand-soft: #e3f2ef;
+  --alert: #7d4406;
+  --alert-soft: #fdf0dc;
+  --radius: 0.875rem;
+  --shadow: 0 1px 2px rgb(23 33 43 / 5%);
+  --shadow-raised: 0 0.75rem 2rem rgb(23 33 43 / 18%);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  color: #172d40;
-  background: #f3f6f8;
+  color: var(--ink);
+  background: var(--page);
   font:
-    1.125rem/1.5 system-ui,
+    1rem/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
     sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
+
 main {
-  box-sizing: border-box;
-  max-width: 44rem;
-  min-height: 12rem;
-  margin: 1rem auto;
-  background: white;
-  padding: 1.25rem;
-  border-top: 0.3rem solid #127765;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 7rem;
 }
+
 h1 {
-  margin: 0 0 1rem;
-  font-size: 1.75rem;
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
+
 h2 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.35rem;
+  margin: 1.75rem 0 0.625rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 a {
-  color: #0b5c4e;
+  color: var(--brand-dark);
+  text-underline-offset: 0.2em;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.lucide {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ant-btn {
+  font-weight: 500;
+}
+
+.ant-btn.button-quiet {
+  padding-inline: 0.625rem;
+}
+
+.ant-btn.button-bare {
+  color: var(--muted);
+}
+
+.ant-btn.button-bare:is(:hover, [aria-expanded='true']) {
+  color: var(--ink);
+}
+
+.ant-btn.button-tile {
+  flex-direction: column;
+  gap: 0.25rem;
+  height: auto;
+  min-width: 0;
+  padding: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.ant-btn.button-tile .lucide {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--brand);
+}
+
+.ant-btn.button-icon {
+  min-width: 2.75rem;
+  padding-inline: 0.625rem;
+}
+
+.ant-btn.button-icon .button-label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 40rem) {
+  main {
+    padding: 2.25rem 2rem 7rem;
+  }
+
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  .ant-btn.button-icon-on-phones {
+    min-width: 0;
+  }
+
+  .ant-btn.button-icon-on-phones .button-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

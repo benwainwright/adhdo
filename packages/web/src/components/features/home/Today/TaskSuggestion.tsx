@@ -1,5 +1,6 @@
 import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { Card } from '#src/components/core/Card/Card.tsx';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
 import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
@@ -9,26 +10,25 @@ interface TaskSuggestionProperties extends SuggestionControls {
   readonly task: Task;
 }
 
-export function TaskSuggestion({ task, today, actions, skip }: TaskSuggestionProperties) {
-  const { panel, run, split, leave, switchTo } = useTaskCard(task, actions.tasks);
+export function TaskSuggestion({ task, about, today, actions, skip }: TaskSuggestionProperties) {
+  const card = useTaskCard(task, actions.tasks);
+  const { panel, switchTo } = card;
   const { title } = task;
-  const finish = () => {
-    run({ kind: 'complete' });
-  };
-  const delay = (until: string) => {
-    run({ kind: 'defer', until });
-  };
   const choices = [
-    { label: 'Done', onPress: finish },
+    { label: 'Not now', isExpanded: panel === 'defer', onPress: switchTo('defer') },
     { label: 'Something else', onPress: skip },
-    { label: 'Not now', onPress: switchTo('defer') },
-    { label: 'Break it down', onPress: switchTo('split') },
+    { label: 'Break it down', isExpanded: panel === 'split', onPress: switchTo('split') },
   ];
-  return (
+  const below = (
     <>
-      <ButtonRow name={`Actions for ${title}`} subject={title} actions={choices} />
-      {panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
-      {panel === 'split' && <SplitForm title={title} save={split} close={leave} />}
+      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
+      {panel === 'defer' && <DeferChoices title={title} today={today} defer={card.delay} />}
+      {panel === 'split' && <SplitForm title={title} save={card.split} close={card.leave} />}
     </>
+  );
+  return (
+    <Card name={title} finish={card.finish} below={below}>
+      {about}
+    </Card>
   );
 }

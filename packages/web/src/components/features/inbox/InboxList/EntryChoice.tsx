@@ -10,11 +10,12 @@ interface EntryChoiceProperties {
 }
 
 function EntryButtons({ text, entry }: EntryChoiceProperties) {
+  const row = { look: 'quiet' as const, subject: text };
   return (
     <>
-      <ButtonRow name={`What to do with ${text}`} subject={text} actions={entry.actions} />
+      <ButtonRow {...row} name={`What to do with ${text}`} actions={entry.actions} />
       {entry.panel === 'more' && (
-        <ButtonRow name={`More for ${text}`} subject={text} actions={entry.more} />
+        <ButtonRow {...row} name={`More for ${text}`} actions={entry.more} />
       )}
     </>
   );

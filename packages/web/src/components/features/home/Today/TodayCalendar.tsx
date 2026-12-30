@@ -22,7 +22,7 @@ export function TodayCalendar({ availability, commitments, clock }: TodayCalenda
   }
   const isFree = availability.kind === 'free';
   return isFree || commitments.length > 0 ? (
-    <Part name="Your calendar">
+    <Part isFramed name="Your calendar">
       <Commitments commitments={commitments} clock={clock} />
       {isFree && <p>{describeFreeTime(availability.minutes)}</p>}
     </Part>

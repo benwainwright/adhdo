@@ -1,3 +1,4 @@
+import { PageHeader } from '#src/components/core/PageHeader/PageHeader.tsx';
 import {
   Capture,
   type CaptureProperties,
@@ -17,7 +18,7 @@ interface InboxPageProperties {
 export function InboxPage({ capture, inbox, notes }: InboxPageProperties) {
   return (
     <main>
-      <h1>Inbox</h1>
+      <PageHeader title="Inbox" />
       <Capture {...capture} />
       <InboxList {...inbox} />
       <Notes {...notes} />

@@ -1,5 +1,6 @@
 import type { Project } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { Card } from '#src/components/core/Card/Card.tsx';
 import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
 import { useAdding } from '#src/useAdding.ts';
 import type { SuggestionControls } from './today-actions.ts';
@@ -8,7 +9,7 @@ interface ProjectSuggestionProperties extends SuggestionControls {
   readonly project: Project;
 }
 
-export function ProjectSuggestion({ project, actions, skip }: ProjectSuggestionProperties) {
+export function ProjectSuggestion({ project, about, actions, skip }: ProjectSuggestionProperties) {
   const { isAdding, open, leave, save } = useAdding(actions.tasks.add);
   const { id, title } = project;
   const form = { name: `New step for ${title}`, saveLabel: 'Save step', start: { projectId: id } };
@@ -16,9 +17,14 @@ export function ProjectSuggestion({ project, actions, skip }: ProjectSuggestionP
     { label: 'Add a step', onPress: open },
     { label: 'Something else', onPress: skip },
   ];
-  return isAdding ? (
+  const below = isAdding ? (
     <TaskForm {...form} save={save} close={leave} />
   ) : (
-    <ButtonRow name={`Actions for ${title}`} subject={title} actions={choices} />
+    <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
+  );
+  return (
+    <Card name={title} below={below}>
+      {about}
+    </Card>
   );
 }

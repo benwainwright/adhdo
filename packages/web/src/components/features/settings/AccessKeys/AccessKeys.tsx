@@ -2,6 +2,7 @@ import type { AccessKey } from '@starter/core';
 import { Button } from '#src/components/core/Button.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
+import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import styles from './AccessKeys.module.css';
 import { CreatedKey, type CreatedKeyProperties, type NewSecret } from './CreatedKey.tsx';
@@ -15,7 +16,9 @@ interface KeyListProperties {
 }
 
 function KeyList({ keys, remove }: KeyListProperties) {
-  return (
+  return keys.length === 0 ? (
+    <p className={styles['none']}>You haven’t made any keys yet.</p>
+  ) : (
     <ul aria-label="Your keys" className={styles['keys']}>
       {keys.map((key) => (
         <li key={key.id} className={styles['key']}>
@@ -24,6 +27,7 @@ function KeyList({ keys, remove }: KeyListProperties) {
             <p>{describeKey(key)}</p>
           </div>
           <Button
+            look="bare"
             label="Remove"
             description={`Remove the key for ${key.name}`}
             onPress={() => {
@@ -50,10 +54,14 @@ export function AccessKeys(properties: AccessKeysProperties) {
   return (
     <Part name="Keys for other apps">
       <p>A key lets a phone shortcut add to your inbox, or an assistant help with your tasks.</p>
-      {created ? <CreatedKey {...actions} created={created} /> : <KeyForm create={create} />}
+      <Panel>
+        {created ? <CreatedKey {...actions} created={created} /> : <KeyForm create={create} />}
+      </Panel>
       <Notice {...notice} />
       {state.kind === 'ready' ? (
-        <KeyList keys={state.data} remove={remove} />
+        <Panel>
+          <KeyList keys={state.data} remove={remove} />
+        </Panel>
       ) : (
         <LoadStatus kind={state.kind} what="your keys" retry={retry} />
       )}

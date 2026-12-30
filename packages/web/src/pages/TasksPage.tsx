@@ -7,10 +7,11 @@ import {
 export function TasksPage(backlog: TaskBacklogProperties) {
   return (
     <main>
-      <h1>Tasks</h1>
       <TaskBacklog {...backlog} />
       <p>
-        <Link to="/tasks/finished">Finished tasks</Link>
+        <Link to="/tasks/finished" className="page-link">
+          Finished tasks
+        </Link>
       </p>
     </main>
   );

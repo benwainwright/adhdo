@@ -24,13 +24,13 @@ export function FormFrame({ name, children, submit, close, ...status }: FormFram
       }}
     >
       {children}
+      <div className={styles['buttons']}>
+        <Button isMain submits label={status.saveLabel} isBusy={status.isSaving} />
+        {close && <Button look="bare" label="Cancel" onPress={close} />}
+      </div>
       <p role="alert" className={styles['problem']}>
         {status.problem}
       </p>
-      <div className={styles['buttons']}>
-        <Button isMain submits label={status.saveLabel} isBusy={status.isSaving} />
-        {close && <Button label="Cancel" onPress={close} />}
-      </div>
     </form>
   );
 }

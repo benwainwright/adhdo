@@ -1,12 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
-
-const visit = async (page: Page, name: string) => {
-  await page.getByRole('link', { name, exact: true }).click();
-  await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
-};
+import { visit } from './visit.ts';
 
 for (const width of [390, 1280]) {
   test(`plans a week, changes it, and lets it go at ${String(width)}px`, async ({

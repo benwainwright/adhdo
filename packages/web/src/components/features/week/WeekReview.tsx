@@ -14,7 +14,7 @@ interface WeekReviewProperties {
 export function WeekReview({ data, clock }: WeekReviewProperties) {
   const finished = listRecentlyFinished({ ...data, tasks: data.finished }, clock);
   return (
-    <Part name={NAME}>
+    <Part isFramed name={NAME}>
       {finished.length === 0 && <p>It was a quiet one. That’s all right, this week is new.</p>}
       <ShortList name={NAME} items={finished} limit={FEW}>
         {({ title, on }) => `${title} · ${formatDay(on)}`}

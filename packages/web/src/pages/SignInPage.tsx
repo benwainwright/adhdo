@@ -1,6 +1,7 @@
 import { Button } from '#src/components/core/Button.tsx';
 import { SignIn } from '#src/components/features/accounts/SignIn/SignIn.tsx';
 import type { SignInActions } from '#src/components/features/accounts/SignIn/useSignIn.ts';
+import styles from './SignInPage.module.css';
 
 interface SignInPageProperties extends SignInActions {
   readonly kind: 'loading' | 'failed' | 'signedOut';
@@ -9,7 +10,11 @@ interface SignInPageProperties extends SignInActions {
 
 export function SignInPage({ kind, retry, ...actions }: SignInPageProperties) {
   return (
-    <main>
+    <main className={styles['page']}>
+      <p className={styles['brand']}>
+        <img src="/icons/icon.svg" alt="" width={40} height={40} />
+        ADHDo
+      </p>
       {kind === 'loading' && <p role="status">Loading…</p>}
       {kind === 'failed' && (
         <>

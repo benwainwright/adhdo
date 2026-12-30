@@ -8,3 +8,6 @@ const meta = {
 export default meta;
 
 export const Ready: StoryObj<typeof meta> = {};
+export const Finishable: StoryObj<typeof meta> = {
+  args: { finish: () => undefined, aside: <span>Beside</span>, below: <span>Below</span> },
+};

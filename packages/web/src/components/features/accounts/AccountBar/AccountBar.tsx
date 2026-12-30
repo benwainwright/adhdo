@@ -13,7 +13,7 @@ export function AccountBar({ email, hasFailedToSignOut, signOut }: AccountBarPro
       <span role="status" className={styles['person']}>
         {hasFailedToSignOut ? 'Couldn’t sign out. Try again.' : email}
       </span>
-      <Button label="Sign out" onPress={signOut} />
+      <Button look="quiet" label="Sign out" onPress={signOut} />
     </div>
   );
 }

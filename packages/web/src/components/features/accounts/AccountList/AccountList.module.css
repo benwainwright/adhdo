@@ -1,8 +1,3 @@
-.notice {
-  min-height: 3em;
-  margin: 0;
-}
-
 .accounts {
   margin: 0;
   padding: 0;
@@ -14,9 +9,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 3rem;
+  min-height: 3.25rem;
+}
+
+.account + .account {
+  border-top: 1px solid var(--line);
 }
 
 .email {
   overflow-wrap: anywhere;
+}
+
+.active {
+  color: var(--muted);
 }

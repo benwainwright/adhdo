@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signIn } from './sign-in.ts';
+import { visit } from './visit.ts';
 
 for (const width of [390, 1280]) {
   test(`only lets someone in once the administrator approves them at ${String(width)}px`, async ({
@@ -28,7 +29,7 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
     await signIn(page);
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await visit(page, 'Settings');
     const approve = page.getByRole('button', { name: `Approve ${ada.email}` });
     await expect(approve).toBeVisible();
     await expectAccessible(page);
@@ -38,7 +39,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Sign out' }).click();
 
     await signIn(page, ada);
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await visit(page, 'Settings');
     await expect(page.getByText(ada.email)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Accounts' })).toBeHidden();
     await page.reload();

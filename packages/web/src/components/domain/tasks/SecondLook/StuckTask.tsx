@@ -12,23 +12,20 @@ interface StuckTaskProperties {
 }
 
 export function StuckTask({ task, today, actions }: StuckTaskProperties) {
-  const { panel, run, split, leave, switchTo } = useTaskCard(task, actions.tasks);
+  const { panel, run, delay, split, leave, switchTo } = useTaskCard(task, actions.tasks);
   const { title } = task;
   const makeRun = (kind: 'keep' | 'archive') => () => {
     run({ kind });
   };
-  const delay = (until: string) => {
-    run({ kind: 'defer', until });
-  };
   const choices = [
     { label: 'Still matters', onPress: makeRun('keep') },
-    { label: 'Break it down', onPress: switchTo('split') },
-    { label: 'Not now', onPress: switchTo('defer') },
+    { label: 'Break it down', isExpanded: panel === 'split', onPress: switchTo('split') },
+    { label: 'Not now', isExpanded: panel === 'defer', onPress: switchTo('defer') },
     { label: 'Let it go', onPress: makeRun('archive') },
   ];
   return (
     <>
-      <ButtonRow name={`Actions for ${title}`} subject={title} actions={choices} />
+      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
       {panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
       {panel === 'split' && <SplitForm title={title} save={split} close={leave} />}
     </>

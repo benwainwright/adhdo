@@ -1,8 +1,8 @@
 .more {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   min-width: 0;
-  padding-top: 1rem;
+  padding-top: 0.75rem;
 }
 
 .group {
@@ -10,24 +10,35 @@
   gap: 0.75rem;
   min-width: 0;
   margin: 0;
-  padding: 0.75rem;
-  border: 1px solid #c9d2d9;
-  border-radius: 0.5rem;
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.group legend {
+  float: left;
+  padding: 0;
+  font-weight: 600;
 }
 
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  align-items: end;
   gap: 0.75rem;
 }
 
 .hint {
-  margin: 0;
-  color: #4a5b69;
-  font-size: 0.95rem;
+  margin: -0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .summary {
-  min-height: 2rem;
+  width: fit-content;
+  padding: 0.5rem 0;
+  border-radius: 0.375rem;
+  color: var(--brand-dark);
+  font-weight: 500;
   cursor: pointer;
 }

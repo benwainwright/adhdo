@@ -1,8 +1,8 @@
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
-  gap: 1rem;
+  gap: 1rem 0.75rem;
 }
 
 .days {
@@ -16,6 +16,6 @@
 }
 
 .days legend {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   padding: 0;
 }

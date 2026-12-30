@@ -24,6 +24,6 @@ export function StuckProject({ project, actions }: StuckProjectProperties) {
   return isAdding ? (
     <TaskForm {...form} save={save} close={leave} />
   ) : (
-    <ButtonRow name={`Actions for ${title}`} subject={title} actions={choices} />
+    <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
   );
 }

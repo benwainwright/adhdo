@@ -1,9 +1,10 @@
 import type { Project, ProjectDetails, Task } from '@starter/core';
-import { Button } from '#src/components/core/Button.tsx';
+import { FolderKanban } from 'lucide-react';
+import { Empty } from '#src/components/core/Empty/Empty.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
-import { ProjectForm } from '#src/components/domain/projects/ProjectForm/ProjectForm.tsx';
+import { NewProject } from './NewProject.tsx';
 import { ProjectCard } from './ProjectCard.tsx';
 import type { ProjectActions } from './useProjectCard.ts';
 import { useProjectList } from './useProjectList.ts';
@@ -25,19 +26,16 @@ export interface ProjectListProperties {
 export function ProjectList({ state, notice, actions, retry, ...options }: ProjectListProperties) {
   const data = state.kind === 'ready' ? state.data : { first: [], second: [] };
   const { groups, advice, ...adding } = useProjectList({ ...options, projects: data.first });
-  const form = { name: 'New project', saveLabel: 'Save project', start: {} };
   return (
     <>
-      {adding.isAdding ? (
-        <ProjectForm {...form} save={adding.save} close={adding.leave} />
-      ) : (
-        <Button label="New project" onPress={adding.open} />
-      )}
+      <NewProject {...adding} />
       <Notice {...notice} />
       {state.kind !== 'ready' && (
         <LoadStatus kind={state.kind} what="your projects" retry={retry} />
       )}
-      {state.kind === 'ready' && groups.length === 0 && <p>No projects at the moment.</p>}
+      {state.kind === 'ready' && groups.length === 0 && (
+        <Empty icon={FolderKanban} text="No projects at the moment." />
+      )}
       {advice !== '' && <p>{advice}</p>}
       {groups.map(({ name, projects }) => (
         <section key={name} aria-label={name}>

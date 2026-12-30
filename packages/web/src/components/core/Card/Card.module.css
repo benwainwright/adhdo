@@ -1,27 +1,52 @@
 .card {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 0.375rem;
   min-width: 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid #c9d2d9;
-  border-radius: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.card p {
+.body {
+  display: grid;
+  flex: 1 1 0;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.625rem 0.25rem;
+}
+
+.body:first-child {
+  padding-left: 0.625rem;
+}
+
+.body p {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.card p:empty {
+.body p:empty {
   display: none;
 }
 
-.card :is(h2, h3) {
+.body :is(h2, h3) {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1rem;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.card strong {
-  font-weight: 600;
+.below {
+  display: grid;
+  flex: 1 0 100%;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.125rem 0.25rem 0.375rem 0.625rem;
+}
+
+.below:empty {
+  display: none;
 }

@@ -7,7 +7,17 @@ const dayFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+const longDayFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
 export const formatDay = (date: string) => dayFormat.format(new Date(date)).replace(',', '');
+
+export const formatLongDay = (date: string) =>
+  longDayFormat.format(new Date(date)).replace(',', '');
 
 export function formatMinutes(minutes: number) {
   const hours = Math.floor(minutes / MINUTES_IN_HOUR);

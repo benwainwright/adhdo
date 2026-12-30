@@ -48,7 +48,9 @@ export function ThisDevice(properties: ThisDeviceProperties) {
   return (
     <>
       <p>{EXPLANATIONS[properties.here.kind]}</p>
-      {actions.length > 0 && <ButtonRow name="Reminders on this device" actions={actions} />}
+      {actions.length > 0 && (
+        <ButtonRow look="quiet" name="Reminders on this device" actions={actions} />
+      )}
     </>
   );
 }

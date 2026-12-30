@@ -1,3 +1,15 @@
 .today {
   min-height: 24rem;
 }
+
+.answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.answer p {
+  margin: 0;
+  font-weight: 500;
+}

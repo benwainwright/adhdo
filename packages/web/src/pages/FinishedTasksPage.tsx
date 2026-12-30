@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { PageHeader } from '#src/components/core/PageHeader/PageHeader.tsx';
 import {
   FinishedTasks,
   type FinishedTasksProperties,
@@ -7,10 +8,11 @@ import {
 export function FinishedTasksPage(finished: FinishedTasksProperties) {
   return (
     <main>
-      <h1>Finished tasks</h1>
-      <p>
-        <Link to="/tasks">Back to tasks</Link>
-      </p>
+      <PageHeader title="Finished tasks">
+        <Link to="/tasks" className="page-link">
+          Back to tasks
+        </Link>
+      </PageHeader>
       <FinishedTasks {...finished} />
     </main>
   );

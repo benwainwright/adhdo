@@ -14,7 +14,7 @@ export function WeekPlan(options: WeekPlanOptions) {
   const planner = { data, clock, usualMode, week, plan, save, close: leave };
   const actions = [{ label: 'Change the plan', onPress: open }];
   return (
-    <Part name="Your week" heading={`The week from ${formatDay(week)}`}>
+    <Part isFramed name="Your week" heading={`The week from ${formatDay(week)}`}>
       {isPlanning && <Planner {...planner} />}
       {plan && !isPlanning && (
         <>
@@ -23,7 +23,7 @@ export function WeekPlan(options: WeekPlanOptions) {
           <ShortList name="For this week" items={entries} limit={MOST_OBJECTIVES}>
             {(entry) => <EntryRow entry={entry} />}
           </ShortList>
-          <ButtonRow name="Your plan" actions={actions} />
+          <ButtonRow look="quiet" name="Your plan" actions={actions} />
         </>
       )}
     </Part>

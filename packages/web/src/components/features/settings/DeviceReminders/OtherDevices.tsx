@@ -14,6 +14,7 @@ export function OtherDevices({ devices, remove }: OtherDevicesProperties) {
         <li key={device.id} className={styles['other']}>
           <span>{`Also on: ${device.name}`}</span>
           <Button
+            look="bare"
             label="Remove"
             description={`Remove reminders from ${device.name}`}
             onPress={() => {

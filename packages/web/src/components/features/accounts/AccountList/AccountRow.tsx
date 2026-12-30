@@ -12,7 +12,7 @@ export function AccountRow({ account, approve }: AccountRowProperties) {
     <li className={styles['account']}>
       <span className={styles['email']}>{account.email}</span>
       {account.status === 'active' ? (
-        <span>Active</span>
+        <span className={styles['active']}>Active</span>
       ) : (
         <Button
           label="Approve"

@@ -5,12 +5,17 @@
 }
 
 .problem {
-  min-height: 1.5em;
   margin: 0;
+  color: #a4262c;
+  font-weight: 500;
+}
+
+.problem:empty {
+  display: none;
 }
 
 .buttons {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }

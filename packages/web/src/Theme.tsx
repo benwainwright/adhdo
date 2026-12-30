@@ -6,9 +6,31 @@ const THEME = {
     colorPrimary: '#127765',
     colorPrimaryHover: '#0b5c4e',
     colorPrimaryActive: '#08463b',
+    colorText: '#17212b',
+    colorBorder: '#87929c',
+    fontFamily: 'inherit',
+    fontSize: 15,
+    fontSizeLG: 16,
+    controlHeight: 40,
+    controlHeightLG: 44,
+    borderRadius: 10,
+    borderRadiusLG: 10,
+  },
+  components: {
+    Button: {
+      primaryShadow: 'none',
+      defaultShadow: 'none',
+      defaultBorderColor: '#c5cdd4',
+    },
   },
 };
 
+const PLAIN_BUTTONS = { autoInsertSpace: false };
+
 export function Theme({ children }: { readonly children: ReactNode }) {
-  return <ConfigProvider theme={THEME}>{children}</ConfigProvider>;
+  return (
+    <ConfigProvider theme={THEME} button={PLAIN_BUTTONS}>
+      {children}
+    </ConfigProvider>
+  );
 }

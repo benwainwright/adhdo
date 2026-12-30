@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { MainMenu } from './components/domain/navigation/MainMenu/MainMenu.tsx';
+import { AppFrame } from './components/domain/navigation/AppFrame/AppFrame.tsx';
 import { ProjectsProvider } from './ProjectsProvider.tsx';
 import { HomeRoute } from './routes/HomeRoute.tsx';
 import { InboxRoute } from './routes/InboxRoute.tsx';
@@ -45,8 +45,9 @@ export function SignedInApp(account: SettingsRouteProperties) {
   return (
     <BrowserRouter>
       <ProjectsProvider>
-        <MainMenu />
-        <AppRoutes {...account} />
+        <AppFrame>
+          <AppRoutes {...account} />
+        </AppFrame>
       </ProjectsProvider>
     </BrowserRouter>
   );

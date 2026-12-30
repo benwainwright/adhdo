@@ -29,28 +29,28 @@ const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
 };
 
-it('lets a task be kept, made smaller, put off or let go', async () => {
+it('lets a task be kept, made smaller, put off or deleted', async () => {
   const { tasks } = renderLook({ tasks: [LOFT] });
-  await press('Still matters: Clear the loft');
+  await press('Keep it: Clear the loft');
   expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'keep' });
-  await press('Break it down: Clear the loft');
+  await press('Break into steps: Clear the loft');
   const steps = screen.getByLabelText('Small steps, one on each line');
   fireEvent.change(steps, { target: { value: 'Fill one bag' } });
   await press('Save steps');
   expect(tasks.split).toHaveBeenCalledWith(LOFT, ['Fill one bag']);
-  await press('Not now: Clear the loft');
+  await press('Do later: Clear the loft');
   await press('Tomorrow');
   expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'defer', until: '2027-01-05' });
-  await press('Let it go: Clear the loft');
+  await press('Delete: Clear the loft');
   expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'archive' });
 });
 
-it('lets a project be kept, moved on, paused or let go', async () => {
+it('lets a project be kept, moved on, paused or deleted', async () => {
   const { projects, tasks } = renderLook({ projects: [NOVEL] });
   for (const [label, kind] of [
-    ['Still matters', 'keep'],
+    ['Keep it', 'keep'],
     ['Pause', 'pause'],
-    ['Let it go', 'archive'],
+    ['Delete', 'archive'],
   ]) {
     await press(`${String(label)}: Write a novel`);
     expect(projects.update).toHaveBeenLastCalledWith(NOVEL, { kind });
@@ -82,7 +82,7 @@ it('asks for news of what was set aside, only where it’s wanted', async () => 
   for (const [label, kind] of [
     ['Bring back now', 'reopen'],
     ['Still waiting', 'keep'],
-    ['Let it go', 'archive'],
+    ['Delete', 'archive'],
   ]) {
     await press(`${String(label)}: ${waiting.title}`);
     expect(updateTask).toHaveBeenLastCalledWith(waiting, { kind });
@@ -90,7 +90,7 @@ it('asks for news of what was set aside, only where it’s wanted', async () => 
   for (const [label, kind] of [
     ['Resume', 'resume'],
     ['Keep it paused', 'pause'],
-    ['Let it go', 'archive'],
+    ['Delete', 'archive'],
   ]) {
     await press(`${String(label)}: ${paused.title}`);
     expect(updateProject).toHaveBeenLastCalledWith(paused, { kind });

@@ -30,7 +30,7 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('One thing is waiting to be sorted.')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Leave out: Post the letter' }).click();
-    await page.getByRole('button', { name: 'That’s my week' }).click();
+    await page.getByRole('button', { name: 'Save this plan' }).click();
     const week = page.getByRole('region', { name: 'Your week' });
     await expect(week).toContainText('Ring the bank');
     await expect(week).not.toContainText('Post the letter');
@@ -47,7 +47,7 @@ for (const width of [390, 1280]) {
     await feeling.selectOption('recovery');
     await page.getByRole('button', { name: 'Leave out: Post the letter' }).click();
     await page.getByRole('button', { name: 'Leave out: Ring the bank' }).click();
-    await page.getByRole('button', { name: 'That’s my week' }).click();
+    await page.getByRole('button', { name: 'Save this plan' }).click();
     await expect(page.getByText('Nothing planned, on purpose.')).toBeVisible();
     await page.reload();
     await expect(page.getByText('Nothing planned, on purpose.')).toBeVisible();

@@ -1,5 +1,6 @@
 import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
 import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
@@ -18,10 +19,10 @@ export function StuckTask({ task, today, actions }: StuckTaskProperties) {
     run({ kind });
   };
   const choices = [
-    { label: 'Still matters', onPress: makeRun('keep') },
-    { label: 'Break it down', isExpanded: panel === 'split', onPress: switchTo('split') },
-    { label: 'Not now', isExpanded: panel === 'defer', onPress: switchTo('defer') },
-    { label: 'Let it go', onPress: makeRun('archive') },
+    { label: 'Keep it', onPress: makeRun('keep') },
+    { label: 'Break into steps', isExpanded: panel === 'split', onPress: switchTo('split') },
+    { label: 'Do later', isExpanded: panel === 'defer', onPress: switchTo('defer') },
+    { ...DELETE, onPress: makeRun('archive') },
   ];
   return (
     <>

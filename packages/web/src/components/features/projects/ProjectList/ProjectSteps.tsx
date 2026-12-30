@@ -1,36 +1,23 @@
-import type { Task } from '@starter/core';
-import { DoneButton } from '#src/components/core/DoneButton/DoneButton.tsx';
-import { Meta } from '#src/components/core/Meta/Meta.tsx';
+import type { Clock, Task } from '@starter/core';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
-import { describeEffort } from '#src/components/domain/tasks/describe-task.ts';
+import type { TaskActions } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
 import styles from './ProjectList.module.css';
+import { ProjectStep } from './ProjectStep.tsx';
 
 const FEW = 3;
 
 interface ProjectStepsProperties {
   readonly name: string;
   readonly steps: readonly Task[];
-  readonly finish: (step: Task) => void;
+  readonly clock: Clock;
+  readonly actions: TaskActions;
 }
 
-export function ProjectSteps({ name, steps, finish }: ProjectStepsProperties) {
+export function ProjectSteps({ name, steps, clock, actions }: ProjectStepsProperties) {
   return steps.length === 0 ? null : (
     <div className={styles['steps']}>
       <ShortList name={name} items={steps} limit={FEW}>
-        {(step) => (
-          <div className={styles['step']}>
-            <DoneButton
-              subject={step.title}
-              onPress={() => {
-                finish(step);
-              }}
-            />
-            <div className={styles['text']}>
-              <p>{step.title}</p>
-              <Meta items={[describeEffort(step)]} />
-            </div>
-          </div>
-        )}
+        {(step) => <ProjectStep step={step} clock={clock} actions={actions} />}
       </ShortList>
     </div>
   );

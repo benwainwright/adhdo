@@ -1,4 +1,4 @@
-import type { Project, ProjectDetails, Task } from '@starter/core';
+import type { Clock, Project, ProjectDetails, Task } from '@starter/core';
 import { FolderKanban } from 'lucide-react';
 import { Empty } from '#src/components/core/Empty/Empty.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
@@ -17,14 +17,17 @@ export interface ProjectListProperties {
     readonly second: readonly Task[];
   }>;
   readonly mostActive: number;
+  readonly clock: Clock;
   readonly notice: NoticeProperties;
   readonly actions: ProjectActions;
   readonly add: (details: ProjectDetails) => Promise<'saved' | 'failed'>;
   readonly retry: () => void;
 }
 
-export function ProjectList({ state, notice, actions, retry, ...options }: ProjectListProperties) {
+export function ProjectList(properties: ProjectListProperties) {
+  const { state, notice, clock, actions, retry, ...options } = properties;
   const data = state.kind === 'ready' ? state.data : { first: [], second: [] };
+  const shared = { tasks: data.second, clock, actions };
   const { groups, advice, ...adding } = useProjectList({ ...options, projects: data.first });
   return (
     <>
@@ -41,7 +44,7 @@ export function ProjectList({ state, notice, actions, retry, ...options }: Proje
         <section key={name} aria-label={name}>
           <h2>{name}</h2>
           <ShortList name={name} items={projects} limit={FEW}>
-            {(project) => <ProjectCard project={project} tasks={data.second} actions={actions} />}
+            {(project) => <ProjectCard {...shared} project={project} />}
           </ShortList>
         </section>
       ))}

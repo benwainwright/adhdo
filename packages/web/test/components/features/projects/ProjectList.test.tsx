@@ -2,17 +2,22 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
 import { ProjectList } from '#src/components/features/projects/ProjectList/ProjectList.tsx';
-import { MEASURE, SHELVES, SPANISH } from '#stories/sample-data.ts';
+import { CLOCK, MEASURE, SHELVES, SPANISH } from '#stories/sample-data.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
 
 const renderList = (project = SHELVES) => {
-  const steps = { add: vi.fn(succeed), update: vi.fn(succeed) };
+  const steps = {
+    add: vi.fn(succeed),
+    update: vi.fn(succeed),
+    save: vi.fn(succeed),
+    split: vi.fn(succeed),
+  };
   const actions = { update: vi.fn(succeed), save: vi.fn(succeed), steps };
   const add = vi.fn(succeed);
   const state = { kind: 'ready', data: { first: [project], second: [MEASURE] } } as const;
-  const properties = { state, actions, add, notice: { text: '' }, mostActive: 3, retry: vi.fn() };
-  render(<ProjectList {...properties} />);
+  const shared = { clock: CLOCK, notice: { text: '' }, mostActive: 3, retry: vi.fn() };
+  render(<ProjectList {...shared} {...{ state, actions, add }} />);
   return { actions, add };
 };
 
@@ -47,13 +52,39 @@ it('adds a step to the project it is under, and finishes one', async () => {
   );
 });
 
+it('deletes a step', async () => {
+  const { actions } = renderList();
+  await press('More: Measure the alcove');
+  await press('Delete: Measure the alcove');
+  expect(actions.steps.update).toHaveBeenCalledWith(MEASURE, { kind: 'archive' });
+  expect(actions.update).not.toHaveBeenCalled();
+});
+
+it('edits a step', async () => {
+  const { actions } = renderList();
+  await press('More: Measure the alcove');
+  await press('Edit: Measure the alcove');
+  fill('Title', 'Measure both alcoves');
+  await press('Save step');
+  expect(actions.steps.save).toHaveBeenCalledWith(
+    MEASURE,
+    expect.objectContaining({ title: 'Measure both alcoves', projectId: SHELVES.id }),
+  );
+});
+
 it.each([
-  { project: SHELVES, labels: ['Pause'], kind: 'pause' },
+  { project: SHELVES, labels: ['More', 'Pause'], kind: 'pause' },
   { project: SPANISH, labels: ['Resume'], kind: 'resume' },
-  { project: SHELVES, labels: ['More', 'It’s finished'], kind: 'complete' },
-  { project: SHELVES, labels: ['More', 'Let it go'], kind: 'archive' },
+  { project: SHELVES, labels: ['More', 'Mark as finished'], kind: 'complete' },
+  { project: SHELVES, labels: ['More', 'Delete'], kind: 'archive' },
+  { project: SPANISH, labels: ['More', 'Delete'], kind: 'archive' },
   {
     project: { ...SHELVES, status: 'completed' as const },
+    labels: ['Bring back'],
+    kind: 'resume',
+  },
+  {
+    project: { ...SHELVES, status: 'archived' as const },
     labels: ['Bring back'],
     kind: 'resume',
   },

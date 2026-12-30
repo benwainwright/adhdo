@@ -23,7 +23,7 @@ export interface FinishedTasksProperties extends FinishedTaskProperties {
 }
 
 function describeEnd({ status, finishedAt }: Task, { timeZone }: Clock) {
-  const verb = status === 'completed' ? 'Done' : 'Let go';
+  const verb = status === 'completed' ? 'Done' : 'Deleted';
   return finishedAt === null
     ? verb
     : `${verb} on ${formatDay(findLocalDate(new Date(finishedAt), timeZone))}`;

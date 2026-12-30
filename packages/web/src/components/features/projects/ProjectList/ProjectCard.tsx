@@ -1,35 +1,20 @@
-import type { Project } from '@starter/core';
+import type { Clock } from '@starter/core';
+import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { MORE } from '#src/components/core/ButtonRow/more-look.ts';
 import { Card } from '#src/components/core/Card/Card.tsx';
 import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import { ProjectForm } from '#src/components/domain/projects/ProjectForm/ProjectForm.tsx';
-import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
-import { ProjectButtons } from './ProjectButtons.tsx';
-import { ProjectSteps } from './ProjectSteps.tsx';
-import { useProjectCard, type ProjectCardProperties } from './useProjectCard.ts';
+import { ProjectDetail } from './ProjectDetail.tsx';
+import { useProjectCard, type ProjectCardOptions } from './useProjectCard.ts';
 
-interface ProjectDetailProperties {
-  readonly project: Project;
-  readonly card: ReturnType<typeof useProjectCard>;
+interface ProjectCardProperties extends ProjectCardOptions {
+  readonly clock: Clock;
 }
 
-function ProjectDetail({ project, card }: ProjectDetailProperties) {
-  const { id, title } = project;
-  const stepForm = { name: `New step for ${title}`, saveLabel: 'Save step' };
-  return (
-    <>
-      <ProjectSteps name={`Steps for ${title}`} steps={card.steps} finish={card.finishStep} />
-      <ProjectButtons project={project} card={card} />
-      {card.panel === 'step' && (
-        <TaskForm {...stepForm} start={{ projectId: id }} save={card.addStep} close={card.leave} />
-      )}
-    </>
-  );
-}
-
-export function ProjectCard(properties: ProjectCardProperties) {
-  const card = useProjectCard(properties);
-  const { project } = properties;
-  const { title, outcome } = project;
+export function ProjectCard({ clock, ...options }: ProjectCardProperties) {
+  const card = useProjectCard(options);
+  const { project, actions } = options;
+  const { title, outcome, status } = project;
   if (card.panel === 'edit') {
     const form = { name: `Edit ${title}`, saveLabel: 'Save', start: project };
     return (
@@ -38,8 +23,13 @@ export function ProjectCard(properties: ProjectCardProperties) {
       </Card>
     );
   }
+  const row = { look: 'bare' as const, name: `Actions for ${title}`, subject: title };
+  const more = { ...MORE, isExpanded: card.panel === 'more', onPress: card.switchTo('more') };
+  const isOver = status === 'completed' || status === 'archived';
+  const aside = isOver ? undefined : <ButtonRow {...row} actions={[more]} />;
+  const below = <ProjectDetail {...{ project, clock, card }} stepActions={actions.steps} />;
   return (
-    <Card name={title} below={<ProjectDetail project={project} card={card} />}>
+    <Card name={title} aside={aside} below={below}>
       <h3>{title}</h3>
       <Meta items={[outcome]} />
       {card.isMissingStep && <p>What’s the next small step?</p>}

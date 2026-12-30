@@ -20,7 +20,7 @@ function describeDone(change: ResponsibilityChange) {
       return 'Back in your responsibilities.';
     }
     case 'archive': {
-      return 'Let go. It’s at the bottom of the page if you want it back.';
+      return 'Deleted. It’s at the bottom of the page if you want it back.';
     }
     case 'defer': {
       return change.until === null

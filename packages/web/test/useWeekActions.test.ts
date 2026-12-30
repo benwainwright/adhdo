@@ -19,7 +19,7 @@ it('says what happened to a stuck task or project in one place', async () => {
   });
   const { result } = renderHook(useBoth, { wrapper: PrivateCache });
   await act(() => result.current.actions.tasks.update(LOFT, { kind: 'archive' }));
-  expect(result.current.notice.text).toMatch(/^Let go/);
+  expect(result.current.notice.text).toMatch(/^Deleted/);
   await act(() => result.current.actions.projects.update(NOVEL, { kind: 'pause' }));
   expect(result.current.notice.text).toMatch(/^Paused/);
 });

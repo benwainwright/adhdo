@@ -6,7 +6,7 @@ const NOTHING: CaptureStart = { text: '', isAsked: false };
 export function useCaptureForm(add: (text: string) => void, start = NOTHING) {
   const [text, setText] = useState(start.text);
   const [isOpen, setIsOpen] = useState(start.isAsked);
-  const close = () => {
+  const leave = () => {
     setIsOpen(false);
   };
 
@@ -15,7 +15,7 @@ export function useCaptureForm(add: (text: string) => void, start = NOTHING) {
     if (trimmed.length > 0) {
       add(trimmed);
       setText('');
-      close();
+      leave();
     }
     return Promise.resolve();
   };
@@ -27,7 +27,7 @@ export function useCaptureForm(add: (text: string) => void, start = NOTHING) {
     open: () => {
       setIsOpen(true);
     },
-    close,
+    leave,
     submit,
   };
 }

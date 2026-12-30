@@ -1,0 +1,42 @@
+import type { Clock, Task } from '@starter/core';
+import { DoneButton } from '#src/components/core/DoneButton/DoneButton.tsx';
+import { Meta } from '#src/components/core/Meta/Meta.tsx';
+import { describeDeadline, describeTask } from '#src/components/domain/tasks/describe-task.ts';
+import { TaskButtons } from '#src/components/domain/tasks/TaskCard/TaskButtons.tsx';
+import { TaskPanel } from '#src/components/domain/tasks/TaskCard/TaskPanel.tsx';
+import {
+  useTaskCard,
+  type TaskActions,
+} from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
+import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
+import styles from './ProjectList.module.css';
+
+interface ProjectStepProperties {
+  readonly step: Task;
+  readonly clock: Clock;
+  readonly actions: TaskActions;
+}
+
+export function ProjectStep({ step, clock, actions }: ProjectStepProperties) {
+  const card = useTaskCard(step, actions);
+  const { title } = step;
+  if (card.panel === 'edit') {
+    const form = { name: `Edit ${title}`, saveLabel: 'Save step', start: step };
+    return <TaskForm {...form} save={card.save} close={card.leave} />;
+  }
+  return (
+    <div className={styles['step']}>
+      <DoneButton subject={title} onPress={card.finish} />
+      <div className={styles['text']}>
+        <p>{title}</p>
+        <Meta mark={describeDeadline(step, clock)} items={[describeTask(step, clock)]} />
+      </div>
+      <TaskButtons title={title} card={card} />
+      {card.panel !== 'none' && (
+        <div className={styles['panel']}>
+          <TaskPanel task={step} clock={clock} card={card} />
+        </div>
+      )}
+    </div>
+  );
+}

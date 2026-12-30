@@ -62,6 +62,11 @@ export const findNextDate = ({
 }: Pick<Responsibility, 'lastDoneOn' | 'intervalDays'>) =>
   lastDoneOn === null ? null : addDays(lastDoneOn, intervalDays);
 
+export const findSkipDate = (
+  { intervalDays }: Pick<Responsibility, 'intervalDays'>,
+  today: string,
+) => addDays(today, intervalDays);
+
 export function isOpportunity(
   responsibility: Pick<Responsibility, 'lastDoneOn' | 'intervalDays' | 'status' | 'deferredUntil'>,
   today: string,

@@ -14,7 +14,8 @@ export function useProjectList({ projects, mostActive, add }: ProjectListOptions
   const groups = [
     { name: 'Active', projects: active },
     { name: 'Paused', projects: listWith('paused') },
-    { name: 'Finished', projects: listWith('completed', 'archived') },
+    { name: 'Finished', projects: listWith('completed') },
+    { name: 'Deleted', projects: listWith('archived') },
   ].filter((group) => group.projects.length > 0);
   return {
     groups,

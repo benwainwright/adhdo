@@ -23,7 +23,7 @@ function describeDone({ kind }: ProjectChange) {
       return 'Finished. That’s a big one.';
     }
     case 'archive': {
-      return 'Let go. It’s with your finished projects if you want it back.';
+      return 'Deleted. It’s at the bottom of Projects if you want it back.';
     }
   }
 }

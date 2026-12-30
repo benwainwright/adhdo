@@ -16,7 +16,8 @@ it('groups projects and leaves out empty groups', () => {
   expect(result.current.groups).toEqual([
     { name: 'Active', projects: [SHELVES] },
     { name: 'Paused', projects: [SPANISH] },
-    { name: 'Finished', projects: [done, gone] },
+    { name: 'Finished', projects: [done] },
+    { name: 'Deleted', projects: [gone] },
   ]);
   const empty = renderHook(() => useProjectList({ ...USUAL, projects: [] }));
   expect(empty.result.current.groups).toEqual([]);
@@ -37,19 +38,15 @@ const renderCard = () => {
   const actions = {
     update: vi.fn(succeed),
     save,
-    steps: { add: vi.fn(succeed), update: vi.fn(succeed) },
+    steps: { add: vi.fn(succeed), update: succeed, save: succeed, split: succeed },
   };
   const properties = { project: SHELVES, tasks: [PASSPORT, MEASURE], actions };
   return { actions, ...renderHook(() => useProjectCard(properties)) };
 };
 
-it('shows only the project’s own steps, and finishes one', () => {
-  const { actions, result } = renderCard();
+it('shows only the project’s own steps', () => {
+  const { result } = renderCard();
   expect(result.current).toMatchObject({ steps: [MEASURE], isMissingStep: false });
-  act(() => {
-    result.current.finishStep(MEASURE);
-  });
-  expect(actions.steps.update).toHaveBeenCalledWith(MEASURE, { kind: 'complete' });
 });
 
 it('closes its panel once a change is made', () => {

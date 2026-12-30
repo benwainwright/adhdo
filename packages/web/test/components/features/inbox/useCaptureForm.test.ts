@@ -38,7 +38,7 @@ it('keeps a half-written thought when it is closed', () => {
     result.current.setText('book den');
   });
   act(() => {
-    result.current.close();
+    result.current.leave();
   });
   expect(result.current).toMatchObject({ text: 'book den', isOpen: false });
 });

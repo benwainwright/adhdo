@@ -148,7 +148,7 @@ it('sorts an item with one press', () => {
   expect(panels).toEqual([
     ['Keep as a note', 'none'],
     ['Skip for now', 'none'],
-    ['Discard', 'none'],
+    ['Delete', 'none'],
     ['More', 'more'],
   ]);
   expect(sort.mock.calls).toEqual([

@@ -7,12 +7,10 @@ import {
   type ProjectDetails,
   type TaskDetails,
 } from '@starter/core';
-import { Ellipsis, Trash2 } from 'lucide-react';
+import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
+import { MORE } from '#src/components/core/ButtonRow/more-look.ts';
 import { usePanels } from '#src/usePanels.ts';
 import { TASK_SIZES } from './task-sizes.ts';
-
-const DISCARD = { label: 'Discard', icon: Trash2, hidesLabel: 'always' as const };
-const MORE = { label: 'More', icon: Ellipsis, hidesLabel: 'always' as const };
 
 type SortItem = (outcome: InboxOutcome) => Promise<'saved' | 'failed'>;
 
@@ -69,7 +67,7 @@ export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
       { label: 'Skip for now', onPress: skipItem },
     ],
     aside: [
-      { ...DISCARD, onPress: makeOutcome('discarded') },
+      { ...DELETE, hidesLabel: 'always' as const, onPress: makeOutcome('discarded') },
       { ...MORE, isExpanded: panel === 'more', onPress: switchTo('more') },
     ],
     more: [

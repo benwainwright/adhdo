@@ -1,5 +1,6 @@
 import type { StuckItem } from '@starter/core';
-import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { ButtonRow, type Action } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
 import type { SecondLookActions } from './second-look-actions.ts';
 
 interface AsideChoicesProperties {
@@ -7,20 +8,20 @@ interface AsideChoicesProperties {
   readonly actions: SecondLookActions;
 }
 
-function listChoices(item: StuckItem, { tasks, projects }: SecondLookActions) {
+function listChoices(item: StuckItem, { tasks, projects }: SecondLookActions): Action[] {
   if (item.kind === 'project') {
     const { project } = item;
     return [
       { label: 'Resume', onPress: () => void projects.update(project, { kind: 'resume' }) },
       { label: 'Keep it paused', onPress: () => void projects.update(project, { kind: 'pause' }) },
-      { label: 'Let it go', onPress: () => void projects.update(project, { kind: 'archive' }) },
+      { ...DELETE, onPress: () => void projects.update(project, { kind: 'archive' }) },
     ];
   }
   const { task } = item;
   return [
     { label: 'Bring back now', onPress: () => void tasks.update(task, { kind: 'reopen' }) },
     { label: 'Still waiting', onPress: () => void tasks.update(task, { kind: 'keep' }) },
-    { label: 'Let it go', onPress: () => void tasks.update(task, { kind: 'archive' }) },
+    { ...DELETE, onPress: () => void tasks.update(task, { kind: 'archive' }) },
   ];
 }
 

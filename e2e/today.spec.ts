@@ -67,12 +67,12 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Done: Post the letter' }).click();
     await expect(page.getByText('Nothing here fits right now, and that’s fine.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Break it down: Ring the bank' }).click();
+    await page.getByRole('button', { name: 'Break into steps: Ring the bank' }).click();
     await page.getByLabel('Small steps, one on each line').fill('Find the number\nMake the call');
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Save steps' }).click();
     await expect(menu).toContainText('Find the number');
-    await page.getByRole('button', { name: 'Something else: Find the number' }).click();
+    await page.getByRole('button', { name: 'Show another: Find the number' }).click();
     await expect(menu).not.toContainText('Find the number');
     await visit(page, 'Tasks');
     await visit(page, 'Home');

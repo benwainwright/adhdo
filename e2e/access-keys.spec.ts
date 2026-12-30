@@ -29,7 +29,7 @@ for (const width of [390, 1280]) {
     const sent = await request.post('/api/inbox', { headers, data: { text: 'book dentist' } });
     expect(sent.status()).toBe(201);
     await page.goto('/inbox');
-    await expect(page.getByRole('button', { name: 'Discard: book dentist' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete: book dentist' })).toBeVisible();
     await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Remove the key for My phone' }).click();
     await expect(page.getByText(/^Removed the key for My phone/)).toBeVisible();

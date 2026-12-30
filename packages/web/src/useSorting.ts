@@ -13,7 +13,7 @@ function describeOutcome({ kind }: InboxOutcome) {
       return 'Kept as a note.';
     }
     case 'discarded': {
-      return 'Discarded.';
+      return 'Deleted.';
     }
     case 'task': {
       return 'Now a task.';

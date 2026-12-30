@@ -15,7 +15,7 @@ export function ProjectSuggestion({ project, about, actions, skip }: ProjectSugg
   const form = { name: `New step for ${title}`, saveLabel: 'Save step', start: { projectId: id } };
   const choices = [
     { label: 'Add a step', onPress: open },
-    { label: 'Something else', onPress: skip },
+    { label: 'Show another', onPress: skip },
   ];
   const below = isAdding ? (
     <TaskForm {...form} save={save} close={leave} />

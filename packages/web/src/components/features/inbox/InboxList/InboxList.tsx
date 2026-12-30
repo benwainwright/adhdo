@@ -21,7 +21,9 @@ interface SortingProperties {
 function Sorting({ items, sort }: SortingProperties) {
   const list = useInboxList(items, sort);
   if (items.length === 0) {
-    return <Empty icon={Inbox} text="Nothing here. Add anything you don’t want to forget." />;
+    return (
+      <Empty icon={Inbox} text="Nothing here. Press + to add anything you don’t want to forget." />
+    );
   }
   const toggle = {
     label: list.showsAll ? 'One at a time' : `See all ${String(items.length)}`,

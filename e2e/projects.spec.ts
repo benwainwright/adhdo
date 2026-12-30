@@ -30,6 +30,19 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('button', { name: 'Done: Measure the alcove' })).toBeVisible();
     await expect(page.getByText('What’s the next small step?')).toBeHidden();
 
+    await page.getByRole('button', { name: 'Add a step: build shelves' }).click();
+    await page.getByLabel('Title').fill('Buy the wrong brackets');
+    await page.getByRole('button', { name: 'Save step' }).click();
+    const steps = page.getByRole('list', { name: 'Steps for build shelves' });
+    await expect(steps).toContainText('Buy the wrong brackets');
+    await page.getByRole('button', { name: 'More: Buy the wrong brackets' }).click();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Delete: Buy the wrong brackets' }).click();
+    await expect(page.getByText(/^Deleted\./)).toBeVisible();
+    await expect(steps).not.toContainText('Buy the wrong brackets');
+    await expect(steps).toContainText('Measure the alcove');
+
+    await page.getByRole('button', { name: 'More: build shelves' }).click();
     await page.getByRole('button', { name: 'Pause: build shelves' }).click();
     await expect(page.getByRole('region', { name: 'Paused' })).toContainText('build shelves');
     await expectAccessible(page);
@@ -43,9 +56,14 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Done: Measure the alcove' }).click();
     await expect(page.getByText('What’s the next small step?')).toBeVisible();
     await page.getByRole('button', { name: 'More: build shelves' }).click();
-    await page.getByRole('button', { name: 'It’s finished: build shelves' }).click();
+    await page.getByRole('button', { name: 'Mark as finished: build shelves' }).click();
     await expect(page.getByRole('region', { name: 'Finished' })).toContainText('build shelves');
     await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('region', { name: 'Active' })).toContainText('build shelves');
+    await page.getByRole('button', { name: 'More: build shelves' }).click();
+    await page.getByRole('button', { name: 'Delete: build shelves' }).click();
+    await expect(page.getByRole('region', { name: 'Deleted' })).toContainText('build shelves');
+    await page.getByRole('button', { name: 'Bring back: build shelves' }).click();
     await expect(page.getByRole('region', { name: 'Active' })).toContainText('build shelves');
     await stopMeasuring(page);
   });

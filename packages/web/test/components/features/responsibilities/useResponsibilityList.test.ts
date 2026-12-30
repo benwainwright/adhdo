@@ -17,7 +17,7 @@ it('separates what is worth doing from what can wait', () => {
     { name: 'Worth doing', responsibilities: [CLEANING] },
     { name: 'Not yet', responsibilities: [PLANTS] },
     { name: 'Paused', responsibilities: [paused] },
-    { name: 'Let go', responsibilities: [gone] },
+    { name: 'Deleted', responsibilities: [gone] },
   ]);
 });
 
@@ -45,6 +45,16 @@ it('closes its panel once it is done or changed', () => {
   });
   expect(result.current.panel).toBe('none');
   expect(actions.update).toHaveBeenCalledWith(CLEANING, { kind: 'pause' });
+});
+
+it('skips one that is due until it would next come round', () => {
+  const { actions, result } = renderCard();
+  expect(result.current.isDue).toBe(true);
+  act(() => {
+    result.current.skip();
+  });
+  const skipped = { kind: 'defer', until: '2027-01-11' };
+  expect(actions.update).toHaveBeenCalledWith(CLEANING, skipped);
 });
 
 it('keeps the form open until the edit is saved', async () => {

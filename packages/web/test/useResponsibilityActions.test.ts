@@ -64,7 +64,7 @@ const CASES: {
   {
     responsibility: { ...CLEANING, deferredUntil: '2027-01-08' },
     change: { kind: 'archive' },
-    notice: /^Let go/,
+    notice: /^Deleted/,
     reverse: { kind: 'defer', until: '2027-01-08' },
   },
   {

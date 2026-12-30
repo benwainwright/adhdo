@@ -1,8 +1,6 @@
 import type { Responsibility } from '@starter/core';
-import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { Card } from '#src/components/core/Card/Card.tsx';
-import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
-import { usePanels } from '#src/usePanels.ts';
+import { ResponsibilityChoices } from './ResponsibilityChoices.tsx';
 import type { SuggestionControls } from './today-actions.ts';
 
 interface ResponsibilitySuggestionProperties extends SuggestionControls {
@@ -16,25 +14,16 @@ export function ResponsibilitySuggestion({
   actions: { responsibilities },
   skip,
 }: ResponsibilitySuggestionProperties) {
-  const { panel, leave, switchTo } = usePanels<'defer'>();
-  const { title } = responsibility;
   const finish = () => void responsibilities.complete(responsibility, today);
-  const delay = (until: string) => {
-    leave();
+  const delay = (until: string) =>
     void responsibilities.update(responsibility, { kind: 'defer', until });
-  };
-  const choices = [
-    { label: 'Not now', isExpanded: panel === 'defer', onPress: switchTo('defer') },
-    { label: 'Something else', onPress: skip },
-  ];
-  const below = (
-    <>
-      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
-      {panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
-    </>
-  );
+  const choices = { responsibility, today, delay, showAnother: skip };
   return (
-    <Card name={title} finish={finish} below={below}>
+    <Card
+      name={responsibility.title}
+      finish={finish}
+      below={<ResponsibilityChoices {...choices} />}
+    >
       {about}
     </Card>
   );

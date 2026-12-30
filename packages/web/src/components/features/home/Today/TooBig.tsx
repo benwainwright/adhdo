@@ -14,7 +14,7 @@ export function TooBig({ task, actions }: TooBigProperties) {
   const { isAdding, open, leave, save } = useAdding((titles: readonly string[]) =>
     actions.tasks.split(task, titles),
   );
-  const choices = [{ label: 'Break it down', onPress: open }];
+  const choices = [{ label: 'Break into steps', onPress: open }];
   return isAdding ? (
     <SplitForm title={title} save={save} close={leave} />
   ) : (

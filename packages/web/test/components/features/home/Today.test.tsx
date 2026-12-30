@@ -94,13 +94,13 @@ it('acts on a suggested task', async () => {
   const { tasks, session } = renderToday({ tasks: [PASSPORT] });
   await press('Done: Renew passport');
   expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });
-  await press('Something else: Renew passport');
+  await press('Show another: Renew passport');
   expect(session.reject).toHaveBeenCalledWith(PASSPORT.id);
-  await press('Not now: Renew passport');
+  await press('Do later: Renew passport');
   await press('Tomorrow');
   const delay = { kind: 'defer', until: '2027-01-05' };
   expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, delay);
-  await press('Break it down: Renew passport');
+  await press('Break into steps: Renew passport');
   fill('Small steps, one on each line', 'Find the form');
   await press('Save steps');
   expect(tasks.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
@@ -108,10 +108,13 @@ it('acts on a suggested task', async () => {
 
 it('acts on a suggested responsibility', async () => {
   const { responsibilities } = renderToday({ responsibilities: [CLEANING] });
-  await press('Not now: Clean the bathroom');
+  await press('Do later: Clean the bathroom');
   await press('Tomorrow');
   const delay = { kind: 'defer', until: '2027-01-05' };
   expect(responsibilities.update).toHaveBeenCalledWith(CLEANING, delay);
+  await press('Skip this time: Clean the bathroom');
+  const skip = { kind: 'defer', until: '2027-01-11' };
+  expect(responsibilities.update).toHaveBeenLastCalledWith(CLEANING, skip);
   await press('Done: Clean the bathroom');
   expect(responsibilities.complete).toHaveBeenCalledWith(CLEANING, '2027-01-04');
 });
@@ -129,7 +132,7 @@ it('offers to break down what doesn’t fit', async () => {
   const big = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
   const { tasks } = renderToday({ tasks: [big] });
   expect(screen.getByText('Nothing here fits right now, and that’s fine.')).toBeVisible();
-  await press('Break it down: Plan the garden');
+  await press('Break into steps: Plan the garden');
   fill('Small steps, one on each line', 'Sketch the beds');
   await press('Save steps');
   expect(tasks.split).toHaveBeenCalledWith(big, ['Sketch the beds']);

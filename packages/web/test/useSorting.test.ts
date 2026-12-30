@@ -22,7 +22,7 @@ it('loads the notes after retrying a failure', async () => {
 
 it.each([
   { kind: 'note', notice: 'Kept as a note.' },
-  { kind: 'discarded', notice: 'Discarded.' },
+  { kind: 'discarded', notice: 'Deleted.' },
 ] as const)('sorts an item as $kind and takes it back', async ({ kind, notice }) => {
   const path = `PUT /api/inbox/${DENTIST.id}/outcome`;
   const api = stubApi({

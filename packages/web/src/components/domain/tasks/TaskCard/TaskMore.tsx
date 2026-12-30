@@ -1,5 +1,6 @@
 import type { Task, TaskChange } from '@starter/core';
 import { ButtonRow, type Action } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
 import type { useTaskCard } from './useTaskCard.ts';
 
 interface TaskMoreProperties {
@@ -8,20 +9,18 @@ interface TaskMoreProperties {
 }
 
 export function TaskMore({ task, card: { run, switchTo } }: TaskMoreProperties) {
-  const makeAction = (label: string, change: TaskChange): Action => ({
-    label,
-    onPress: () => {
-      run(change);
-    },
-  });
+  const makeRun = (change: TaskChange) => () => {
+    run(change);
+  };
   const isWaiting = task.status === 'waiting';
   const isResting = isWaiting || task.deferredUntil !== null;
-  const actions = [
+  const actions: Action[] = [
     { label: 'Edit', onPress: switchTo('edit') },
-    { label: 'Break it down', onPress: switchTo('split') },
-    ...(isResting ? [makeAction('Bring back now', { kind: 'reopen' })] : []),
-    ...(isWaiting ? [] : [makeAction('Waiting on someone', { kind: 'wait' })]),
-    makeAction('Let it go', { kind: 'archive' }),
+    { label: 'Do later', onPress: switchTo('defer') },
+    { label: 'Break into steps', onPress: switchTo('split') },
+    ...(isResting ? [{ label: 'Bring back now', onPress: makeRun({ kind: 'reopen' }) }] : []),
+    ...(isWaiting ? [] : [{ label: 'Waiting on someone', onPress: makeRun({ kind: 'wait' }) }]),
+    { ...DELETE, onPress: makeRun({ kind: 'archive' }) },
   ];
   const { title } = task;
   return <ButtonRow look="quiet" name={`More for ${title}`} subject={title} actions={actions} />;

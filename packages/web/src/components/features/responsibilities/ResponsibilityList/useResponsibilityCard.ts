@@ -1,4 +1,10 @@
-import type { NewResponsibility, Responsibility, ResponsibilityChange } from '@starter/core';
+import {
+  findSkipDate,
+  isOpportunity,
+  type NewResponsibility,
+  type Responsibility,
+  type ResponsibilityChange,
+} from '@starter/core';
 import { usePanels } from '#src/usePanels.ts';
 
 type Saved = Promise<'saved' | 'failed'>;
@@ -30,6 +36,10 @@ export function useResponsibilityCard({
     leave,
     switchTo,
     run,
+    isDue: isOpportunity(responsibility, today),
+    skip: () => {
+      run({ kind: 'defer', until: findSkipDate(responsibility, today) });
+    },
     finish: () => {
       leave();
       void actions.complete(responsibility, today);

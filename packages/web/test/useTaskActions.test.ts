@@ -49,7 +49,7 @@ const CASES: { task: Task; change: TaskChange; notice: RegExp; reverse: TaskChan
     notice: /^Done/,
     reverse: { kind: 'reopen' },
   },
-  { task: PLUMBER, change: { kind: 'archive' }, notice: /^Let go/, reverse: { kind: 'wait' } },
+  { task: PLUMBER, change: { kind: 'archive' }, notice: /^Deleted/, reverse: { kind: 'wait' } },
   {
     task: GARDEN,
     change: { kind: 'wait' },

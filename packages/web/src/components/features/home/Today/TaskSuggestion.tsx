@@ -15,9 +15,9 @@ export function TaskSuggestion({ task, about, today, actions, skip }: TaskSugges
   const { panel, switchTo } = card;
   const { title } = task;
   const choices = [
-    { label: 'Not now', isExpanded: panel === 'defer', onPress: switchTo('defer') },
-    { label: 'Something else', onPress: skip },
-    { label: 'Break it down', isExpanded: panel === 'split', onPress: switchTo('split') },
+    { label: 'Do later', isExpanded: panel === 'defer', onPress: switchTo('defer') },
+    { label: 'Break into steps', isExpanded: panel === 'split', onPress: switchTo('split') },
+    { label: 'Show another', onPress: skip },
   ];
   const below = (
     <>

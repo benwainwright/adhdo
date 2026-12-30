@@ -24,7 +24,7 @@ it('approves an adjusted proposal', async () => {
   fill('Something else you’d like to do', SHELVES.id);
   await press('Add to the week');
   fill('Anything worth remembering about last week? (optional)', 'Slept better');
-  await press('That’s my week');
+  await press('Save this plan');
   expect(savePlan).toHaveBeenCalledWith({
     week: '2027-01-04',
     mode: 'steady',

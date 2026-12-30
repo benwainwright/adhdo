@@ -122,7 +122,7 @@ it('approves a plan for the week,with a reminder of what is in the inbox', async
   render(<App />);
   await visit('Week');
   expect(await screen.findByText(/^One thing is waiting to be sorted/)).toBeVisible();
-  await press('That’s my week');
+  await press('Save this plan');
   expect(await screen.findByText(/^That’s your week/)).toBeVisible();
 });
 
@@ -146,11 +146,11 @@ it('goes through the inbox one at a time, or all at once', async () => {
   await press('Skip for now: book dentist');
   expect(await screen.findByText(/^That’s plenty for now/)).toBeVisible();
   await press('Sort a few more');
-  expect(screen.queryByRole('button', { name: 'Discard: book dentist' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Delete: book dentist' })).toBeNull();
   await press('See all 2');
-  expect(screen.getByRole('button', { name: 'Discard: book dentist' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Delete: book dentist' })).toBeVisible();
   await press('One at a time');
-  expect(screen.queryByRole('button', { name: 'Discard: book dentist' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Delete: book dentist' })).toBeNull();
 });
 
 it('turns something from the inbox into a task', async () => {
@@ -209,15 +209,15 @@ it('shows projects and responsibilities, and recovers when they can’t be loade
   expect(await screen.findByRole('heading', { name: 'Clean the bathroom' })).toBeVisible();
 });
 
-it('discards a note', async () => {
+it('deletes a note', async () => {
   stubApi({
     ...SIGNED_IN,
     [`PUT /api/inbox/${BATHROOM.id}/outcome`]: [{ kind: 'discarded' }],
   });
   render(<App />);
   await visit('Inbox');
-  await press('Discard: clean bathroom');
-  expect(await screen.findByText('Discarded.')).toBeVisible();
+  await press('Delete: clean bathroom');
+  expect(await screen.findByText('Deleted.')).toBeVisible();
 });
 
 it('adds a task without capturing it first', async () => {

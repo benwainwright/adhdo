@@ -1,6 +1,7 @@
 import type { InboxItem, InboxOutcome } from '@starter/core';
-import { Trash2, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
 import { Card } from '#src/components/core/Card/Card.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
@@ -20,22 +21,12 @@ function Note({ item, sort }: { readonly item: InboxItem } & Pick<NotesPropertie
     sort(item, { kind });
   };
   const actions = [
-    {
-      label: 'Back to inbox',
-      icon: Undo2,
-      hidesLabel: 'onPhones' as const,
-      onPress: makeSort('unprocessed'),
-    },
-    {
-      label: 'Discard',
-      icon: Trash2,
-      hidesLabel: 'always' as const,
-      onPress: makeSort('discarded'),
-    },
+    { label: 'Back to inbox', icon: Undo2, onPress: makeSort('unprocessed') },
+    { ...DELETE, onPress: makeSort('discarded') },
   ];
-  const row = { look: 'bare' as const, name: `What to do with ${text}`, subject: text };
+  const row = { look: 'quiet' as const, name: `What to do with ${text}`, subject: text };
   return (
-    <Card name={text} aside={<ButtonRow {...row} actions={actions} />}>
+    <Card name={text} below={<ButtonRow {...row} actions={actions} />}>
       <p>{text}</p>
     </Card>
   );

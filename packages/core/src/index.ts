@@ -168,6 +168,7 @@ export {
   completion,
   describeResponsibilityState,
   findNextDate,
+  findSkipDate,
   isOpportunity,
   LONGEST_INTERVAL,
   newResponsibility,

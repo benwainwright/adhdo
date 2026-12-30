@@ -15,19 +15,17 @@ export function ResponsibilityButtons({
   card,
 }: ResponsibilityButtonsProperties) {
   const row = { look: 'quiet' as const, subject: title };
-  if (status !== 'active') {
-    const actions = listChoices(status, card);
-    return <ButtonRow {...row} name={`Actions for ${title}`} actions={actions} />;
-  }
+  const choices = listChoices(status, card);
   const delay = (until: string) => {
     card.run({ kind: 'defer', until });
   };
   return (
     <>
-      {card.panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
       {card.panel === 'more' && (
         <ButtonRow {...row} name={`More for ${title}`} actions={listMore(card)} />
       )}
+      {choices.length > 0 && <ButtonRow {...row} name={`Next for ${title}`} actions={choices} />}
+      {card.panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
     </>
   );
 }

@@ -22,17 +22,17 @@ export interface CaptureProperties {
 }
 
 export function Capture({ captured, notice, start, add, saveAgain }: CaptureProperties) {
-  const { text, setText, isOpen, open, close, submit } = useCaptureForm(add, start);
+  const { text, setText, isOpen, open, leave, submit } = useCaptureForm(add, start);
   const failed = captured.filter(({ status }) => status === 'failed');
   const retry = (item: CapturedItem) => {
-    close();
+    leave();
     saveAgain(item);
   };
   return (
     <>
       <CaptureButton label={NAME} failedCount={failed.length} onPress={open} />
-      <Dialog name={NAME} isOpen={isOpen} close={close}>
-        <FormFrame {...FORM} submit={submit} close={close}>
+      <Dialog name={NAME} isOpen={isOpen} close={leave}>
+        <FormFrame {...FORM} submit={submit} close={leave}>
           <TextField {...FIELD} required value={text} onChange={setText} />
         </FormFrame>
         <ul className={styles['items']} aria-label="Not saved yet">

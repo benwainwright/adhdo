@@ -21,16 +21,17 @@ const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
 };
 
-it('puts a task off with one more press', async () => {
+it('puts a task off until a day that suits', async () => {
   const { update } = renderCard();
-  await press('Not now: Renew passport');
+  await press('More: Renew passport');
+  await press('Do later: Renew passport');
   await press('In a week');
   expect(update).toHaveBeenCalledWith(PASSPORT, { kind: 'defer', until: '2027-01-11' });
 });
 
 it.each([
   { task: PASSPORT, label: 'Waiting on someone', change: { kind: 'wait' } },
-  { task: PASSPORT, label: 'Let it go', change: { kind: 'archive' } },
+  { task: PASSPORT, label: 'Delete', change: { kind: 'archive' } },
   { task: PLUMBER, label: 'Bring back now', change: { kind: 'reopen' } },
   { task: GARDEN, label: 'Bring back now', change: { kind: 'reopen' } },
 ])('offers "$label" for $task.title', async ({ task, label, change }) => {
@@ -43,7 +44,7 @@ it.each([
 it('breaks a task down', async () => {
   const { split } = renderCard();
   await press('More: Renew passport');
-  await press('Break it down: Renew passport');
+  await press('Break into steps: Renew passport');
   const steps = screen.getByLabelText('Small steps, one on each line');
   fireEvent.change(steps, { target: { value: 'Find the form\nPrint it' } });
   await press('Save steps');

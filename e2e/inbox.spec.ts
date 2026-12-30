@@ -32,10 +32,10 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('Now a task.')).toBeVisible();
     await page.getByRole('button', { name: 'Keep as a note: gift idea' }).click();
     await expect(page.getByText('Kept as a note.', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Discard: old errand' }).click();
-    await expect(page.getByText('Discarded.')).toBeVisible();
+    await page.getByRole('button', { name: 'Delete: old errand' }).click();
+    await expect(page.getByText('Deleted.')).toBeVisible();
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.getByRole('button', { name: 'Discard: old errand' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete: old errand' })).toBeVisible();
 
     await page.getByRole('button', { name: 'More: old errand' }).click();
     await page.getByRole('button', { name: 'Make it a task with details: old errand' }).click();
@@ -69,7 +69,7 @@ for (const width of [390, 1280]) {
 
     await page.getByRole('button', { name: 'Quick: one' }).click();
     await page.getByRole('button', { name: 'Skip for now: two' }).click();
-    await page.getByRole('button', { name: 'Discard: three' }).click();
+    await page.getByRole('button', { name: 'Delete: three' }).click();
     await expect(page.getByText(/^That’s plenty for now/)).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Sort a few more' }).click();
@@ -95,7 +95,7 @@ test('keeps a thought that couldn’t be saved until it can be', async ({ page, 
   await saveAgain.click();
   await expect(page.getByText('Saved to your inbox.')).toBeVisible();
   await page.goto('/inbox');
-  await expect(page.getByRole('button', { name: 'Discard: clean bathroom' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete: clean bathroom' })).toBeVisible();
 });
 
 test('keeps something shared from another app only once it’s added', async ({ page, request }) => {

@@ -31,6 +31,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'New project' }).click();
     await page.getByLabel('Title').fill('Learn Spanish');
     await page.getByRole('button', { name: 'Save project' }).click();
+    await page.getByRole('button', { name: 'More: Learn Spanish' }).click();
     await page.getByRole('button', { name: 'Pause: Learn Spanish' }).click();
     await expect(page.getByRole('region', { name: 'Paused' })).toContainText('Learn Spanish');
 
@@ -73,10 +74,10 @@ for (const width of [390, 1280]) {
     const look = page.getByRole('region', { name: 'Worth a second look' });
     await expect(look).toContainText('Does it still matter?');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Let it go: Learn the ukulele' }).click();
-    await expect(page.getByText(/^Let go\./)).toBeVisible();
+    await page.getByRole('button', { name: 'Delete: Learn the ukulele' }).click();
+    await expect(page.getByText(/^Deleted\./)).toBeVisible();
     await expect(look).not.toContainText('Learn the ukulele');
-    await page.getByRole('button', { name: 'Break it down: Clear the loft' }).click();
+    await page.getByRole('button', { name: 'Break into steps: Clear the loft' }).click();
     await page.getByLabel('Small steps, one on each line').fill('Fill one bag');
     await page.getByRole('button', { name: 'Save steps' }).click();
     await expect(page.getByText(/^Broken down\./)).toBeVisible();
@@ -98,7 +99,8 @@ for (const width of [390, 1280]) {
     await visit(page, 'Tasks');
     await addTask(page, 'Ring the bank');
     for (const choice of ['Tomorrow', 'In a week', 'Tomorrow']) {
-      await page.getByRole('button', { name: 'Not now: Ring the bank' }).click();
+      await page.getByRole('button', { name: 'More: Ring the bank' }).click();
+      await page.getByRole('button', { name: 'Do later: Ring the bank' }).click();
       await page.getByRole('button', { name: choice }).click();
       await expect(page.getByText(/^No problem\./)).toBeVisible();
     }
@@ -113,7 +115,7 @@ for (const width of [390, 1280]) {
       'This keeps getting put off, and that’s fine.',
     );
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Still matters: Ring the bank' }).click();
+    await page.getByRole('button', { name: 'Keep it: Ring the bank' }).click();
     await expect(menu).toContainText('Ring the bank');
     await stopMeasuring(page);
   });

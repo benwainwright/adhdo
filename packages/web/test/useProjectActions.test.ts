@@ -43,7 +43,7 @@ const CASES: {
   { project: SHELVES, kind: 'pause', notice: /^Paused/, reverse: 'resume' },
   { project: SPANISH, kind: 'resume', notice: /^Back/, reverse: 'pause' },
   { project: SHELVES, kind: 'complete', notice: /^Finished/, reverse: 'resume' },
-  { project: SHELVES, kind: 'archive', notice: /^Let go/, reverse: 'resume' },
+  { project: SHELVES, kind: 'archive', notice: /^Deleted/, reverse: 'resume' },
   {
     project: { ...SHELVES, status: 'completed' },
     kind: 'resume',

@@ -10,7 +10,7 @@ interface ResponsibilityListOptions {
 const NOW = 'Worth doing';
 const LATER = 'Not yet';
 const PAUSED = 'Paused';
-const LET_GO = 'Let go';
+const DELETED = 'Deleted';
 
 export function useResponsibilityList({ responsibilities, today, add }: ResponsibilityListOptions) {
   const findGroup = (responsibility: Responsibility) => {
@@ -19,14 +19,14 @@ export function useResponsibilityList({ responsibilities, today, add }: Responsi
         return PAUSED;
       }
       case 'archived': {
-        return LET_GO;
+        return DELETED;
       }
       case 'active': {
         return isOpportunity(responsibility, today) ? NOW : LATER;
       }
     }
   };
-  const groups = [NOW, LATER, PAUSED, LET_GO]
+  const groups = [NOW, LATER, PAUSED, DELETED]
     .map((name) => ({
       name,
       responsibilities: responsibilities.filter((each) => findGroup(each) === name),

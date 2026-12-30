@@ -27,7 +27,9 @@ for (const width of [390, 1280]) {
     await expect(passport).toBeVisible();
     await expect(passport.getByText(/deadline|overdue|hoping/iu)).toBeHidden();
 
-    await page.getByRole('button', { name: 'Not now: Renew passport' }).click();
+    await page.getByRole('button', { name: 'More: Renew passport' }).click();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Do later: Renew passport' }).click();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'In a week' }).click();
     await expect(page.getByRole('region', { name: 'Resting' })).toContainText('Renew passport');

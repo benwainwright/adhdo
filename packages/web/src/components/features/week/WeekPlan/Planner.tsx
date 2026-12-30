@@ -13,7 +13,7 @@ interface PlannerProperties extends PlannerOptions {
 export function Planner({ close, ...options }: PlannerProperties) {
   const planner = usePlanner(options);
   const { mode, switchMode, reflection, setReflection, isSaving, submit } = planner;
-  const form = { name: 'Plan the week', saveLabel: 'That’s my week', problem: '' };
+  const form = { name: 'Plan the week', saveLabel: 'Save this plan', problem: '' };
   return (
     <FormFrame {...form} isSaving={isSaving} submit={submit} close={close}>
       <SelectField

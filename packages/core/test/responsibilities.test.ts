@@ -1,5 +1,5 @@
 import { expect, it } from 'bun:test';
-import { findNextDate, isOpportunity } from '#src/responsibilities.ts';
+import { findNextDate, findSkipDate, isOpportunity } from '#src/responsibilities.ts';
 
 const BATHROOM = {
   intervalDays: 7,
@@ -11,6 +11,14 @@ const BATHROOM = {
 it('counts the interval from the day it was actually done', () => {
   expect(findNextDate(BATHROOM)).toBe('2027-01-18');
   expect(findNextDate({ ...BATHROOM, lastDoneOn: null })).toBeNull();
+});
+
+it('leaves a skipped one alone for a whole interval from today', () => {
+  const until = findSkipDate(BATHROOM, '2027-02-01');
+  expect(until).toBe('2027-02-08');
+  const skipped = { ...BATHROOM, deferredUntil: until };
+  expect(isOpportunity(skipped, '2027-02-07')).toBe(false);
+  expect(isOpportunity(skipped, '2027-02-08')).toBe(true);
 });
 
 it.each([

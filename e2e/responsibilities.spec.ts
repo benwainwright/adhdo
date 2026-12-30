@@ -23,7 +23,7 @@ for (const width of [390, 1280]) {
     const worthDoing = page.getByRole('region', { name: 'Worth doing' });
     await expect(worthDoing).toContainText('Last done Wed 1 Jan');
     await expect(worthDoing.getByRole('heading', { name: 'Clean the bathroom' })).toHaveCount(1);
-    await expect(worthDoing.getByText(/overdue|late|missed/iu)).toBeHidden();
+    await expect(worthDoing.getByText(/\b(?:overdue|late|missed)\b/iu)).toBeHidden();
 
     await page.getByRole('button', { name: 'Done: Clean the bathroom' }).click();
     const later = page.getByRole('region', { name: 'Not yet' });
@@ -32,7 +32,14 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(worthDoing).toContainText('Last done Wed 1 Jan');
 
-    await page.getByRole('button', { name: 'Not now: Clean the bathroom' }).click();
+    await page.getByRole('button', { name: 'Skip this time: Clean the bathroom' }).click();
+    await expect(page.getByText(/^No problem\. It’ll be back on/)).toBeVisible();
+    await expect(later).toContainText('Next around');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(worthDoing).toContainText('Clean the bathroom');
+
+    await page.getByRole('button', { name: 'Do later: Clean the bathroom' }).click();
+    await expectAccessible(page);
     await page.getByRole('button', { name: 'In a week' }).click();
     await expect(later).toContainText('Next around');
 

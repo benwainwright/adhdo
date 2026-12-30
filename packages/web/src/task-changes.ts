@@ -7,7 +7,7 @@ export function describeDone({ status }: Task, change: TaskChange) {
       return 'Done. Nice one.';
     }
     case 'archive': {
-      return 'Let go. It’s with your finished tasks if you want it back.';
+      return 'Deleted. It’s with your finished tasks if you want it back.';
     }
     case 'wait': {
       return 'Marked as waiting on someone.';

@@ -41,7 +41,7 @@ const SIZES = [
 ];
 
 it.each([
-  { choices: { energy: 'high' }, menu: ['quick', 'long', 'hard'], tooBig: undefined },
+  { choices: { energy: 'high' }, menu: ['hard', 'quick', 'long'], tooBig: undefined },
   { choices: { energy: 'medium' }, menu: ['quick', 'long'], tooBig: 'hard' },
   { choices: { energy: 'low' }, menu: ['quick'], tooBig: 'long' },
   { choices: { energy: 'low', minutes: 60 }, menu: ['quick', 'long'], tooBig: 'hard' },
@@ -51,6 +51,30 @@ it.each([
   { choices: { energy: 'rest' }, menu: [], tooBig: 'quick' },
 ] as const)('fits the menu to $choices', ({ choices, menu, tooBig }) => {
   expect(choose({ tasks: SIZES }, choices)).toEqual({ menu: [...menu], tooBig });
+});
+
+it.each([
+  { energy: 'high', menu: ['big step'] },
+  { energy: 'medium', menu: ['middling step'] },
+  { energy: 'low', menu: ['empty'] },
+] as const)('offers the project work that $energy energy is good for', ({ energy, menu }) => {
+  const projects = [makeProject('shelves'), makeProject('empty')];
+  const tasks = [
+    makeTask('small step', { projectId: 'shelves', effort: 'low' }),
+    makeTask('middling step', { projectId: 'shelves', effort: 'medium' }),
+    makeTask('big step', { projectId: 'shelves', effort: 'high' }),
+  ];
+  expect(choose({ tasks, projects }, { energy }).menu.slice(0, 1)).toEqual([...menu]);
+});
+
+it('still puts what was planned before harder work', () => {
+  const tasks = [
+    makeTask('hard', { effort: 'high', importance: 'high' }),
+    makeTask('planned', { effort: 'low' }),
+  ];
+  const objectives = [{ kind: 'task' as const, id: 'planned' }];
+  const plan = { week: '2027-01-04', mode: 'steady' as const, objectives, reflection: '' };
+  expect(choose({ tasks, plan }, { energy: 'high' }).menu).toEqual(['planned', 'hard']);
 });
 
 it('keeps what is on screen in place, and never brings back what was turned down', () => {

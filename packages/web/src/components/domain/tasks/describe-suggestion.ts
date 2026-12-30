@@ -7,6 +7,7 @@ const REASON_TEXT = new Map<Reason, string>([
   ['matters', 'This matters a lot to you'],
   ['step', 'A small step in something bigger'],
   ['project', 'Moves a project along'],
+  ['project-matters', 'Part of a project that matters a lot to you'],
   ['age', 'It’s been waiting for a good moment'],
   ['ready', 'Ready when you are'],
   ['interval', 'Worth doing again about now'],

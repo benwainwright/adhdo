@@ -43,6 +43,24 @@ it.each([
   expect(save).toHaveBeenCalledWith({ ...MEDIUM, energy: easier });
 });
 
+it('looks again when the answer changes, and otherwise stays put', () => {
+  const big = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
+  const others = ['one', 'two', 'three'].map((id) => ({ ...PASSPORT, id, effort: 'low' as const }));
+  const options = { clock: CLOCK, actions: TODAY.actions };
+  const data = { ...EMPTY_WORK, tasks: [...others, big] };
+  const first: { answer: Answer } = { answer: MEDIUM };
+  const { result, rerender } = renderHook(
+    ({ answer }: typeof first) => useMenu({ ...options, answer, data, session: useMenuSession() }),
+    { initialProps: first },
+  );
+  const listIds = () => result.current.menu.map(({ id }) => id);
+  expect(listIds()).toEqual(['one', 'two', 'three']);
+  rerender({ answer: { ...MEDIUM } });
+  expect(listIds()).toEqual(['one', 'two', 'three']);
+  rerender({ answer: { ...MEDIUM, energy: 'high' } });
+  expect(listIds()).toContain(big.id);
+});
+
 it('has nothing easier than low energy', () => {
   expect(renderMenu({ ...MEDIUM, energy: 'low' }).result.current.takeEasier).toBeUndefined();
 });

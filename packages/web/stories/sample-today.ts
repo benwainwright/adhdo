@@ -16,7 +16,7 @@ export const TODAY = {
   state: { kind: 'ready' as const, data: { ...WORK, checkIn: MEDIUM } },
   notice: { text: '' },
   clock: CLOCK,
-  session: { shown: [], rejected: [], remember: fn(), reject: fn() },
+  session: { findShown: () => [], rejected: [], remember: fn(), reject: fn() },
   welcome: { isWelcoming: false, close: fn() },
   availability: { kind: 'unasked' as const },
   commitments: [],

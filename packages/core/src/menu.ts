@@ -6,6 +6,12 @@ const LOW_ENERGY_MINUTES = 30;
 
 const LEVELS = ['unknown', 'low', 'medium', 'high'];
 const ENERGY_LEVELS = ['rest', 'low', 'medium', 'high'];
+const MEDIUM_EFFORT_POINTS = 0.75;
+const HIGH_EFFORT_POINTS = 1.5;
+const EFFORT_POINTS = new Map([
+  ['medium', MEDIUM_EFFORT_POINTS],
+  ['high', HIGH_EFFORT_POINTS],
+]);
 
 export interface Capacity {
   readonly energy: Energy;
@@ -22,6 +28,11 @@ export const isWithinCapacity = (
 ) =>
   LEVELS.indexOf(effort) <= ENERGY_LEVELS.indexOf(capacity.energy) &&
   (estimateMinutes ?? 0) <= findLimit(capacity);
+
+const findMenuScore = ({ score, effort }: Candidate) => score + (EFFORT_POINTS.get(effort) ?? 0);
+
+const sortByEnergyUse = (fitting: readonly Candidate[]) =>
+  fitting.toSorted((first, second) => findMenuScore(second) - findMenuScore(first));
 
 function findNext(chosen: readonly Candidate[], ranked: readonly Candidate[]) {
   const free = ranked.filter(({ bundle }) => chosen.every((other) => other.bundle !== bundle));
@@ -56,7 +67,8 @@ export function chooseMenu({
   const fitting = offered.filter((candidate) => isWithinCapacity(candidate, capacity));
   const kept = shown.flatMap((id) => fitting.filter((candidate) => candidate.id === id));
   return {
-    menu: capacity.energy === 'rest' ? [] : buildMenu(kept, { ranked: fitting, most }),
+    menu:
+      capacity.energy === 'rest' ? [] : buildMenu(kept, { ranked: sortByEnergyUse(fitting), most }),
     tooBig: offered.find(
       (candidate) => candidate.source.kind === 'task' && !isWithinCapacity(candidate, capacity),
     ),

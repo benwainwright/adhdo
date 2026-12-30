@@ -86,4 +86,25 @@ describe('why it is suggested', () => {
     ];
     expect(list({ tasks }).map(([id]) => id)).toEqual(['matters', 'ancient', 'nice to do']);
   });
+
+  it('puts the projects that matter most first, with or without a next step', () => {
+    const projects = [
+      makeProject('nice empty', { importance: 'low' }),
+      makeProject('usual empty'),
+      makeProject('vital empty', { importance: 'high' }),
+      makeProject('nice', { importance: 'low' }),
+      makeProject('vital', { importance: 'high' }),
+    ];
+    const tasks = [
+      makeTask('nice step', { projectId: 'nice' }),
+      makeTask('vital step', { projectId: 'vital' }),
+    ];
+    expect(list({ tasks, projects })).toEqual([
+      ['vital empty', 'next-step'],
+      ['vital step', 'project-matters'],
+      ['usual empty', 'next-step'],
+      ['nice empty', 'next-step'],
+      ['nice step', 'project'],
+    ]);
+  });
 });

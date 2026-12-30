@@ -27,12 +27,12 @@ function findEasier(energy: Answer['energy']) {
 }
 
 export function useMenu({ data, answer, clock, freeMinutes, session, actions }: MenuOptions) {
-  const { shown, rejected, remember } = session;
+  const { findShown, rejected, remember } = session;
   const today = findLocalDate(clock.now, clock.timeZone);
   const plan = findCurrentPlan(data.plan ?? null, today);
   const { menu, tooBig } = chooseMenu({
     candidates: listCandidates(data, clock),
-    shown,
+    shown: findShown(answer),
     rejected,
     most: findMenuSize(plan?.mode),
     energy: answer.energy,
@@ -42,8 +42,11 @@ export function useMenu({ data, answer, clock, freeMinutes, session, actions }: 
   const easier = findEasier(answer.energy);
 
   useEffect(() => {
-    remember(menu.map(({ id }) => id));
-  }, [menu, remember]);
+    remember(
+      answer,
+      menu.map(({ id }) => id),
+    );
+  }, [answer, menu, remember]);
 
   return {
     menu,

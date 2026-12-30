@@ -49,6 +49,18 @@ for (const width of [390, 1280]) {
     await expect(menu).not.toContainText('Clear the loft');
     await expectAccessible(page);
 
+    await page.getByRole('button', { name: 'Change: your energy' }).click();
+    await page.getByRole('button', { name: 'High', exact: true }).click();
+    await expect(page.getByText('High energy today.')).toBeVisible();
+    await expect(menu.getByRole('listitem')).toHaveText([
+      /Ring the bank/,
+      /Clear the loft/,
+      /Post the letter/,
+    ]);
+
+    await page.getByRole('button', { name: 'Something easier' }).click();
+    await expect(page.getByText('Medium energy today.')).toBeVisible();
+    await expect(menu).not.toContainText('Clear the loft');
     await page.getByRole('button', { name: 'Something easier' }).click();
     await expect(page.getByText('Low energy today.')).toBeVisible();
     await expect(menu).not.toContainText('Ring the bank');

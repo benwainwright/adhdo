@@ -18,6 +18,7 @@ export type Reason =
   | 'matters'
   | 'step'
   | 'project'
+  | 'project-matters'
   | 'age'
   | 'ready'
   | 'interval'

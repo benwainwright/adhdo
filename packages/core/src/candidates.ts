@@ -15,6 +15,8 @@ const STEP_POINTS = 1.5;
 const NEXT_STEP_POINTS = 1.25;
 const NEW_POINTS = 1;
 const PROJECT_POINTS = 1;
+const PROJECT_MATTERS_POINTS = 1.25;
+const NICE_TO_DO_POINTS = -1;
 const MOST_AGE_POINTS = 0.75;
 const DAYS_TO_FULL_AGE = 28;
 const DAYS_IN_SIGHT = 30;
@@ -35,8 +37,23 @@ function findAgePoints({ createdAt }: Task, { now }: Clock) {
   return (Math.min(days, DAYS_TO_FULL_AGE) / DAYS_TO_FULL_AGE) * MOST_AGE_POINTS;
 }
 
+function listProjectFactors(project: Pick<Project, 'importance'> | undefined): Factor[] {
+  switch (project?.importance) {
+    case 'high': {
+      return [{ reason: 'project-matters', points: PROJECT_MATTERS_POINTS }];
+    }
+    case 'low': {
+      return [{ reason: 'project', points: NICE_TO_DO_POINTS }];
+    }
+    case 'normal':
+    case undefined: {
+      return [];
+    }
+  }
+}
+
 function listFactors(task: Task, situation: Situation): Factor[] {
-  const { clock, today } = situation;
+  const { clock, today, projects } = situation;
   const earned: [boolean, Factor][] = [
     [isPlanned(task, situation), { reason: 'planned', points: PLANNED_POINTS }],
     [isHopedFor(task, today), { reason: 'hoped', points: HOPED_POINTS }],
@@ -47,6 +64,7 @@ function listFactors(task: Task, situation: Situation): Factor[] {
   ];
   return [
     ...earned.filter(([isEarned]) => isEarned).map(([, factor]) => factor),
+    ...listProjectFactors(projects.find(({ id }) => id === task.projectId)),
     { reason: 'age', points: findAgePoints(task, clock) },
   ];
 }
@@ -60,7 +78,7 @@ const describeTaskCandidate = (task: Task, situation: Situation): Candidate => (
   group: task.projectId === null && task.parentId === null ? 'single' : 'project',
   bundle: task.projectId ?? task.parentId ?? task.id,
   ...summariseFactors(
-    { reason: 'ready', points: task.importance === 'low' ? -1 : 0 },
+    { reason: 'ready', points: task.importance === 'low' ? NICE_TO_DO_POINTS : 0 },
     listFactors(task, situation),
   ),
 });
@@ -103,10 +121,10 @@ const describeProjectCandidate = (project: Project, situation: Situation): Candi
   group: 'project',
   bundle: project.id,
   reason: 'next-step',
-  score: summariseFactors(
-    { reason: 'next-step', points: NEXT_STEP_POINTS },
-    listPlannedFactors(project.id, situation),
-  ).score,
+  score: summariseFactors({ reason: 'next-step', points: NEXT_STEP_POINTS }, [
+    ...listPlannedFactors(project.id, situation),
+    ...listProjectFactors(project),
+  ]).score,
 });
 
 export function listCandidates(workload: Workload, clock: Clock) {

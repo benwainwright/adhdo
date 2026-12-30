@@ -3,6 +3,7 @@ import { taskDetails, type Task, type TaskDetails } from '@starter/core';
 export interface TaskFormValues {
   readonly title: string;
   readonly notes: string;
+  readonly projectId: string;
   readonly dueDate: string;
   readonly dueTime: string;
   readonly hopedFrom: string;
@@ -14,22 +15,28 @@ export interface TaskFormValues {
 
 const toNullable = (value: string) => (value === '' ? null : value);
 
-export const toTaskValues = (task: Partial<Task>): TaskFormValues => ({
-  title: task.title ?? '',
-  notes: task.notes ?? '',
+const toTimingValues = (task: Partial<Task>) => ({
   dueDate: task.dueDate ?? '',
   dueTime: task.dueTime ?? '',
   hopedFrom: task.hopedFrom ?? '',
   hopedUntil: task.hopedUntil ?? '',
+});
+
+export const toTaskValues = (task: Partial<Task>): TaskFormValues => ({
+  ...toTimingValues(task),
+  title: task.title ?? '',
+  notes: task.notes ?? '',
+  projectId: task.projectId ?? '',
   estimate: String(task.estimateMinutes ?? ''),
   effort: task.effort ?? 'unknown',
   importance: task.importance ?? 'normal',
 });
 
 export function parseTaskValues(values: TaskFormValues): TaskDetails | undefined {
-  const { estimate, dueDate, dueTime, hopedFrom, hopedUntil, ...rest } = values;
+  const { estimate, projectId, dueDate, dueTime, hopedFrom, hopedUntil, ...rest } = values;
   const details = taskDetails.safeParse({
     ...rest,
+    projectId: toNullable(projectId),
     dueDate: toNullable(dueDate),
     dueTime: toNullable(dueTime),
     hopedFrom: toNullable(hopedFrom),

@@ -1,19 +1,11 @@
 import { findLocalDate, type Clock, type Task, type TaskDetails } from '@starter/core';
-import { useState } from 'react';
+import { useKnownProjects } from '#src/known-projects.ts';
+import { useAdding } from '#src/useAdding.ts';
 
-const isWaiting = ({ status }: Task) => status === 'waiting';
-
-function groupTasks(tasks: readonly Task[], today: string) {
-  const isResting = ({ deferredUntil }: Task) => deferredUntil !== null && deferredUntil > today;
-  return [
-    {
-      name: 'Ready when you are',
-      tasks: tasks.filter((task) => !isWaiting(task) && !isResting(task)),
-    },
-    { name: 'Waiting on someone', tasks: tasks.filter((task) => isWaiting(task)) },
-    { name: 'Resting', tasks: tasks.filter((task) => isResting(task)) },
-  ].filter((group) => group.tasks.length > 0);
-}
+const READY = 'Ready when you are';
+const WAITING = 'Waiting on someone';
+const RESTING = 'Resting';
+const PAUSED = 'In a paused project';
 
 interface TaskBacklogOptions {
   readonly tasks: readonly Task[];
@@ -22,19 +14,22 @@ interface TaskBacklogOptions {
 }
 
 export function useTaskBacklog({ tasks, clock, add }: TaskBacklogOptions) {
-  const [isAdding, setIsAdding] = useState(false);
-  const makeSwitch = (isOpen: boolean) => () => {
-    setIsAdding(isOpen);
+  const { findProject } = useKnownProjects();
+  const today = findLocalDate(clock.now, clock.timeZone);
+
+  const findGroup = ({ projectId, status, deferredUntil }: Task) => {
+    if (findProject(projectId)?.status === 'paused') {
+      return PAUSED;
+    }
+    if (status === 'waiting') {
+      return WAITING;
+    }
+    return deferredUntil !== null && deferredUntil > today ? RESTING : READY;
   };
-  return {
-    groups: groupTasks(tasks, findLocalDate(clock.now, clock.timeZone)),
-    isAdding,
-    open: makeSwitch(true),
-    leave: makeSwitch(false),
-    save: async (details: TaskDetails) => {
-      if ((await add(details)) === 'saved') {
-        setIsAdding(false);
-      }
-    },
-  };
+
+  const groups = [READY, WAITING, RESTING, PAUSED]
+    .map((name) => ({ name, tasks: tasks.filter((task) => findGroup(task) === name) }))
+    .filter((group) => group.tasks.length > 0);
+
+  return { groups, ...useAdding(add) };
 }

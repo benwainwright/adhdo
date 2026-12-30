@@ -87,8 +87,8 @@ npx vercel env run -e production --scope "$TEAM" -- node --input-type=module -e 
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
   await client.connect()
   try {
-    const result = await client.query("select message from greetings where id = 1")
-    if (result.rows[0]?.message !== "Hello from PostgreSQL") throw Error("Seed missing")
+    const result = await client.query("select heading from settings where id = 1")
+    if (result.rows[0]?.heading !== "Welcome") throw Error("Seed missing")
     console.log("Seed verified")
   } finally {
     await client.end()
@@ -142,7 +142,7 @@ Match the run to the intended commit. Require both **Upload to Vercel** and **De
 
 ```sh
 curl -fsS "$PRODUCTION_ORIGIN/api/session" | jq -e '.user == null'
-test "$(curl -s -o /dev/null -w '%{http_code}' "$PRODUCTION_ORIGIN/api/greeting")" = 401
+test "$(curl -s -o /dev/null -w '%{http_code}' "$PRODUCTION_ORIGIN/api/tasks")" = 401
 ```
 
 If the site is protected, use an authenticated browser. On failure inspect `gh run view RUN_ID --repo "$REPO" --log-failed` and Vercel function logs. Fix configuration and rerun CI. Do not manually promote a failed build. Report the app name, repository, project, database name, production URL, commit and run link, omitting credentials. If no release ran, report the project as configured and awaiting its first deployment.

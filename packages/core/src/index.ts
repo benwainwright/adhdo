@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-export const greeting = z.object({ message: z.string().trim().min(1) });
-export type Greeting = z.infer<typeof greeting>;
-
 export const hasText = (value: string | undefined): value is string =>
   value !== undefined && value.length > 0;
 
@@ -42,6 +39,42 @@ export {
   type InboxItem,
   type InboxOutcome,
 } from './inbox.ts';
+
+export {
+  findProjectStatus,
+  findSteps,
+  isMissingStep,
+  MOST_ACTIVE_PROJECTS,
+  newProject,
+  project,
+  projectChange,
+  projectDetails,
+  projectList,
+  PROJECT_STATUSES,
+  type NewProject,
+  type Project,
+  type ProjectChange,
+  type ProjectDetails,
+} from './projects.ts';
+
+export {
+  completion,
+  describeResponsibilityState,
+  findNextDate,
+  isOpportunity,
+  LONGEST_INTERVAL,
+  newResponsibility,
+  responsibility,
+  responsibilityChange,
+  responsibilityDetails,
+  responsibilityList,
+  RESPONSIBILITY_STATUSES,
+  type Completion,
+  type NewResponsibility,
+  type Responsibility,
+  type ResponsibilityChange,
+  type ResponsibilityDetails,
+} from './responsibilities.ts';
 
 export {
   EFFORTS,

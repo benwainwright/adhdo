@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { taskDetails } from '@starter/core';
+import { projectDetails, taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useInboxEntry } from '#src/components/features/inbox/InboxList/useInboxEntry.ts';
 import { useInboxList } from '#src/components/features/inbox/InboxList/useInboxList.ts';
@@ -23,31 +23,74 @@ const renderEntry = (text = DENTIST.text) => {
 
 it('sorts an item with one press', () => {
   const { item, sort, skip, result } = renderEntry();
-  for (const { onPress } of result.current.actions) {
+  const panels = result.current.actions.map(({ label, onPress }) => {
     act(() => {
       onPress();
     });
-  }
+    return [label, result.current.panel];
+  });
+  expect(panels).toEqual([
+    ['Make it a task', 'task'],
+    ['Keep as a note', 'task'],
+    ['Discard', 'task'],
+    ['Skip for now', 'task'],
+    ['More', 'more'],
+  ]);
   expect(sort.mock.calls).toEqual([
     [item, { kind: 'note' }],
     [item, { kind: 'discarded' }],
   ] as never);
   expect(skip).toHaveBeenCalledWith(item);
-  expect(result.current.isMakingTask).toBe(true);
   act(() => {
     result.current.leave();
   });
-  expect(result.current.isMakingTask).toBe(false);
+  expect(result.current.panel).toBe('none');
 });
 
-it('keeps everything that was written when it makes a task', async () => {
+it('offers a project and a responsibility behind one more press', () => {
+  const { result } = renderEntry();
+  const panels = result.current.more.map(({ onPress }) => {
+    act(() => {
+      onPress();
+    });
+    return result.current.panel;
+  });
+  expect(panels).toEqual(['project', 'responsibility']);
+});
+
+const NEW_ID = expect.any(String) as unknown;
+
+it('keeps everything that was written, whatever the item becomes', async () => {
   const { item, sort, result } = renderEntry('book dentist\nask about the crown');
-  expect(result.current.start).toEqual({ title: 'book dentist', notes: item.text });
-  expect(renderEntry().result.current.start.notes).toBe('');
-  const details = taskDetails.parse(result.current.start);
-  await act(() => result.current.saveTask(details));
-  expect(sort).toHaveBeenCalledWith(item, {
-    kind: 'task',
-    task: { ...details, id: expect.any(String) as unknown },
+  const title = 'book dentist';
+  expect(result.current.starts).toEqual({
+    task: { title, notes: item.text },
+    project: { title, outcome: item.text },
+    responsibility: { title },
+  });
+  expect(renderEntry().result.current.starts.task.notes).toBe('');
+
+  const task = taskDetails.parse(result.current.starts.task);
+  await act(() => result.current.saveTask(task));
+  expect(sort).toHaveBeenLastCalledWith(item, { kind: 'task', task: { ...task, id: NEW_ID } });
+
+  const project = projectDetails.parse(result.current.starts.project);
+  await act(() => result.current.saveProject(project));
+  expect(sort).toHaveBeenLastCalledWith(item, {
+    kind: 'project',
+    project: { ...project, id: NEW_ID },
+  });
+
+  const responsibility = {
+    title,
+    intervalDays: 180,
+    estimateMinutes: null,
+    effort: 'low',
+    lastDoneOn: null,
+  } as const;
+  await act(() => result.current.saveResponsibility(responsibility));
+  expect(sort).toHaveBeenLastCalledWith(item, {
+    kind: 'responsibility',
+    responsibility: { ...responsibility, id: NEW_ID },
   });
 });

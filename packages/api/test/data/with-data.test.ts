@@ -119,12 +119,8 @@ it('runs a readWrite handler even with a matching read validator', async () => {
 
 it('preserves success and error response types on the Hono client', () => {
   const client = hc<AppType>('https://example.test');
-  expect(client.api.greeting.$url().pathname).toBe('/api/greeting');
   expect(client.api.settings.$url().pathname).toBe('/api/settings');
-  type GetGreeting = typeof client.api.greeting.$get;
-  expectTypeOf<InferResponseType<GetGreeting, 200>>().toEqualTypeOf<{ message: string }>();
-  expectTypeOf<InferResponseType<GetGreeting, 503>>().toEqualTypeOf<{ error: string }>();
-  expectTypeOf<InferResponseType<typeof client.api.settings.$get, 200>>().toEqualTypeOf<{
-    heading: string;
-  }>();
+  type GetSettings = typeof client.api.settings.$get;
+  expectTypeOf<InferResponseType<GetSettings, 200>>().toEqualTypeOf<{ heading: string }>();
+  expectTypeOf<InferResponseType<GetSettings, 503>>().toEqualTypeOf<{ error: string }>();
 });

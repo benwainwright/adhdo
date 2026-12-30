@@ -31,9 +31,13 @@ const listFinishedWith = (withData: WithAppData) =>
 
 const createWith = (withData: WithAppData) =>
   withData(
-    { write: ['tasks'] },
-    async ({ tasks }, context: JsonContext<NewTask, SessionEnvironment>) => {
-      const saved = await tasks.saveTaskOnce(findOwner(context), context.req.valid('json'));
+    { write: ['tasks'], read: ['projects'] },
+    async ({ tasks, projects }, context: JsonContext<NewTask, SessionEnvironment>) => {
+      const details = context.req.valid('json');
+      if (!(await projects.isAllowed(findOwner(context), details.projectId))) {
+        return context.json({ error: 'No such project' }, HttpStatus.BadRequest);
+      }
+      const saved = await tasks.saveTaskOnce(findOwner(context), details);
       return saved
         ? context.json(task.parse(saved), HttpStatus.Created)
         : context.json({ error: 'That ID is taken' }, HttpStatus.Conflict);
@@ -47,9 +51,12 @@ const answerWith = (context: Context, saved: unknown) =>
 
 const updateDetailsWith = (withData: WithAppData) =>
   withData(
-    { write: ['tasks'] },
-    async ({ tasks }, context: JsonContext<TaskDetails, SessionEnvironment>) => {
+    { write: ['tasks'], read: ['projects'] },
+    async ({ tasks, projects }, context: JsonContext<TaskDetails, SessionEnvironment>) => {
       const details = { ...context.req.valid('json'), id: readPathId(context) };
+      if (!(await projects.isAllowed(findOwner(context), details.projectId))) {
+        return context.json({ error: 'No such project' }, HttpStatus.BadRequest);
+      }
       return answerWith(context, await tasks.updateDetails(findOwner(context), details));
     },
   );

@@ -12,6 +12,9 @@ const UNCHANGED = {
   inbox_items: 0,
   tasks: 0,
   task_events: 0,
+  projects: 0,
+  responsibilities: 0,
+  responsibility_completions: 0,
 };
 
 it('keeps the singleton constraint in the schema used for future migrations', () => {

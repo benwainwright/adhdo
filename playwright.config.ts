@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: [
     {
       command: IS_MEASURING ? START_RECORDED_API : 'npm run start -w @starter/api',
-      url: `http://localhost:${String(API_PORT)}/api/greeting`,
+      url: `http://localhost:${String(API_PORT)}/api/session`,
       env: {
         PORT: String(API_PORT),
         ...(IS_MEASURING && { NODE_V8_COVERAGE: API_COVERAGE_FOLDER }),

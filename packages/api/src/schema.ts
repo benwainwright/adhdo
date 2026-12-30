@@ -1,4 +1,10 @@
-import { EFFORTS, IMPORTANCES, TASK_STATUSES } from '@starter/core';
+import {
+  EFFORTS,
+  IMPORTANCES,
+  PROJECT_STATUSES,
+  RESPONSIBILITY_STATUSES,
+  TASK_STATUSES,
+} from '@starter/core';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -80,6 +86,64 @@ export const inboxItems = pgTable(
   (table) => [index('inbox_items_owner_created').on(table.ownerId, table.createdAt)],
 );
 
+export const projects = pgTable(
+  'projects',
+  {
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    outcome: text('outcome').notNull(),
+    importance: text('importance', { enum: IMPORTANCES }).notNull(),
+    status: text('status', { enum: PROJECT_STATUSES }).default('active').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [index('projects_owner').on(table.ownerId)],
+);
+
+export const responsibilities = pgTable(
+  'responsibilities',
+  {
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    intervalDays: integer('interval_days').notNull(),
+    estimateMinutes: integer('estimate_minutes'),
+    effort: text('effort', { enum: EFFORTS }).notNull(),
+    status: text('status', { enum: RESPONSIBILITY_STATUSES }).default('active').notNull(),
+    startedFrom: date('started_from'),
+    deferredUntil: date('deferred_until'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('responsibilities_owner').on(table.ownerId),
+    check('responsibilities_interval', sql`${table.intervalDays} > 0`),
+  ],
+);
+
+export const completions = pgTable(
+  'responsibility_completions',
+  {
+    id: uuid('id').primaryKey(),
+    responsibilityId: uuid('responsibility_id')
+      .notNull()
+      .references(() => responsibilities.id, { onDelete: 'cascade' }),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    doneOn: date('done_on').notNull(),
+    at: timestamp('at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('responsibility_completions_done').on(table.responsibilityId, table.doneOn),
+    index('responsibility_completions_owner_done').on(table.ownerId, table.doneOn),
+  ],
+);
+
 export const tasks = pgTable(
   'tasks',
   {
@@ -87,6 +151,7 @@ export const tasks = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
     title: text('title').notNull(),
     notes: text('notes').notNull(),
     originalText: text('original_text'),

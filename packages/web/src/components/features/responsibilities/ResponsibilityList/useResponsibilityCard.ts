@@ -1,0 +1,43 @@
+import type { NewResponsibility, Responsibility, ResponsibilityChange } from '@starter/core';
+import { usePanels } from '#src/usePanels.ts';
+
+type Saved = Promise<'saved' | 'failed'>;
+
+export interface ResponsibilityCardActions {
+  readonly update: (responsibility: Responsibility, change: ResponsibilityChange) => Saved;
+  readonly complete: (responsibility: Responsibility, today: string) => Saved;
+  readonly save: (responsibility: Responsibility, details: Omit<NewResponsibility, 'id'>) => Saved;
+}
+
+export interface ResponsibilityCardProperties {
+  readonly responsibility: Responsibility;
+  readonly today: string;
+  readonly actions: ResponsibilityCardActions;
+}
+
+export function useResponsibilityCard({
+  responsibility,
+  today,
+  actions,
+}: ResponsibilityCardProperties) {
+  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more'>();
+  const run = (change: ResponsibilityChange) => {
+    leave();
+    void actions.update(responsibility, change);
+  };
+  return {
+    panel,
+    leave,
+    switchTo,
+    run,
+    finish: () => {
+      leave();
+      void actions.complete(responsibility, today);
+    },
+    save: async (details: Omit<NewResponsibility, 'id'>) => {
+      if ((await actions.save(responsibility, details)) === 'saved') {
+        leave();
+      }
+    },
+  };
+}

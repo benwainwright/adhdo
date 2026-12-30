@@ -18,6 +18,12 @@ function describeOutcome({ kind }: InboxOutcome) {
     case 'task': {
       return 'Now a task.';
     }
+    case 'project': {
+      return 'Now a project.';
+    }
+    case 'responsibility': {
+      return 'Now a responsibility.';
+    }
   }
 }
 

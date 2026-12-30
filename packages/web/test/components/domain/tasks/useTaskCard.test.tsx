@@ -2,15 +2,24 @@ import { act, renderHook } from '@testing-library/react';
 import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
-import { PASSPORT } from '#stories/sample-data.ts';
+import { KnownProjects } from '#src/known-projects.ts';
+import { MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 
-const renderCard = () => {
+const renderCard = (task = PASSPORT) => {
   const actions = {
     update: vi.fn(() => Promise.resolve('saved' as const)),
     save: vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('failed')),
   };
-  return { actions, ...renderHook(() => useTaskCard(PASSPORT, actions)) };
+  const rendered = renderHook(() => useTaskCard(task, actions), {
+    wrapper: ({ children }) => <KnownProjects value={[SHELVES]}>{children}</KnownProjects>,
+  });
+  return { actions, ...rendered };
 };
+
+it('says which project a task belongs to', () => {
+  expect(renderCard().result.current.projectText).toBe('');
+  expect(renderCard(MEASURE).result.current.projectText).toBe('Part of Build shelves');
+});
 
 it('opens one panel at a time and closes it again', () => {
   const { actions, result } = renderCard();

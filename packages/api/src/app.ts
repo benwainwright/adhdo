@@ -1,4 +1,4 @@
-import { greeting, settings as settingsSchema } from '@starter/core';
+import { settings as settingsSchema } from '@starter/core';
 import { Hono } from 'hono';
 import { createAccountRoutes } from './accounts/account-routes.ts';
 import {
@@ -15,28 +15,20 @@ import type { Database } from './data/repository.ts';
 import { SessionsRepository } from './data/sessions-repository.ts';
 import { HttpStatus } from './http-status.ts';
 import { createInboxRoutes } from './inbox/inbox-routes.ts';
+import { createProjectRoutes } from './projects/project-routes.ts';
+import { createResponsibilityRoutes } from './responsibilities/responsibility-routes.ts';
 import { createTaskRoutes } from './tasks/task-routes.ts';
 
-const createWelcomeRoutes = (withData: WithAppData) =>
-  new Hono()
-    .get(
-      '/api/greeting',
-      withData({ read: ['greetings'] }, async ({ greetings }, context) => {
-        const row = await greetings.findGreeting();
-        return row
-          ? context.json(greeting.parse(row), HttpStatus.Ok)
-          : context.json({ error: 'Missing greeting' }, HttpStatus.Unavailable);
-      }),
-    )
-    .get(
-      '/api/settings',
-      withData({ read: ['settings'] }, async ({ settings }, context) => {
-        const row = await settings.findSettings();
-        return row
-          ? context.json(settingsSchema.parse(row), HttpStatus.Ok)
-          : context.json({ error: 'Missing settings' }, HttpStatus.Unavailable);
-      }),
-    );
+const createSettingsRoutes = (withData: WithAppData) =>
+  new Hono().get(
+    '/api/settings',
+    withData({ read: ['settings'] }, async ({ settings }, context) => {
+      const row = await settings.findSettings();
+      return row
+        ? context.json(settingsSchema.parse(row), HttpStatus.Ok)
+        : context.json({ error: 'Missing settings' }, HttpStatus.Unavailable);
+    }),
+  );
 
 export function createApp(database: Database, { secure = true }: { secure?: boolean } = {}) {
   const withData = createWithAppData(database);
@@ -45,9 +37,11 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .use(requireUserOutsidePublicPaths)
     .use('/api/accounts/*', requireAdmin)
     .use(requireEtag(process.env['VERCEL_DEPLOYMENT_ID'], findOwner))
-    .route('/', createWelcomeRoutes(withData))
+    .route('/', createSettingsRoutes(withData))
     .route('/', createSessionRoutes(withData, { secure }))
     .route('/', createAccountRoutes(withData))
     .route('/', createInboxRoutes(withData))
-    .route('/', createTaskRoutes(withData));
+    .route('/', createTaskRoutes(withData))
+    .route('/', createProjectRoutes(withData))
+    .route('/', createResponsibilityRoutes(withData));
 }

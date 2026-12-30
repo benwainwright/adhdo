@@ -18,6 +18,7 @@ export const estimateMinutes = z.int().min(1).max(LONGEST_ESTIMATE).nullable().d
 const taskFields = z.object({
   title,
   notes,
+  projectId: z.uuid().nullable().default(null),
   dueDate: localDate.nullable().default(null),
   dueTime: localTime.nullable().default(null),
   hopedFrom: localDate.nullable().default(null),

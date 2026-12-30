@@ -10,6 +10,7 @@ export interface Command {
 }
 
 export type Outcome = 'saved' | 'failed';
+export type Run = (command: Command) => Promise<Outcome>;
 
 const NOT_SAVED = 'Couldn’t save that. Nothing has changed, so you can try again.';
 

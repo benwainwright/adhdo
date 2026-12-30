@@ -57,6 +57,7 @@ it('edits every detail', async () => {
   expect(save).toHaveBeenCalledWith(PASSPORT, {
     title: 'Renew both passports',
     notes: 'Photos are in the drawer',
+    projectId: null,
     estimateMinutes: 45,
     effort: 'medium',
     importance: 'high',

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { newProject } from './projects.ts';
+import { newResponsibility } from './responsibilities.ts';
 import { newTask } from './tasks.ts';
 
 export const LONGEST_CAPTURE = 2000;
@@ -23,5 +25,7 @@ export const inboxOutcome = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('note') }),
   z.object({ kind: z.literal('discarded') }),
   z.object({ kind: z.literal('task'), task: newTask }),
+  z.object({ kind: z.literal('project'), project: newProject }),
+  z.object({ kind: z.literal('responsibility'), responsibility: newResponsibility }),
 ]);
 export type InboxOutcome = z.infer<typeof inboxOutcome>;

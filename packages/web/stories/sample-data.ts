@@ -1,4 +1,4 @@
-import type { Clock, InboxItem, Task } from '@starter/core';
+import type { Clock, InboxItem, Project, Responsibility, Task } from '@starter/core';
 
 export const CLOCK: Clock = { now: new Date('2027-01-04T12:00:00Z'), timeZone: 'Europe/London' };
 
@@ -18,6 +18,7 @@ export const PASSPORT: Task = {
   id: '7d204e30-ac77-4e20-9f51-3b4c5d6e7f80',
   title: 'Renew passport',
   notes: '',
+  projectId: null,
   dueDate: null,
   dueTime: null,
   hopedFrom: null,
@@ -47,6 +48,50 @@ export const PLUMBER: Task = {
   id: '9f426052-ce99-4042-b173-5d6e7f8091a2',
   title: 'Hear back from the plumber',
   status: 'waiting',
+};
+
+export const SHELVES: Project = {
+  id: 'b1648274-e0bb-4264-9395-7f8091a2b3c4',
+  title: 'Build shelves',
+  outcome: 'Books off the floor',
+  importance: 'normal',
+  status: 'active',
+  createdAt: '2026-12-01T12:00:00.000Z',
+  finishedAt: null,
+};
+
+export const SPANISH: Project = {
+  ...SHELVES,
+  id: 'c2759385-f1cc-4375-84a6-8091a2b3c4d5',
+  title: 'Learn Spanish',
+  outcome: '',
+  status: 'paused',
+};
+
+export const MEASURE: Task = {
+  ...PASSPORT,
+  id: 'd386a496-02dd-4486-95b7-91a2b3c4d5e6',
+  title: 'Measure the alcove',
+  projectId: SHELVES.id,
+};
+
+export const CLEANING: Responsibility = {
+  id: 'e497b5a7-13ee-4597-a6c8-a2b3c4d5e6f7',
+  title: 'Clean the bathroom',
+  intervalDays: 7,
+  estimateMinutes: 20,
+  effort: 'medium',
+  lastDoneOn: '2026-12-20',
+  status: 'active',
+  deferredUntil: null,
+  createdAt: '2026-12-01T12:00:00.000Z',
+};
+
+export const PLANTS: Responsibility = {
+  ...CLEANING,
+  id: 'f5a8c6b8-24ff-46a8-b7d9-b3c4d5e6f708',
+  title: 'Water the plants',
+  lastDoneOn: '2027-01-03',
 };
 
 export const GARDEN: Task = {

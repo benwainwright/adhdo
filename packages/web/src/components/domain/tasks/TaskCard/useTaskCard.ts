@@ -1,5 +1,6 @@
 import type { Task, TaskChange, TaskDetails } from '@starter/core';
-import { useState } from 'react';
+import { useKnownProjects } from '#src/known-projects.ts';
+import { usePanels } from '#src/usePanels.ts';
 
 export interface TaskActions {
   readonly update: (task: Task, change: TaskChange) => Promise<'saved' | 'failed'>;
@@ -7,12 +8,8 @@ export interface TaskActions {
 }
 
 export function useTaskCard(task: Task, actions: TaskActions) {
-  type Panel = 'none' | 'defer' | 'edit' | 'more';
-  const [panel, setPanel] = useState<Panel>('none');
-
-  const leave = () => {
-    setPanel('none');
-  };
+  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more'>();
+  const project = useKnownProjects().findProject(task.projectId);
 
   const run = (change: TaskChange) => {
     leave();
@@ -25,9 +22,12 @@ export function useTaskCard(task: Task, actions: TaskActions) {
     }
   };
 
-  const switchTo = (next: Panel) => () => {
-    setPanel((current) => (current === next ? 'none' : next));
+  return {
+    panel,
+    projectText: project ? `Part of ${project.title}` : '',
+    leave,
+    run,
+    save,
+    switchTo,
   };
-
-  return { panel, leave, run, save, switchTo };
 }

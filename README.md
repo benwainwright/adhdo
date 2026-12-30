@@ -1,6 +1,6 @@
 # ADHDo
 
-A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far, people can capture anything on their mind in a private **Inbox** with one field, and nothing else to decide. An item that can’t be saved stays on screen until it can be. Later, each item can become a task, be kept as a note or be discarded. Under **Tasks**, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone. People register and sign in by email, and an administrator approves each account before it can be used.
+A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far, people can capture anything on their mind in a private **Inbox** with one field, and nothing else to decide. An item that can’t be saved stays on screen until it can be. Later, each item can become a task, a project or a responsibility, be kept as a note or be discarded. Under **Tasks**, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone. **Projects** hold steps, ask for the next small one when there is none, and can be paused without losing anything. **Responsibilities** come round again, counted from when they were last done, so a missed one is offered once and never piles up. People register and sign in by email, and an administrator approves each account before it can be used.
 
 ## Run locally
 
@@ -36,7 +36,7 @@ Read [AGENTS.md](AGENTS.md) before developing. Review the project hooks in your 
 
 ## Accounts
 
-Anyone can register with an email and a password of at least 12 characters. The account stays pending, and can't sign in, until an administrator approves it from the **Accounts** list on the home page. Registering never creates an administrator. In production, create or reset one with `admin:create`, as shown in [BOOTSTRAP.md](BOOTSTRAP.md). Resetting one ends its sessions.
+Anyone can register with an email and a password of at least 12 characters. The account stays pending, and can't sign in, until an administrator approves it from the **Accounts** list under **Settings**. Registering never creates an administrator. In production, create or reset one with `admin:create`, as shown in [BOOTSTRAP.md](BOOTSTRAP.md). Resetting one ends its sessions.
 
 Every API path needs a session unless it is listed in `PUBLIC_PATHS` in [authentication.ts](packages/api/src/accounts/authentication.ts), and `/api/accounts` needs an administrator. Passwords are hashed with scrypt. Sessions last 30 days, in an HttpOnly cookie whose hash is stored in the database.
 
@@ -60,7 +60,7 @@ app.get(
 
 TypeScript filters methods by name. Use `read` for queries like `findUser` and `listPosts`, `write` for mutations like `savePost`, and `readWrite` for the full instance. These types leave the runtime instances intact. Any write access or an empty declaration sets `Cache-Control: no-store`.
 
-For a table-backed repository, extend `Repository<typeof posts>` and call `super(database, posts)` with the Drizzle table. The base class derives the revision key from the table's name and throws when no revision is tracked for it, as for a table outside the `public` schema. Read-only GETs share one revision query per database and hash only the selected revisions and optional request input within the existing owner, URL and build scope. Declare every table that can change the result, including joined tables. The [greeting repository](packages/api/src/data/greetings-repository.ts) inherits `getRevision()` from the base class. A write to any greeting invalidates the tag.
+For a table-backed repository, extend `Repository<typeof posts>` and call `super(database, posts)` with the Drizzle table. The base class derives the revision key from the table's name and throws when no revision is tracked for it, as for a table outside the `public` schema. Read-only GETs share one revision query per database and hash only the selected revisions and optional request input within the existing owner, URL and build scope. Declare every table that can change the result, including joined tables. The [tasks repository](packages/api/src/data/tasks-repository.ts) inherits `getRevision()` from the base class. A write to any task invalidates the tag.
 
 The migration runners install statement triggers on public tables other than `data_version`. PGlite also registers tables as they are created. On PostgreSQL roles without event trigger privileges, create tables through migrations so the post-migration installer runs before serving requests. CI does not migrate the production database. Run `db:migrate` as shown in [BOOTSTRAP.md](BOOTSTRAP.md) before promoting code that reads a new table, or its GETs fail.
 

@@ -1,19 +1,36 @@
 import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskBacklog } from '#src/components/features/tasks/TaskBacklog/useTaskBacklog.ts';
-import { CLOCK, GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
+import { KnownProjects } from '#src/known-projects.ts';
+import {
+  CLOCK,
+  GARDEN,
+  MEASURE,
+  PASSPORT,
+  PLUMBER,
+  SHELVES,
+  SPANISH,
+} from '#stories/sample-data.ts';
 
 const add = vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('saved'));
 
-it('keeps waiting and resting tasks apart from the rest', () => {
+const wrapper = ({ children }: { readonly children: ReactNode }) => (
+  <KnownProjects value={[SHELVES, SPANISH]}>{children}</KnownProjects>
+);
+
+it('keeps waiting, resting and paused tasks apart from the rest', () => {
   const back = { ...GARDEN, id: '1', deferredUntil: '2027-01-04' };
-  const tasks = [PASSPORT, PLUMBER, GARDEN, back];
-  const { result } = renderHook(() => useTaskBacklog({ tasks, clock: CLOCK, add }));
+  const lesson = { ...PASSPORT, id: '2', projectId: SPANISH.id };
+  const tasks = [PASSPORT, lesson, PLUMBER, GARDEN, back, MEASURE];
+  const options = { tasks, clock: CLOCK, add };
+  const { result } = renderHook(() => useTaskBacklog(options), { wrapper });
   expect(result.current.groups).toEqual([
-    { name: 'Ready when you are', tasks: [PASSPORT, back] },
+    { name: 'Ready when you are', tasks: [PASSPORT, back, MEASURE] },
     { name: 'Waiting on someone', tasks: [PLUMBER] },
     { name: 'Resting', tasks: [GARDEN] },
+    { name: 'In a paused project', tasks: [lesson] },
   ]);
 });
 

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'bun:test';
 import { fetchApi } from '#src/client.ts';
 import { App } from '#src/App.tsx';
-import { BATHROOM, DENTIST, PASSPORT } from '#stories/sample-data.ts';
+import { BATHROOM, CLEANING, DENTIST, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { ADA, ADMIN, stubApi } from '#test/support/stub-api.ts';
 
 const SIGNED_IN = {
@@ -12,6 +12,8 @@ const SIGNED_IN = {
   'GET /api/notes': [{ items: [BATHROOM] }],
   'GET /api/tasks': [{ tasks: [PASSPORT] }],
   'GET /api/tasks/finished': [{ tasks: [] }],
+  'GET /api/projects': [{ projects: [SHELVES] }],
+  'GET /api/responsibilities': [{ responsibilities: [CLEANING] }],
 } satisfies Parameters<typeof stubApi>[0];
 
 const press = async (name: string) => {
@@ -84,6 +86,45 @@ it('turns something from the inbox into a task', async () => {
   await press('Save task');
   expect(await screen.findByText('Now a task.')).toBeVisible();
   expect(await screen.findByText(/^Nothing here/)).toBeVisible();
+});
+
+it.each([
+  { kind: 'project', extra: {}, notice: 'Now a project.' },
+  {
+    kind: 'responsibility',
+    extra: { 'Roughly how many days between times': '180' },
+    notice: 'Now a responsibility.',
+  },
+])('turns something from the inbox into a $kind', async ({ kind, extra, notice }) => {
+  stubApi({ ...SIGNED_IN, [`PUT /api/inbox/${DENTIST.id}/outcome`]: [{ kind }] });
+  render(<App />);
+  await visit('Inbox');
+  await press('More: book dentist');
+  await press(`Make it a ${kind}: book dentist`);
+  for (const [label, value] of Object.entries(extra)) {
+    await userEvent.type(screen.getByLabelText(label), value);
+  }
+  await press(`Save ${kind}`);
+  expect(await screen.findByText(notice)).toBeVisible();
+});
+
+it('shows projects and responsibilities, and recovers when they can’t be loaded', async () => {
+  const api = stubApi({
+    ...SIGNED_IN,
+    'GET /api/projects': [{}, 500],
+    'GET /api/responsibilities': [{}, 500],
+  });
+  render(<App />);
+  await visit('Projects');
+  const retryProjects = await screen.findByRole('button', { name: /try again/i });
+  api.answer('GET /api/projects', SIGNED_IN['GET /api/projects']);
+  await userEvent.click(retryProjects);
+  expect(await screen.findByRole('heading', { name: 'Build shelves' })).toBeVisible();
+  await visit('Responsibilities');
+  const retryResponsibilities = await screen.findByRole('button', { name: /try again/i });
+  api.answer('GET /api/responsibilities', SIGNED_IN['GET /api/responsibilities']);
+  await userEvent.click(retryResponsibilities);
+  expect(await screen.findByRole('heading', { name: 'Clean the bathroom' })).toBeVisible();
 });
 
 it('discards a note', async () => {

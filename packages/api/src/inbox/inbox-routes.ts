@@ -30,15 +30,19 @@ const saveWith = (withData: WithAppData) =>
     },
   );
 
+const findProjectId = (outcome: InboxOutcome) =>
+  outcome.kind === 'task' ? outcome.task.projectId : null;
+
 const updateOutcomeWith = (withData: WithAppData) =>
   withData(
-    { write: ['inbox', 'tasks'] },
-    async ({ inbox }, context: JsonContext<InboxOutcome, SessionEnvironment>) => {
+    { write: ['inbox', 'tasks', 'responsibilities'], readWrite: ['projects'] },
+    async ({ inbox, projects }, context: JsonContext<InboxOutcome, SessionEnvironment>) => {
       const outcome = context.req.valid('json');
-      const result = await inbox.updateOutcome(findOwner(context), {
-        id: readPathId(context),
-        outcome,
-      });
+      const owner = findOwner(context);
+      if (!(await projects.isAllowed(owner, findProjectId(outcome)))) {
+        return context.json({ error: 'No such project' }, HttpStatus.BadRequest);
+      }
+      const result = await inbox.updateOutcome(owner, { id: readPathId(context), outcome });
       if (result === 'missing') {
         return context.json({ error: 'No such item' }, HttpStatus.NotFound);
       }

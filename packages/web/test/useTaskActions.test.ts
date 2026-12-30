@@ -5,6 +5,7 @@ import { PrivateCache } from '#src/PrivateCache.tsx';
 import { useTaskActions } from '#src/useTaskActions.ts';
 import { useFinishedTasks, useTasks } from '#src/useTasks.ts';
 import { GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
+import { readSent } from '#test/support/read-sent.ts';
 import { stubApi } from '#test/support/stub-api.ts';
 
 const useBoth = () => ({ tasks: useTasks(), finished: useFinishedTasks(), ...useTaskActions() });
@@ -21,11 +22,6 @@ const renderTasks = async (answers: Parameters<typeof stubApi>[0] = {}) => {
   });
   return { api, result };
 };
-
-const readSent = (api: ReturnType<typeof stubApi>, method: string) =>
-  api.fetch.mock.calls
-    .filter(([, init]) => init?.method === method)
-    .map(([, init]): unknown => JSON.parse(typeof init?.body === 'string' ? init.body : 'null'));
 
 it('shows tasks after retrying a failure', async () => {
   const api = stubApi({});

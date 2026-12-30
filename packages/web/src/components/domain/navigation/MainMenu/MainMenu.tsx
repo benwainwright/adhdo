@@ -5,6 +5,8 @@ const PLACES = [
   { to: '/', label: 'Home' },
   { to: '/inbox', label: 'Inbox' },
   { to: '/tasks', label: 'Tasks' },
+  { to: '/projects', label: 'Projects' },
+  { to: '/responsibilities', label: 'Responsibilities' },
   { to: '/settings', label: 'Settings' },
 ];
 

@@ -1,0 +1,36 @@
+import { isOpportunity, type NewResponsibility, type Responsibility } from '@starter/core';
+import { useAdding } from '#src/useAdding.ts';
+
+interface ResponsibilityListOptions {
+  readonly responsibilities: readonly Responsibility[];
+  readonly today: string;
+  readonly add: (details: Omit<NewResponsibility, 'id'>) => Promise<'saved' | 'failed'>;
+}
+
+const NOW = 'Worth doing';
+const LATER = 'Not yet';
+const PAUSED = 'Paused';
+const LET_GO = 'Let go';
+
+export function useResponsibilityList({ responsibilities, today, add }: ResponsibilityListOptions) {
+  const findGroup = (responsibility: Responsibility) => {
+    switch (responsibility.status) {
+      case 'paused': {
+        return PAUSED;
+      }
+      case 'archived': {
+        return LET_GO;
+      }
+      case 'active': {
+        return isOpportunity(responsibility, today) ? NOW : LATER;
+      }
+    }
+  };
+  const groups = [NOW, LATER, PAUSED, LET_GO]
+    .map((name) => ({
+      name,
+      responsibilities: responsibilities.filter((each) => findGroup(each) === name),
+    }))
+    .filter((group) => group.responsibilities.length > 0);
+  return { groups, ...useAdding(add) };
+}

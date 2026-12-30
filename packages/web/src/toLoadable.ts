@@ -11,3 +11,13 @@ export function toLoadable<Data>({ data, isPending }: Query<Data>): Loadable<Dat
   }
   return { kind: isPending ? 'loading' : 'failed' };
 }
+
+export function toLoadablePair<First, Second>(
+  first: Loadable<First>,
+  second: Loadable<Second>,
+): Loadable<{ readonly first: First; readonly second: Second }> {
+  if (first.kind === 'ready' && second.kind === 'ready') {
+    return { kind: 'ready', data: { first: first.data, second: second.data } };
+  }
+  return { kind: first.kind === 'failed' || second.kind === 'failed' ? 'failed' : 'loading' };
+}

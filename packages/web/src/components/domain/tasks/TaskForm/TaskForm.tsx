@@ -1,6 +1,5 @@
-import { LONGEST_TITLE } from '@starter/core';
 import { FormFrame } from '#src/components/core/FormFrame/FormFrame.tsx';
-import { TextField } from '#src/components/core/TextField.tsx';
+import { TitleField } from '#src/components/domain/tasks/TitleField.tsx';
 import { TaskExtras } from './TaskExtras.tsx';
 import styles from './TaskForm.module.css';
 import { useTaskForm, type TaskFormOptions } from './useTaskForm.ts';
@@ -15,15 +14,7 @@ export function TaskForm({ start, save, ...frame }: TaskFormProperties) {
   const { values, setValue, ...form } = useTaskForm({ start, save });
   return (
     <FormFrame {...frame} {...form}>
-      <TextField
-        required
-        label="Title"
-        maxLength={LONGEST_TITLE}
-        value={values.title}
-        onChange={(title) => {
-          setValue({ title });
-        }}
-      />
+      <TitleField value={values.title} setValue={setValue} />
       <details>
         <summary className={styles['summary']}>More details (optional)</summary>
         <TaskExtras values={values} setValue={setValue} />

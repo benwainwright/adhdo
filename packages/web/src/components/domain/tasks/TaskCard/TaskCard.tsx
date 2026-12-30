@@ -26,6 +26,7 @@ export function TaskCard({ task, clock, actions }: TaskCardProperties) {
     <Card name={title}>
       <h3>{title}</h3>
       {task.dueDate !== null && <strong>{describeDeadline(task, clock)}</strong>}
+      <p>{card.projectText}</p>
       <p>{describeTask(task, clock)}</p>
       {notes !== '' && <p>{notes}</p>}
       <TaskButtons task={task} clock={clock} card={card} />

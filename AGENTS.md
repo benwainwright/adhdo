@@ -167,7 +167,7 @@ even after approval, so:
 - Do not add code comments. Choose names and signatures that tell the
   caller what a function does without reading its implementation.
 - Start the name of every function and method with a verb, such as
-  `findGreeting` or `createApp`, not `greeting` or `headersFor`. The
+  `findProject` or `createApp`, not `project` or `headersFor`. The
   exceptions are React components, `use` hooks, yes-or-no questions
   (`isBusy`, `hasText`), event handlers (`onVisible`), conversions
   (`toWords`) and wrappers (`withData`). ESLint enforces this in CI for

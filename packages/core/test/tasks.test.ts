@@ -8,6 +8,7 @@ it('needs nothing but a title, and never makes up a deadline', () => {
     id,
     title: 'Book dentist',
     notes: '',
+    projectId: null,
     dueDate: null,
     dueTime: null,
     hopedFrom: null,

@@ -1,8 +1,8 @@
 import type { Capture, InboxOutcome } from '@starter/core';
 import { and, desc, eq } from 'drizzle-orm';
 import { inboxItems } from '#src/schema.ts';
+import { createResult, findResultId } from './create-result.ts';
 import { Repository, type Database } from './repository.ts';
-import { createTaskOnce } from './tasks-repository.ts';
 
 type Item = typeof inboxItems.$inferSelect;
 
@@ -11,20 +11,6 @@ const toInboxItem = ({ id, text, createdAt }: Item) => ({
   text,
   createdAt: createdAt.toISOString(),
 });
-
-const findResultId = (outcome: InboxOutcome) => (outcome.kind === 'task' ? outcome.task.id : null);
-
-async function createResult(
-  database: Database,
-  { item, outcome }: { item: Item; outcome: InboxOutcome },
-) {
-  if (outcome.kind !== 'task') {
-    return 'created';
-  }
-  const { ownerId, text: originalText } = item;
-  const created = await createTaskOnce(database, { ...outcome.task, ownerId, originalText });
-  return created ? 'created' : 'taken';
-}
 
 export class InboxRepository extends Repository<typeof inboxItems> {
   public constructor(database: Database) {
@@ -63,7 +49,7 @@ export class InboxRepository extends Repository<typeof inboxItems> {
       if (item.resultId !== null) {
         return item.resultId === resultId ? 'saved' : 'converted';
       }
-      if ((await createResult(transaction, { item, outcome })) === 'taken') {
+      if ((await createResult(transaction, { item, outcome })) === undefined) {
         return 'converted';
       }
       const processedAt = outcome.kind === 'unprocessed' ? null : new Date();

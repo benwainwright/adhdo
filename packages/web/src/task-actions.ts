@@ -4,6 +4,8 @@ import { client } from './client.ts';
 import { describeDone, findReverse, updateTask } from './task-changes.ts';
 import type { Run } from './useCommands.ts';
 
+const FIRST_STEP_MINUTES = 10;
+
 const updateOpen = (cache: QueryClient, update: (task: Task) => Task[]) =>
   cache.setQueryData<Task[]>(['tasks'], (tasks) => tasks?.flatMap((task) => update(task)));
 
@@ -35,6 +37,13 @@ export const createTaskActions = (run: Run) => ({
     return run({
       send: () => client.api.tasks[':id'].steps.$post({ param: { id }, json: { steps } }),
       done: 'Broken down. Just the first step is a good start.',
+    });
+  },
+  start: ({ id }: Task, title: string) => {
+    const step = { id: crypto.randomUUID(), title, estimateMinutes: FIRST_STEP_MINUTES };
+    return run({
+      send: () => client.api.tasks[':id'].steps.$post({ param: { id }, json: { steps: [step] } }),
+      done: 'That’s a start. The step is with your suggestions.',
     });
   },
   add: (details: TaskDetails) =>

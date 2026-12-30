@@ -147,6 +147,10 @@ it('breaks a task down into steps', async () => {
     { id, title: 'Print it' },
   ];
   expect(readSent(api, 'POST')).toEqual([{ steps }]);
+  await act(() => result.current.actions.start(PASSPORT, 'Find a pen'));
+  expect(result.current.notice.text).toMatch(/^That’s a start/);
+  const first = { steps: [{ id, title: 'Find a pen', estimateMinutes: 10 }] };
+  expect(readSent(api, 'POST')).toEqual([{ steps }, first]);
 });
 
 it('edits and adds tasks', async () => {

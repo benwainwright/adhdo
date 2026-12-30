@@ -12,6 +12,7 @@ const meta = {
       update: fn(() => Promise.resolve('saved' as const)),
       save: fn(() => Promise.resolve('saved' as const)),
       split: fn(() => Promise.resolve('saved' as const)),
+      start: fn(() => Promise.resolve('saved' as const)),
     },
   },
 } satisfies Meta<typeof TaskCard>;

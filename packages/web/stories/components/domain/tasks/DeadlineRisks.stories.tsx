@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
-import { CLOCK, TAX } from '#stories/sample-data.ts';
+import { CLOCK, PASSPORT, TAX } from '#stories/sample-data.ts';
 import { TODAY } from '#stories/sample-today.ts';
+
+const TALK = { ...TAX, title: 'Write the talk', dueDate: '2027-01-08', estimateMinutes: 90 };
 
 const meta = {
   component: DeadlineRisks,
@@ -16,5 +18,10 @@ const meta = {
   },
 } satisfies Meta<typeof DeadlineRisks>;
 export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Ready: StoryObj<typeof meta> = {};
+export const Ready: Story = {};
+export const NeedsAStart: Story = { args: { tasks: [TALK] } };
+export const Started: Story = {
+  args: { tasks: [TALK, { ...PASSPORT, title: 'Pick a subject', parentId: TALK.id }] },
+};

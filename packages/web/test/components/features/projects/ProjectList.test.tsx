@@ -12,6 +12,7 @@ const renderList = (project = SHELVES) => {
     update: vi.fn(succeed),
     save: vi.fn(succeed),
     split: vi.fn(succeed),
+    start: vi.fn(succeed),
   };
   const actions = { update: vi.fn(succeed), save: vi.fn(succeed), steps };
   const add = vi.fn(succeed);

@@ -38,7 +38,7 @@ const renderCard = () => {
   const actions = {
     update: vi.fn(succeed),
     save,
-    steps: { add: vi.fn(succeed), update: succeed, save: succeed, split: succeed },
+    steps: { add: vi.fn(succeed), update: succeed, save: succeed, split: succeed, start: succeed },
   };
   const properties = { project: SHELVES, tasks: [PASSPORT, MEASURE], actions };
   return { actions, ...renderHook(() => useProjectCard(properties)) };

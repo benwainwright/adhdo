@@ -16,7 +16,7 @@ const meta = {
     actions: {
       update: fn(save),
       save: fn(save),
-      steps: { add: fn(save), update: fn(save), save: fn(save), split: fn(save) },
+      steps: { add: fn(save), update: fn(save), save: fn(save), split: fn(save), start: fn(save) },
     },
     add: fn(save),
     retry: fn(),

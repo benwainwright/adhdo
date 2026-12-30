@@ -14,6 +14,17 @@ const addTask = async (page: Page, title: string) => {
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
 };
 
+const putOff = async (page: Page, title: string) => {
+  for (const choice of ['Tomorrow', 'In a week', 'Tomorrow']) {
+    await page.getByRole('button', { name: `More: ${title}` }).click();
+    await page.getByRole('button', { name: `Do later: ${title}` }).click();
+    await page.getByRole('button', { name: choice }).click();
+    await expect(page.getByText(/^No problem\./)).toBeVisible();
+  }
+  await page.clock.setFixedTime(Date.now() + 2 * DAY);
+  await page.reload();
+};
+
 for (const width of [390, 1280]) {
   test(`brings back what was set aside when planning at ${String(width)}px`, async ({
     page,
@@ -100,15 +111,7 @@ for (const width of [390, 1280]) {
     await signInAsNewPerson(page, request);
     await visit(page, 'Tasks');
     await addTask(page, 'Ring the bank');
-    for (const choice of ['Tomorrow', 'In a week', 'Tomorrow']) {
-      await page.getByRole('button', { name: 'More: Ring the bank' }).click();
-      await page.getByRole('button', { name: 'Do later: Ring the bank' }).click();
-      await page.getByRole('button', { name: choice }).click();
-      await expect(page.getByText(/^No problem\./)).toBeVisible();
-    }
-
-    await page.clock.setFixedTime(Date.now() + 2 * DAY);
-    await page.reload();
+    await putOff(page, 'Ring the bank');
     await visit(page, 'Home');
     await page.getByRole('button', { name: 'Medium', exact: true }).click();
     const menu = page.getByRole('region', { name: 'What might fit' });
@@ -119,6 +122,29 @@ for (const width of [390, 1280]) {
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Keep it: Ring the bank' }).click();
     await expect(menu).toContainText('Ring the bank');
+    await stopMeasuring(page);
+  });
+
+  test(`helps start what keeps being put off at ${String(width)}px`, async ({ page, request }) => {
+    await startMeasuring(page);
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await visit(page, 'Tasks');
+    await addTask(page, 'Sort the pension');
+    await putOff(page, 'Sort the pension');
+    await visit(page, 'Home');
+    await page.getByRole('button', { name: 'Low', exact: true }).click();
+    const look = page.getByRole('region', { name: 'Worth a second look' });
+    await expect(look).toContainText('What’s getting in the way?');
+    await page.getByRole('button', { name: 'Not sure how to start: Sort the pension' }).click();
+    await page.getByLabel('What’s a 10-minute first step?').fill('Find the letter');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Save step' }).click();
+    await expect(page.getByText(/^That’s a start\./)).toBeVisible();
+    await expect(look).toBeHidden();
+    await expect(page.getByRole('region', { name: 'What might fit' })).toContainText(
+      'Find the letter',
+    );
     await stopMeasuring(page);
   });
 }

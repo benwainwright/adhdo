@@ -1,4 +1,4 @@
-import type { Clock, Task } from '@starter/core';
+import { findLocalDate, type Clock, type Task } from '@starter/core';
 import { DoneButton } from '#src/components/core/DoneButton/DoneButton.tsx';
 import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import { describeDeadline, describeTask } from '#src/components/domain/tasks/describe-task.ts';
@@ -34,7 +34,7 @@ export function ProjectStep({ step, clock, actions }: ProjectStepProperties) {
       <TaskButtons title={title} card={card} />
       {card.panel !== 'none' && (
         <div className={styles['panel']}>
-          <TaskPanel task={step} clock={clock} card={card} />
+          <TaskPanel task={step} today={findLocalDate(clock.now, clock.timeZone)} card={card} />
         </div>
       )}
     </div>

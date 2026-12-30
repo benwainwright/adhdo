@@ -11,7 +11,7 @@ const meta = {
     state: { kind: 'ready', data: [PASSPORT, TAX] },
     notice: { text: '' },
     clock: CLOCK,
-    actions: { update: fn(save), save: fn(save), split: fn(save) },
+    actions: { update: fn(save), save: fn(save), split: fn(save), start: fn(save) },
     add: fn(save),
     retry: fn(),
   },

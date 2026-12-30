@@ -7,7 +7,12 @@ import { CLOCK, GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
 const succeed = () => Promise.resolve('saved' as const);
 
 const renderCard = (task = PASSPORT) => {
-  const actions = { update: vi.fn(succeed), save: vi.fn(succeed), split: vi.fn(succeed) };
+  const actions = {
+    update: vi.fn(succeed),
+    save: vi.fn(succeed),
+    split: vi.fn(succeed),
+    start: vi.fn(succeed),
+  };
   render(<TaskCard task={task} parent={GARDEN} clock={CLOCK} actions={actions} />);
   return actions;
 };

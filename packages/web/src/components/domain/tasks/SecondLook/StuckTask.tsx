@@ -1,8 +1,7 @@
 import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
-import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
-import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
+import { TaskPanel } from '#src/components/domain/tasks/TaskCard/TaskPanel.tsx';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
 import type { SecondLookActions } from './second-look-actions.ts';
 
@@ -13,7 +12,8 @@ interface StuckTaskProperties {
 }
 
 export function StuckTask({ task, today, actions }: StuckTaskProperties) {
-  const { panel, run, delay, split, leave, switchTo } = useTaskCard(task, actions.tasks);
+  const card = useTaskCard(task, actions.tasks);
+  const { panel, run, switchTo } = card;
   const { title } = task;
   const makeRun = (kind: 'keep' | 'archive') => () => {
     run({ kind });
@@ -27,8 +27,7 @@ export function StuckTask({ task, today, actions }: StuckTaskProperties) {
   return (
     <>
       <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
-      {panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
-      {panel === 'split' && <SplitForm title={title} save={split} close={leave} />}
+      <TaskPanel task={task} today={today} card={card} />
     </>
   );
 }

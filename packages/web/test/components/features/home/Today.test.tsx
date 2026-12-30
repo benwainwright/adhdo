@@ -16,6 +16,7 @@ const renderToday = (data: Partial<TodayData>) => {
     update: vi.fn(succeed),
     save: vi.fn(succeed),
     split: vi.fn(succeed),
+    start: vi.fn(succeed),
     add: vi.fn(succeed),
   };
   const responsibilities = { update: vi.fn(succeed), complete: vi.fn(succeed) };

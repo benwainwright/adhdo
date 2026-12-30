@@ -138,6 +138,13 @@ for (const width of [390, 1280]) {
     await expect(menu).toBeVisible();
     await expect(menu).not.toContainText('Find the number');
 
+    await page.getByRole('button', { name: 'Add a first step: Pay the fine' }).click();
+    await page.getByLabel('What’s a 10-minute first step?').fill('Find the letter');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Save step' }).click();
+    await expect(page.getByText('Next step: Find the letter')).toBeVisible();
+    await expect(menu).toContainText('Find the letter');
+
     await page.getByRole('button', { name: 'Change: your energy' }).click();
     await page.getByRole('button', { name: 'Not today' }).click();
     await expect(page.getByText('You’re resting today. That counts.')).toBeVisible();

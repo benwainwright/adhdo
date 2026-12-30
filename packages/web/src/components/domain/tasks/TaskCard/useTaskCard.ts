@@ -8,10 +8,11 @@ export interface TaskActions {
   readonly update: (task: Task, change: TaskChange) => Saved;
   readonly save: (task: Task, details: TaskDetails) => Saved;
   readonly split: (task: Task, titles: readonly string[]) => Saved;
+  readonly start: (task: Task, title: string) => Saved;
 }
 
 export function useTaskCard(task: Task, actions: TaskActions) {
-  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more' | 'split'>();
+  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more' | 'split' | 'start'>();
   const project = useKnownProjects().findProject(task.projectId);
 
   const leaveOnceSaved = async (saving: Saved) => {
@@ -39,5 +40,6 @@ export function useTaskCard(task: Task, actions: TaskActions) {
     },
     save: (details: TaskDetails) => leaveOnceSaved(actions.save(task, details)),
     split: (titles: readonly string[]) => leaveOnceSaved(actions.split(task, titles)),
+    start: (title: string) => leaveOnceSaved(actions.start(task, title)),
   };
 }

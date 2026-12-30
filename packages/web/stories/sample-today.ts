@@ -35,7 +35,13 @@ export const TODAY = {
   commitments: [],
   inboxCount: 0,
   actions: {
-    tasks: { update: fn(save), save: fn(save), split: fn(save), add: fn(save) },
+    tasks: {
+      update: fn(save),
+      save: fn(save),
+      split: fn(save),
+      start: fn(save),
+      add: fn(save),
+    },
     projects: { update: fn(save) },
     responsibilities: { update: fn(save), complete: fn(save) },
     answer: fn(save),

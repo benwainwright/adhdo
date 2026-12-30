@@ -1,4 +1,10 @@
-import { findDeadlineRisks, type Clock, type Task } from '@starter/core';
+import {
+  findDeadlineRisks,
+  findNextStep,
+  isWorthStarting,
+  type Clock,
+  type Task,
+} from '@starter/core';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
 import { TaskCard } from './TaskCard/TaskCard.tsx';
@@ -19,7 +25,13 @@ export function DeadlineRisks({ tasks, fullDays, clock, actions }: DeadlineRisks
   return risks.length === 0 ? null : (
     <Part name={NAME}>
       <ShortList name={NAME} items={risks} limit={FEW}>
-        {(task) => <TaskCard task={task} clock={clock} actions={actions} />}
+        {(task) => (
+          <TaskCard
+            {...{ task, clock, actions }}
+            nextStep={findNextStep(task, tasks)}
+            needsStart={isWorthStarting(task, tasks)}
+          />
+        )}
       </ShortList>
     </Part>
   );

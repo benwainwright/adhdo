@@ -42,7 +42,11 @@ export type NewTask = z.infer<typeof newTask>;
 
 export const MOST_STEPS = 10;
 
-const taskStep = z.object({ id: z.uuid(), title });
+const taskStep = z.object({
+  id: z.uuid(),
+  title,
+  estimateMinutes: estimateMinutes.optional(),
+});
 const steps = z.array(taskStep).min(1).max(MOST_STEPS);
 export const taskSteps = z.object({ steps });
 export type TaskSteps = z.infer<typeof taskSteps>;

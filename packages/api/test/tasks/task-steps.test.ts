@@ -46,6 +46,23 @@ it(
 );
 
 it(
+  'keeps how long a step takes, and forgets how often the task was put off',
+  withAccounts(async ({ cookieFor, send }) => {
+    const cookie = await cookieFor(ADMIN);
+    await send('/api/tasks', { method: 'POST', cookie, body: { ...TAX, projectId: null } });
+    const defer = { method: 'POST', cookie, body: { kind: 'defer', until: '2027-02-01' } };
+    const deferred = await send(`/api/tasks/${TAX.id}/changes`, defer);
+    expect(await deferred.json()).toMatchObject({ timesDeferred: 1 });
+    const steps = [{ ...STEPS.steps[0], estimateMinutes: 10 }];
+    const split = await send(PATH, { method: 'POST', cookie, body: { steps } });
+    expect(await split.json()).toMatchObject({ timesDeferred: 0 });
+    const listed = await send('/api/tasks', { cookie });
+    const { tasks } = taskList.parse(await listed.json());
+    expect(tasks.find(({ parentId }) => parentId === TAX.id)?.estimateMinutes).toBe(10);
+  }),
+);
+
+it(
   'only splits a person’s own tasks',
   withAccounts(async ({ approveAda, cookieFor, send }) => {
     await approveAda();

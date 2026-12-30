@@ -112,7 +112,7 @@ export class TasksRepository extends Repository<typeof tasks> {
     return this.database.transaction(async (transaction) => {
       const [parent] = await transaction
         .update(this.table)
-        .set({ consideredAt: new Date(start) })
+        .set({ consideredAt: new Date(start), timesDeferred: 0 })
         .where(owned)
         .returning();
       if (!parent) {

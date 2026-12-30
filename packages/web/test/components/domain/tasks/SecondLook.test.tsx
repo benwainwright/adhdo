@@ -14,6 +14,7 @@ const renderLook = (data: Partial<Workload>) => {
     update: vi.fn(succeed),
     save: vi.fn(succeed),
     split: vi.fn(succeed),
+    start: vi.fn(succeed),
     add: vi.fn(succeed),
   };
   const projects = { update: vi.fn(succeed) };
@@ -29,20 +30,48 @@ const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
 };
 
-it('lets a task be kept, made smaller, put off or deleted', async () => {
-  const { tasks } = renderLook({ tasks: [LOFT] });
+it('lets an old task be kept, made smaller, put off or deleted', async () => {
+  const old = { ...LOFT, timesDeferred: 0, consideredAt: '2026-10-01T12:00:00.000Z' };
+  const { tasks } = renderLook({ tasks: [old] });
+  expect(screen.getByText(/Does it still matter\?/)).toBeVisible();
   await press('Keep it: Clear the loft');
-  expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'keep' });
+  expect(tasks.update).toHaveBeenLastCalledWith(old, { kind: 'keep' });
   await press('Break into steps: Clear the loft');
   const steps = screen.getByLabelText('Small steps, one on each line');
   fireEvent.change(steps, { target: { value: 'Fill one bag' } });
   await press('Save steps');
-  expect(tasks.split).toHaveBeenCalledWith(LOFT, ['Fill one bag']);
+  expect(tasks.split).toHaveBeenCalledWith(old, ['Fill one bag']);
   await press('Do later: Clear the loft');
   await press('Tomorrow');
-  expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'defer', until: '2027-01-05' });
+  expect(tasks.update).toHaveBeenLastCalledWith(old, { kind: 'defer', until: '2027-01-05' });
   await press('Delete: Clear the loft');
-  expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'archive' });
+  expect(tasks.update).toHaveBeenLastCalledWith(old, { kind: 'archive' });
+});
+
+it('asks what is in the way of something put off, and helps with each answer', async () => {
+  const { tasks } = renderLook({ tasks: [LOFT] });
+  expect(screen.getByText(/What’s getting in the way\?/)).toBeVisible();
+  await press('Too big: Clear the loft');
+  const steps = screen.getByLabelText('Small steps, one on each line');
+  fireEvent.change(steps, { target: { value: 'Fill one bag' } });
+  await press('Save steps');
+  expect(tasks.split).toHaveBeenLastCalledWith(LOFT, ['Fill one bag']);
+  await press('Not sure how to start: Clear the loft');
+  const first = screen.getByLabelText('What’s a 10-minute first step?');
+  fireEvent.change(first, { target: { value: 'Find the ladder' } });
+  await press('Save step');
+  expect(tasks.start).toHaveBeenLastCalledWith(LOFT, 'Find the ladder');
+  await press('Wrong time: Clear the loft');
+  await press('Tomorrow');
+  expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'defer', until: '2027-01-05' });
+  for (const [label, kind] of [
+    ['Waiting on someone', 'wait'],
+    ['Keep it', 'keep'],
+    ['Delete', 'archive'],
+  ]) {
+    await press(`${String(label)}: Clear the loft`);
+    expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind });
+  }
 });
 
 it('lets a project be kept, moved on, paused or deleted', async () => {

@@ -13,6 +13,6 @@ export function describeStuck(item: StuckItem) {
     return 'You’ve been waiting on this for a while. Is there any news?';
   }
   return item.isPutOff
-    ? 'This keeps getting put off, and that’s fine. Does it still matter?'
+    ? 'This keeps getting put off, and that’s fine. What’s getting in the way?'
     : 'This has been here a while, and that’s fine. Does it still matter?';
 }

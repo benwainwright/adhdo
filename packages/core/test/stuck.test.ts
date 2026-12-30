@@ -4,6 +4,7 @@ import {
   isReturning,
   listCandidates,
   listStuck,
+  listStuckOrAside,
   type TaskChange,
   type Workload,
 } from '#src/index.ts';
@@ -55,6 +56,29 @@ describe('what is worth a second look', () => {
   it('stops suggesting it until it has been thought about', () => {
     const tasks = [makeTask('put off', { timesDeferred: 3 }), makeTask('fresh')];
     expect(listCandidates({ ...NOTHING, tasks }, CLOCK).map(({ id }) => id)).toEqual(['fresh']);
+  });
+});
+
+describe('what was set aside', () => {
+  const tasks = [
+    makeTask('no news', { status: 'waiting', consideredAt: '2026-12-21T09:00:00.000Z' }),
+    makeTask('recent', { status: 'waiting', consideredAt: '2026-12-22T09:00:00.000Z' }),
+    makeTask('available', { consideredAt: '2026-12-21T09:00:00.000Z' }),
+    makeTask('in a pause', { status: 'waiting', consideredAt: LONG_AGO, projectId: 'dream' }),
+    makeTask('in a project', { status: 'waiting', consideredAt: LONG_AGO, projectId: 'moving' }),
+  ];
+  const projects = [
+    makeProject('dream', { status: 'paused', movedAt: '2026-12-07T09:00:00.000Z' }),
+    makeProject('just paused', { status: 'paused' }),
+    makeProject('moving', { movedAt: '2026-12-06T09:00:00.000Z' }),
+    makeProject('finished', { status: 'completed', movedAt: LONG_AGO }),
+  ];
+
+  it('comes up again after a while, oldest first, when it is asked for', () => {
+    const workload = { ...NOTHING, tasks, projects };
+    const items = listStuckOrAside(workload, CLOCK).map(({ id }) => id);
+    expect(items).toEqual(['in a project', 'moving', 'dream', 'no news']);
+    expect(list({ tasks, projects })).toEqual(['moving']);
   });
 });
 

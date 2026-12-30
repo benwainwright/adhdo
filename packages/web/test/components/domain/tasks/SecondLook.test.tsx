@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import type { Workload } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
-import { CLOCK, LOFT, NOVEL } from '#stories/sample-data.ts';
+import { CLOCK, LOFT, NOVEL, PLUMBER, SPANISH } from '#stories/sample-data.ts';
+import { TODAY } from '#stories/sample-today.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
 const NOTHING = { tasks: [], projects: [], responsibilities: [] };
@@ -59,6 +60,41 @@ it('lets a project be kept, moved on, paused or let go', async () => {
   await press('Save step');
   const step = { title: 'Name the hero', projectId: NOVEL.id };
   expect(tasks.add).toHaveBeenCalledWith(expect.objectContaining(step));
+});
+
+it('asks for news of what was set aside, only where it’s wanted', async () => {
+  const waiting = { ...PLUMBER, consideredAt: '2026-12-01T12:00:00.000Z' };
+  const paused = { ...SPANISH, movedAt: '2026-11-01T12:00:00.000Z' };
+  const data = { ...NOTHING, tasks: [waiting], projects: [paused] };
+  const updateTask = vi.fn(succeed);
+  const updateProject = vi.fn(succeed);
+  const actions = {
+    tasks: { ...TODAY.actions.tasks, update: updateTask },
+    projects: { update: updateProject },
+  };
+  const options = { data, actions, clock: CLOCK, most: 2 };
+  const { unmount } = render(<SecondLook {...options} />);
+  expect(screen.queryByRole('region', { name: 'Worth a second look' })).toBeNull();
+  unmount();
+  render(<SecondLook {...options} includesAside />);
+  expect(screen.getByText(/Is there any news\?/)).toBeVisible();
+  expect(screen.getByText(/Is it time to pick it up again\?/)).toBeVisible();
+  for (const [label, kind] of [
+    ['Bring back now', 'reopen'],
+    ['Still waiting', 'keep'],
+    ['Let it go', 'archive'],
+  ]) {
+    await press(`${String(label)}: ${waiting.title}`);
+    expect(updateTask).toHaveBeenLastCalledWith(waiting, { kind });
+  }
+  for (const [label, kind] of [
+    ['Resume', 'resume'],
+    ['Keep it paused', 'pause'],
+    ['Let it go', 'archive'],
+  ]) {
+    await press(`${String(label)}: ${paused.title}`);
+    expect(updateProject).toHaveBeenLastCalledWith(paused, { kind });
+  }
 });
 
 it('only asks about another when invited', async () => {

@@ -15,6 +15,39 @@ const addTask = async (page: Page, title: string) => {
 };
 
 for (const width of [390, 1280]) {
+  test(`brings back what was set aside when planning at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await startMeasuring(page);
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await visit(page, 'Tasks');
+    await addTask(page, 'Hear from the builder');
+    await page.getByRole('button', { name: 'More: Hear from the builder' }).click();
+    await page.getByRole('button', { name: 'Waiting on someone: Hear from the builder' }).click();
+    await expect(page.getByText('Marked as waiting on someone.')).toBeVisible();
+    await visit(page, 'Projects');
+    await page.getByRole('button', { name: 'New project' }).click();
+    await page.getByLabel('Title').fill('Learn Spanish');
+    await page.getByRole('button', { name: 'Save project' }).click();
+    await page.getByRole('button', { name: 'Pause: Learn Spanish' }).click();
+    await expect(page.getByRole('region', { name: 'Paused' })).toContainText('Learn Spanish');
+
+    await page.clock.setFixedTime(Date.now() + LONG_TIME * DAY);
+    await page.reload();
+    await visit(page, 'Week');
+    const look = page.getByRole('region', { name: 'Worth a second look' });
+    await expect(look).toContainText('Is there any news?');
+    await expect(look).toContainText('Is it time to pick it up again?');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Still waiting: Hear from the builder' }).click();
+    await expect(page.getByText(/^No rush\./)).toBeVisible();
+    await page.getByRole('button', { name: 'Resume: Learn Spanish' }).click();
+    await expect(page.getByText('Back with your active projects.')).toBeVisible();
+    await stopMeasuring(page);
+  });
+
   test(`welcomes someone back without a backlog at ${String(width)}px`, async ({
     page,
     request,

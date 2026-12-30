@@ -68,7 +68,7 @@ export { countDeferrals, DEFERRALS_BEFORE_ASKING } from './deferrals.ts';
 
 export { DAYS_AWAY, engagement, isReturning, type Engagement } from './engagement.ts';
 
-export { listStuck, type StuckItem } from './stuck.ts';
+export { listStuck, listStuckOrAside, type StuckItem } from './stuck.ts';
 
 export { chooseMenu, LONGEST_MENU, type Capacity } from './menu.ts';
 

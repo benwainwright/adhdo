@@ -11,7 +11,7 @@ const createUpdate = (run: Run) => {
   const update = async (task: Task, change: TaskChange): Promise<'saved' | 'failed'> =>
     run({
       send: () => client.api.tasks[':id'].changes.$post({ param: { id: task.id }, json: change }),
-      done: describeDone(change),
+      done: describeDone(task, change),
       ...(change.kind !== 'keep' && { undo: () => void update(task, findReverse(task)) }),
       expect: (cache) => {
         updateOpen(cache, (other) => (other.id === task.id ? updateTask(other, change) : [other]));

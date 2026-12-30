@@ -1,7 +1,7 @@
 import { countDeferrals, type Task, type TaskChange } from '@starter/core';
 import { formatDay } from './lib/format.ts';
 
-export function describeDone(change: TaskChange) {
+export function describeDone({ status }: Task, change: TaskChange) {
   switch (change.kind) {
     case 'complete': {
       return 'Done. Nice one.';
@@ -16,7 +16,9 @@ export function describeDone(change: TaskChange) {
       return 'Back in your tasks.';
     }
     case 'keep': {
-      return 'Good to know. It’s back among your suggestions.';
+      return status === 'waiting'
+        ? 'No rush. It’ll come up again in a couple of weeks.'
+        : 'Good to know. It’s back among your suggestions.';
     }
     case 'defer': {
       return change.until === null

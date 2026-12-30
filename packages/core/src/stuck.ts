@@ -7,6 +7,7 @@ import type { Clock, Task } from './tasks.ts';
 
 const TASK_DAYS_BEFORE_ASKING = 42;
 const PROJECT_DAYS_BEFORE_ASKING = 28;
+const WAITING_DAYS_BEFORE_ASKING = 14;
 
 interface Stuck {
   readonly id: string;
@@ -44,28 +45,55 @@ const isStuckProject = ({ id, status, movedAt }: Project, { planned, today }: Si
   !planned.has(id) &&
   countDaysBetween(findDay(movedAt), today) >= PROJECT_DAYS_BEFORE_ASKING;
 
+function isWaitingTask(task: Task, { projects, today }: Situation) {
+  const project = projects.find(({ id }) => id === task.projectId);
+  return (
+    task.status === 'waiting' &&
+    (project === undefined || project.status === 'active') &&
+    countDaysBetween(findLastConsidered(task), today) >= WAITING_DAYS_BEFORE_ASKING
+  );
+}
+
+const isPausedProject = ({ status, movedAt }: Project, { today }: Situation) =>
+  status === 'paused' && countDaysBetween(findDay(movedAt), today) >= PROJECT_DAYS_BEFORE_ASKING;
+
+const describeTask = (task: Task): StuckItem => ({
+  kind: 'task',
+  id: task.id,
+  title: task.title,
+  since: findLastConsidered(task),
+  isPutOff: isPutOff(task),
+  task,
+});
+
+const describeProject = (project: Project): StuckItem => ({
+  kind: 'project',
+  id: project.id,
+  title: project.title,
+  since: findDay(project.movedAt),
+  project,
+});
+
+const sortOldestFirst = (items: readonly StuckItem[]) =>
+  items.toSorted((first, second) => first.since.localeCompare(second.since));
+
 export function listStuck(workload: Workload, clock: Clock): StuckItem[] {
   const situation = describeSituation(workload, clock);
-  const tasks = workload.tasks
-    .filter((task) => isStuckTask(task, situation))
-    .map((task) => ({
-      kind: 'task' as const,
-      id: task.id,
-      title: task.title,
-      since: findLastConsidered(task),
-      isPutOff: isPutOff(task),
-      task,
-    }));
-  const projects = workload.projects
-    .filter((project) => isStuckProject(project, situation))
-    .map((project) => ({
-      kind: 'project' as const,
-      id: project.id,
-      title: project.title,
-      since: findDay(project.movedAt),
-      project,
-    }));
-  return [...tasks, ...projects].toSorted((first, second) =>
-    first.since.localeCompare(second.since),
-  );
+  const tasks = workload.tasks.filter((task) => isStuckTask(task, situation));
+  const projects = workload.projects.filter((project) => isStuckProject(project, situation));
+  return sortOldestFirst([
+    ...tasks.map((task) => describeTask(task)),
+    ...projects.map((project) => describeProject(project)),
+  ]);
+}
+
+export function listStuckOrAside(workload: Workload, clock: Clock): StuckItem[] {
+  const situation = describeSituation(workload, clock);
+  const tasks = workload.tasks.filter((task) => isWaitingTask(task, situation));
+  const projects = workload.projects.filter((project) => isPausedProject(project, situation));
+  return sortOldestFirst([
+    ...listStuck(workload, clock),
+    ...tasks.map((task) => describeTask(task)),
+    ...projects.map((project) => describeProject(project)),
+  ]);
 }

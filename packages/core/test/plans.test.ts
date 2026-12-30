@@ -90,6 +90,22 @@ it.each([
   expect(proposed.includes('hard')).toBe(isHard);
 });
 
+it.each(['recovery', 'steady'] as const)(
+  'starts a %s week with every deadline inside it, however hard',
+  (mode) => {
+    const tasks = [
+      makeTask('next week', { dueDate: '2027-01-12', effort: 'medium', estimateMinutes: 20 }),
+      ...['one', 'two', 'three'].map((id) =>
+        makeTask(id, { dueDate: '2027-01-10', effort: 'medium', estimateMinutes: 20 }),
+      ),
+      makeTask('easy', { effort: 'low' }),
+    ];
+    const proposed = preparePlan({ workload: { ...NOTHING, tasks }, mode }, CLOCK);
+    expect(proposed.slice(0, 3).map(({ id }) => id)).toEqual(['one', 'two', 'three']);
+    expect(proposed).toHaveLength(mode === 'recovery' ? 3 : 4);
+  },
+);
+
 it.each<[Mode | undefined, number]>([
   ['recovery', 2],
   ['momentum', 3],

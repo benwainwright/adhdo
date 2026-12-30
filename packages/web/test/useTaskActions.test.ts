@@ -107,6 +107,14 @@ it('keeps a task that still matters, with nothing to undo', async () => {
   expect(result.current.notice.undo).toBeUndefined();
 });
 
+it('goes on waiting without calling it a suggestion', async () => {
+  const { result } = await renderTasks({
+    [`POST /api/tasks/${PLUMBER.id}/changes`]: [PLUMBER],
+  });
+  await act(() => result.current.actions.update(PLUMBER, { kind: 'keep' }));
+  expect(result.current.notice.text).toBe('No rush. It’ll come up again in a couple of weeks.');
+});
+
 it('shows a change at once, and puts it back if it couldn’t be saved', async () => {
   const { api, result } = await renderTasks();
   const request = Promise.withResolvers<Response>();

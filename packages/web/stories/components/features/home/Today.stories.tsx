@@ -21,6 +21,15 @@ export const Returning: Story = {
 export const Resting: Story = {
   args: { state: { kind: 'ready', data: { ...WORK, checkIn: { ...MEDIUM, energy: 'rest' } } } },
 };
+export const KeptForRest: Story = {
+  args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'rest' } },
+};
+export const FullCalendar: Story = {
+  args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'busy' } },
+};
+export const CalendarUnknown: Story = {
+  args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'unknown' } },
+};
 export const NothingFits: Story = {
   args: { state: { kind: 'ready', data: { ...EMPTY, tasks: [BIG], checkIn: MEDIUM } } },
 };

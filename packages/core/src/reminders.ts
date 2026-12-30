@@ -1,3 +1,5 @@
+import { describeAvailability } from './availability.ts';
+import { findBusyEnd, type CalendarStatus } from './calendar.ts';
 import { addDays, countDaysBetween, findInstant, findLocalDate, isWeekday } from './dates.ts';
 import { findNoticeDays, isOpenTask } from './deadlines.ts';
 import { isReturning } from './engagement.ts';
@@ -16,6 +18,7 @@ export interface ReminderFacts {
   readonly plannedWeek: string | null;
   readonly oldestInboxAt: string | null;
   readonly tasks: readonly Task[];
+  readonly calendar: CalendarStatus;
 }
 
 export interface Reminder {
@@ -35,6 +38,10 @@ export const isPaused = ({ pausedUntil }: Pick<Preferences, 'pausedUntil'>, toda
 
 const isAway = ({ lastActiveAt, preferences: { daysAway }, clock }: ReminderFacts) =>
   isReturning({ lastActiveAt, daysAway }, clock);
+
+const isUnavailable = (facts: ReminderFacts) =>
+  findBusyEnd(facts.calendar.busy, facts.clock.now) !== undefined ||
+  ['rest', 'busy'].includes(describeAvailability(facts).kind);
 
 const countDaysSince = (instant: string, clock: Clock) =>
   countDaysBetween(findLocalDate(new Date(instant), clock.timeZone), findToday(clock));
@@ -70,7 +77,7 @@ export function isWantedReminder(kind: ReminderKind, facts: ReminderFacts) {
   if (kind === 'deadline') {
     return preferences.remindsOfDeadlines && listDeadlinesToMention(facts).length > 0;
   }
-  if (isPaused(preferences, findToday(clock))) {
+  if (isPaused(preferences, findToday(clock)) || isUnavailable(facts)) {
     return false;
   }
   return kind === 'restart'

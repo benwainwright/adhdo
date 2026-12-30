@@ -4,6 +4,7 @@ import {
   findQuietEnd,
   isWantedReminder,
   listReminders,
+  NO_CALENDAR,
   preferences,
   type Preferences,
   type ReminderFacts,
@@ -28,6 +29,7 @@ const makeFacts = (instant: string, facts: Partial<ReminderFacts> = {}): Reminde
   plannedWeek: null,
   oldestInboxAt: null,
   tasks: [],
+  calendar: NO_CALENDAR,
   ...facts,
 });
 
@@ -73,6 +75,24 @@ describe('routine reminders', () => {
     expect(listKeys(TUESDAY, { preferences: onBreak })).toEqual([]);
     const finished = choose({ pausedUntil: '2027-01-05' });
     expect(listKeys(TUESDAY, { preferences: finished })).toHaveLength(1);
+  });
+
+  it('leaves a day kept for rest alone, apart from real deadlines', () => {
+    const resting = choose({ restDays: ['tuesday'] });
+    expect(listKeys(TUESDAY, { preferences: resting })).toEqual([]);
+    const tasks = [{ ...TAX, dueDate: '2027-01-05' }];
+    expect(listKeys(TUESDAY, { preferences: resting, tasks })).toEqual(['deadline:2027-01-05']);
+  });
+
+  it('waits until a commitment ends, and stays away from a full evening', () => {
+    const plan = (startsAt: string, endsAt: string) => ({
+      calendar: { kind: 'connected' as const, checkedAt: TUESDAY, busy: [{ startsAt, endsAt }] },
+    });
+    const dinner = plan('2027-01-05T18:30:00Z', '2027-01-05T20:00:00Z');
+    expect(listKeys(TUESDAY, dinner)).toEqual([]);
+    expect(listKeys('2027-01-05T20:05:00Z', dinner)).toEqual(['midweek:2027-01-05']);
+    const party = plan('2027-01-05T19:20:00Z', '2027-01-05T23:00:00Z');
+    expect(listKeys(TUESDAY, party)).toEqual([]);
   });
 });
 

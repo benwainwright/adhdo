@@ -26,6 +26,10 @@ const CHECKS = [
   'Show what it’s about on the lock screen',
   'Let deadlines through during quiet hours',
   'Invite me back when I’ve been away, twice at most',
+  'Friday',
+  'Saturday',
+  'Sunday',
+  'Saturday',
 ];
 
 it('changes when and how reminders come', async () => {
@@ -55,5 +59,9 @@ it('changes when and how reminders come', async () => {
     activeProjects: 2,
     daysAway: 14,
     remindsWhenAway: false,
+    restDays: ['sunday', 'friday'],
+    eveningFrom: '18:00',
+    weekendFrom: '10:00',
+    freeUntil: '21:30',
   });
 });

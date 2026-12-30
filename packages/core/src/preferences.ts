@@ -26,6 +26,10 @@ export const preferences = z.object({
   quietFrom: localTime.default('21:30'),
   quietUntil: localTime.default('08:30'),
   deadlinesIgnoreQuiet: z.boolean().default(false),
+  restDays: z.array(z.enum(WEEKDAYS)).max(WEEKDAYS.length).default([]),
+  eveningFrom: localTime.default('18:00'),
+  weekendFrom: localTime.default('10:00'),
+  freeUntil: localTime.default('21:30'),
   pausedUntil: localDate.nullable().default(null),
 });
 export type Preferences = z.infer<typeof preferences>;

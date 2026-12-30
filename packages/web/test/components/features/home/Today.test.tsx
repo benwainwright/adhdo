@@ -49,6 +49,23 @@ it('suggests nothing on a rest day', () => {
   expect(screen.queryByRole('region', { name: 'What might fit' })).toBeNull();
 });
 
+it('leaves a day kept for rest alone until asked, apart from real deadlines', async () => {
+  const state = { kind: 'ready' as const, data: WORK };
+  render(<Today {...TODAY} state={state} availability={{ kind: 'rest' }} />);
+  expect(screen.getByText('You’ve kept today for rest. Nothing needs doing.')).toBeVisible();
+  expect(screen.getByText('File tax return')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Low' })).toBeNull();
+  await press('I’d like to do something');
+  expect(screen.getByRole('button', { name: 'Low' })).toBeVisible();
+});
+
+it('admits when it couldn’t check the calendar', () => {
+  const state = { kind: 'ready' as const, data: WORK };
+  render(<Today {...TODAY} state={state} availability={{ kind: 'unknown' }} />);
+  expect(screen.getByText(/couldn’t check your calendar/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Low' })).toBeVisible();
+});
+
 it('acts on a suggested task', async () => {
   const { tasks, session } = renderToday({ tasks: [PASSPORT] });
   await press('Done: Renew passport');

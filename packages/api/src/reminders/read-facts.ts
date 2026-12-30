@@ -1,4 +1,4 @@
-import type { Clock, ReminderFacts } from '@starter/core';
+import { NO_CALENDAR, type Clock, type ReminderFacts } from '@starter/core';
 import type { AppData } from '#src/data/app-data.ts';
 
 export async function readFacts(
@@ -21,5 +21,6 @@ export async function readFacts(
     plannedWeek: plan?.week ?? null,
     oldestInboxAt: items.at(-1)?.createdAt ?? null,
     tasks: open,
+    calendar: NO_CALENDAR,
   };
 }

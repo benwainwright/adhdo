@@ -18,6 +18,7 @@ export const TODAY = {
   clock: CLOCK,
   session: { shown: [], rejected: [], remember: fn(), reject: fn() },
   welcome: { isWelcoming: false, close: fn() },
+  availability: { kind: 'unasked' as const },
   actions: {
     tasks: { update: fn(save), save: fn(save), split: fn(save), add: fn(save) },
     projects: { update: fn(save) },

@@ -83,4 +83,27 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'End the break' }).click();
     await expect(page.getByText('Reminders can come through again.')).toBeVisible();
   });
+
+  test(`suggests nothing on a day kept for rest at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    const days = page.getByRole('region', { name: 'Days to keep for rest' });
+    await expect(days.getByRole('checkbox')).toHaveCount(7);
+    const everyDay = await days.getByRole('checkbox').all();
+    for (const day of everyDay) {
+      await day.check();
+    }
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'Home', exact: true }).click();
+    await expect(page.getByText('You’ve kept today for rest. Nothing needs doing.')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'I’d like to do something' }).click();
+    await expect(page.getByRole('button', { name: 'Medium', exact: true })).toBeVisible();
+  });
 }

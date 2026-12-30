@@ -1,10 +1,11 @@
 import { parseArgs } from 'node:util';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { spawn } from 'bun';
 import { z } from 'zod';
 import { describeRun, type TestRun } from '#scripts/validate-change/src/run-collector.ts';
 import { shareOut } from '#scripts/share-tests/src/share-out.ts';
+import { summariseUnits, type UnitFile } from '#scripts/share-tests/src/summarise-units.ts';
 import { readTimes, UNIT_TIMES } from '#scripts/share-tests/src/test-times.ts';
 import { tests } from './unit-files.ts';
 
@@ -35,6 +36,7 @@ if (folder !== undefined) {
   mkdirSync(folder, { recursive: true });
 }
 const runs: TestRun[] = [];
+const finished: UnitFile[] = [];
 const recorder = './scripts/validate-change/src/cli/test-recorder.ts';
 const pattern = values['test-name-pattern'];
 const recording = z.object({
@@ -95,6 +97,7 @@ async function run(test: string) {
     folder === undefined ? undefined : folder + '/' + encodeURIComponent(test) + '.json';
   const start = performance.now();
   const { exitCode, printed } = await finish(launch(test, { options, output }));
+  finished.push({ test, output: printed });
   if (output === undefined || !existsSync(output)) {
     return;
   }
@@ -122,6 +125,10 @@ await Promise.all(
 );
 if (values.record !== undefined) {
   writeFileSync(values.record + '/runs.json', JSON.stringify(runs));
+}
+const summaryPage = process.env['GITHUB_STEP_SUMMARY'];
+if (summaryPage !== undefined && values.coverage === true) {
+  appendFileSync(summaryPage, summariseUnits(finished, { part, total }));
 }
 if (values.coverage === true && values.shard === undefined && Number(process.exitCode ?? 0) === 0) {
   await import('./unit-times-reporter.ts');

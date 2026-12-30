@@ -1,0 +1,54 @@
+import type { Energy } from './check-ins.ts';
+import type { Candidate } from './suggestions.ts';
+
+export const LONGEST_MENU = 3;
+const LOW_ENERGY_MINUTES = 30;
+
+const LEVELS = ['unknown', 'low', 'medium', 'high'];
+const ENERGY_LEVELS = ['rest', 'low', 'medium', 'high'];
+
+export interface Capacity {
+  readonly energy: Energy;
+  readonly minutes: number | null;
+}
+
+const findLimit = ({ energy, minutes }: Capacity) =>
+  minutes ?? (energy === 'low' ? LOW_ENERGY_MINUTES : Infinity);
+
+export const isWithinCapacity = (
+  { effort, estimateMinutes }: Pick<Candidate, 'effort' | 'estimateMinutes'>,
+  capacity: Capacity,
+) =>
+  LEVELS.indexOf(effort) <= ENERGY_LEVELS.indexOf(capacity.energy) &&
+  (estimateMinutes ?? 0) <= findLimit(capacity);
+
+function findNext(chosen: readonly Candidate[], ranked: readonly Candidate[]) {
+  const free = ranked.filter(({ bundle }) => chosen.every((other) => other.bundle !== bundle));
+  return free.find(({ group }) => chosen.every((other) => other.group !== group)) ?? free[0];
+}
+
+function buildMenu(
+  chosen: readonly Candidate[],
+  ranked: readonly Candidate[],
+): readonly Candidate[] {
+  const next = chosen.length < LONGEST_MENU ? findNext(chosen, ranked) : undefined;
+  return next === undefined ? chosen : buildMenu([...chosen, next], ranked);
+}
+
+interface MenuOptions extends Capacity {
+  readonly candidates: readonly Candidate[];
+  readonly shown: readonly string[];
+  readonly rejected: readonly string[];
+}
+
+export function chooseMenu({ candidates, shown, rejected, ...capacity }: MenuOptions) {
+  const offered = candidates.filter(({ id }) => !rejected.includes(id));
+  const fitting = offered.filter((candidate) => isWithinCapacity(candidate, capacity));
+  const kept = shown.flatMap((id) => fitting.filter((candidate) => candidate.id === id));
+  return {
+    menu: capacity.energy === 'rest' ? [] : buildMenu(kept, fitting),
+    tooBig: offered.find(
+      (candidate) => candidate.source.kind === 'task' && !isWithinCapacity(candidate, capacity),
+    ),
+  };
+}

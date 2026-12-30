@@ -1,0 +1,13 @@
+.today {
+  min-height: 24rem;
+}
+
+.part {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.part :is(h2, p) {
+  margin: 0;
+}

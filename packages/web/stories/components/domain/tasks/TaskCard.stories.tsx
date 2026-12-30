@@ -11,6 +11,7 @@ const meta = {
     actions: {
       update: fn(() => Promise.resolve('saved' as const)),
       save: fn(() => Promise.resolve('saved' as const)),
+      split: fn(() => Promise.resolve('saved' as const)),
     },
   },
 } satisfies Meta<typeof TaskCard>;

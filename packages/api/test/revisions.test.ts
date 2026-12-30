@@ -15,6 +15,7 @@ const UNCHANGED = {
   projects: 0,
   responsibilities: 0,
   responsibility_completions: 0,
+  check_ins: 0,
 };
 
 it('keeps the singleton constraint in the schema used for future migrations', () => {

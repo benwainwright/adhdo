@@ -71,6 +71,13 @@
       "when": 1798640994694,
       "tag": "0009_projects_and_responsibilities",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798642776703,
+      "tag": "0010_check_ins_and_steps",
+      "breakpoints": true
     }
   ]
 }

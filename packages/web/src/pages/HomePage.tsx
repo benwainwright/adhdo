@@ -1,3 +1,4 @@
+import { Today, type TodayProperties } from '#src/components/features/home/Today/Today.tsx';
 import {
   Capture,
   type CaptureProperties,
@@ -5,13 +6,15 @@ import {
 
 interface HomePageProperties {
   readonly capture: CaptureProperties;
+  readonly today: TodayProperties;
 }
 
-export function HomePage({ capture }: HomePageProperties) {
+export function HomePage({ capture, today }: HomePageProperties) {
   return (
     <main>
       <h1>Home</h1>
       <Capture {...capture} />
+      <Today {...today} />
     </main>
   );
 }

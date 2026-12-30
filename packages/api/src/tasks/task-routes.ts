@@ -4,9 +4,11 @@ import {
   taskChange,
   taskDetails,
   taskList,
+  taskSteps,
   type NewTask,
   type TaskChange,
   type TaskDetails,
+  type TaskSteps,
 } from '@starter/core';
 import { Hono, type Context } from 'hono';
 import { findOwner, type SessionEnvironment } from '#src/accounts/authentication.ts';
@@ -70,10 +72,20 @@ const updateStatusWith = (withData: WithAppData) =>
     },
   );
 
+const createStepsWith = (withData: WithAppData) =>
+  withData(
+    { write: ['tasks'] },
+    async ({ tasks }, context: JsonContext<TaskSteps, SessionEnvironment>) => {
+      const details = { ...context.req.valid('json'), id: readPathId(context) };
+      return answerWith(context, await tasks.saveStepsOnce(findOwner(context), details));
+    },
+  );
+
 export const createTaskRoutes = (withData: WithAppData) =>
   new Hono()
     .get('/api/tasks', listOpenWith(withData))
     .get('/api/tasks/finished', listFinishedWith(withData))
     .post('/api/tasks', validateJsonBody(newTask), createWith(withData))
     .put('/api/tasks/:id', validateJsonBody(taskDetails), updateDetailsWith(withData))
+    .post('/api/tasks/:id/steps', validateJsonBody(taskSteps), createStepsWith(withData))
     .post('/api/tasks/:id/changes', validateJsonBody(taskChange), updateStatusWith(withData));

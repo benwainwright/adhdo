@@ -40,8 +40,16 @@ export type TaskDetails = z.infer<typeof taskDetails>;
 export const newTask = taskFields.extend({ id: z.uuid() }).refine(hasPossibleTiming);
 export type NewTask = z.infer<typeof newTask>;
 
+export const MOST_STEPS = 10;
+
+const taskStep = z.object({ id: z.uuid(), title });
+const steps = z.array(taskStep).min(1).max(MOST_STEPS);
+export const taskSteps = z.object({ steps });
+export type TaskSteps = z.infer<typeof taskSteps>;
+
 export const task = taskFields.extend({
   id: z.uuid(),
+  parentId: z.uuid().nullable(),
   status: z.enum(TASK_STATUSES),
   deferredUntil: localDate.nullable(),
   originalText: z.string().nullable(),

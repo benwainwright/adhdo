@@ -9,6 +9,7 @@ const renderCard = (task = PASSPORT) => {
   const actions = {
     update: vi.fn(() => Promise.resolve('saved' as const)),
     save: vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('failed')),
+    split: vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('failed')),
   };
   const rendered = renderHook(() => useTaskCard(task, actions), {
     wrapper: ({ children }) => <KnownProjects value={[SHELVES]}>{children}</KnownProjects>,
@@ -43,6 +44,19 @@ it('opens one panel at a time and closes it again', () => {
   });
   expect(result.current.panel).toBe('none');
   expect(actions.update).toHaveBeenCalledWith(PASSPORT, { kind: 'complete' });
+});
+
+it('keeps the steps open until they are saved', async () => {
+  const { actions, result } = renderCard();
+  act(() => {
+    result.current.switchTo('split')();
+  });
+  await act(() => result.current.split(['Find the form']));
+  expect(result.current.panel).toBe('split');
+  actions.split.mockResolvedValue('saved');
+  await act(() => result.current.split(['Find the form']));
+  expect(result.current.panel).toBe('none');
+  expect(actions.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
 });
 
 it('keeps the form open until the edit is saved', async () => {

@@ -1,5 +1,7 @@
 import {
+  CHECK_IN_KINDS,
   EFFORTS,
+  ENERGIES,
   IMPORTANCES,
   PROJECT_STATUSES,
   RESPONSIBILITY_STATUSES,
@@ -16,6 +18,7 @@ import {
   text,
   timestamp,
   uuid,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
 export const greetings = pgTable('greetings', {
@@ -152,6 +155,7 @@ export const tasks = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
+    parentId: uuid('parent_id').references((): AnyPgColumn => tasks.id, { onDelete: 'set null' }),
     title: text('title').notNull(),
     notes: text('notes').notNull(),
     originalText: text('original_text'),
@@ -189,4 +193,20 @@ export const taskEvents = pgTable(
     at: timestamp('at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index('task_events_owner_at').on(table.ownerId, table.at)],
+);
+
+export const checkIns = pgTable(
+  'check_ins',
+  {
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: CHECK_IN_KINDS }).notNull(),
+    energy: text('energy', { enum: ENERGIES }).notNull(),
+    minutes: integer('minutes'),
+    on: date('answered_on').notNull(),
+    at: timestamp('at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('check_ins_owner_at').on(table.ownerId, table.at)],
 );

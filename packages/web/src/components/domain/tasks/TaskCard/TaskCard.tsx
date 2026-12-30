@@ -7,11 +7,12 @@ import { useTaskCard, type TaskActions } from './useTaskCard.ts';
 
 export interface TaskCardProperties {
   readonly task: Task;
+  readonly parent?: Task | undefined;
   readonly clock: Clock;
   readonly actions: TaskActions;
 }
 
-export function TaskCard({ task, clock, actions }: TaskCardProperties) {
+export function TaskCard({ task, parent, clock, actions }: TaskCardProperties) {
   const card = useTaskCard(task, actions);
   const { title, notes } = task;
   if (card.panel === 'edit') {
@@ -26,6 +27,7 @@ export function TaskCard({ task, clock, actions }: TaskCardProperties) {
     <Card name={title}>
       <h3>{title}</h3>
       {task.dueDate !== null && <strong>{describeDeadline(task, clock)}</strong>}
+      {parent && <p>{`A step towards “${parent.title}”`}</p>}
       <p>{card.projectText}</p>
       <p>{describeTask(task, clock)}</p>
       {notes !== '' && <p>{notes}</p>}

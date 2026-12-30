@@ -7,10 +7,15 @@ import { CLOCK, GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
 const succeed = () => Promise.resolve('saved' as const);
 
 const renderCard = (task = PASSPORT) => {
-  const actions = { update: vi.fn(succeed), save: vi.fn(succeed) };
-  render(<TaskCard task={task} clock={CLOCK} actions={actions} />);
+  const actions = { update: vi.fn(succeed), save: vi.fn(succeed), split: vi.fn(succeed) };
+  render(<TaskCard task={task} parent={GARDEN} clock={CLOCK} actions={actions} />);
   return actions;
 };
+
+it('says what a step leads to', () => {
+  renderCard();
+  expect(screen.getByText('A step towards “Plan the garden”')).toBeVisible();
+});
 
 const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
@@ -33,6 +38,16 @@ it.each([
   await press(`More: ${task.title}`);
   await press(`${label}: ${task.title}`);
   expect(update).toHaveBeenCalledWith(task, change);
+});
+
+it('breaks a task down', async () => {
+  const { split } = renderCard();
+  await press('More: Renew passport');
+  await press('Break it down: Renew passport');
+  const steps = screen.getByLabelText('Small steps, one on each line');
+  fireEvent.change(steps, { target: { value: 'Find the form\nPrint it' } });
+  await press('Save steps');
+  expect(split).toHaveBeenCalledWith(PASSPORT, ['Find the form', 'Print it']);
 });
 
 it('edits every detail', async () => {

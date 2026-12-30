@@ -7,7 +7,7 @@ import type { Run } from './useCommands.ts';
 const updateOpen = (cache: QueryClient, update: (task: Task) => Task[]) =>
   cache.setQueryData<Task[]>(['tasks'], (tasks) => tasks?.flatMap((task) => update(task)));
 
-export function createTaskActions(run: Run) {
+const createUpdate = (run: Run) => {
   const update = async (task: Task, change: TaskChange): Promise<'saved' | 'failed'> =>
     run({
       send: () => client.api.tasks[':id'].changes.$post({ param: { id: task.id }, json: change }),
@@ -17,21 +17,29 @@ export function createTaskActions(run: Run) {
         updateOpen(cache, (other) => (other.id === task.id ? updateTask(other, change) : [other]));
       },
     });
+  return update;
+};
 
-  const save = ({ id }: Task, details: TaskDetails) =>
+export const createTaskActions = (run: Run) => ({
+  update: createUpdate(run),
+  save: ({ id }: Task, details: TaskDetails) =>
     run({
       send: () => client.api.tasks[':id'].$put({ param: { id }, json: details }),
       done: 'Saved.',
       expect: (cache) => {
         updateOpen(cache, (other) => [other.id === id ? { ...other, ...details } : other]);
       },
+    }),
+  split: ({ id }: Task, titles: readonly string[]) => {
+    const steps = titles.map((title) => ({ id: crypto.randomUUID(), title }));
+    return run({
+      send: () => client.api.tasks[':id'].steps.$post({ param: { id }, json: { steps } }),
+      done: 'Broken down. Just the first step is a good start.',
     });
-
-  const add = (details: TaskDetails) =>
+  },
+  add: (details: TaskDetails) =>
     run({
       send: () => client.api.tasks.$post({ json: { ...details, id: crypto.randomUUID() } }),
       done: 'Added to your tasks.',
-    });
-
-  return { add, update, save };
-}
+    }),
+});

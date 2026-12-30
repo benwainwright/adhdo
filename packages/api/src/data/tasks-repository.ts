@@ -1,4 +1,4 @@
-import type { NewTask, TaskChange, TaskDetails } from '@starter/core';
+import type { NewTask, TaskChange, TaskDetails, TaskSteps } from '@starter/core';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { taskEvents, tasks } from '#src/schema.ts';
 import { Repository, type Database } from './repository.ts';
@@ -80,6 +80,31 @@ export class TasksRepository extends Repository<typeof tasks> {
 
   public async saveTaskOnce(ownerId: string, details: NewTask) {
     return createTaskOnce(this.database, { ...details, ownerId });
+  }
+
+  public async saveStepsOnce(ownerId: string, { id, steps }: TaskSteps & { id: string }) {
+    const owned = and(eq(this.table.id, id), eq(this.table.ownerId, ownerId));
+    const start = Date.now();
+    return this.database.transaction(async (transaction) => {
+      const [parent] = await transaction
+        .update(this.table)
+        .set({ consideredAt: new Date(start) })
+        .where(owned)
+        .returning();
+      if (!parent) {
+        return;
+      }
+      const { projectId, importance } = parent;
+      const shared = { ownerId, projectId, importance, parentId: id, notes: '' };
+      const rows = steps.map((step, index) => ({
+        ...step,
+        ...shared,
+        effort: 'unknown' as const,
+        createdAt: new Date(start + index),
+      }));
+      await transaction.insert(this.table).values(rows).onConflictDoNothing();
+      return toTask(parent);
+    });
   }
 
   public async updateDetails(ownerId: string, { id, ...details }: TaskDetails & { id: string }) {

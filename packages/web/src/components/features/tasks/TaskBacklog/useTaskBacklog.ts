@@ -31,5 +31,7 @@ export function useTaskBacklog({ tasks, clock, add }: TaskBacklogOptions) {
     .map((name) => ({ name, tasks: tasks.filter((task) => findGroup(task) === name) }))
     .filter((group) => group.tasks.length > 0);
 
-  return { groups, ...useAdding(add) };
+  const findParent = ({ parentId }: Task) => tasks.find(({ id }) => id === parentId);
+
+  return { groups, findParent, ...useAdding(add) };
 }

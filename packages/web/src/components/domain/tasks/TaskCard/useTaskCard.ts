@@ -2,22 +2,20 @@ import type { Task, TaskChange, TaskDetails } from '@starter/core';
 import { useKnownProjects } from '#src/known-projects.ts';
 import { usePanels } from '#src/usePanels.ts';
 
+type Saved = Promise<'saved' | 'failed'>;
+
 export interface TaskActions {
-  readonly update: (task: Task, change: TaskChange) => Promise<'saved' | 'failed'>;
-  readonly save: (task: Task, details: TaskDetails) => Promise<'saved' | 'failed'>;
+  readonly update: (task: Task, change: TaskChange) => Saved;
+  readonly save: (task: Task, details: TaskDetails) => Saved;
+  readonly split: (task: Task, titles: readonly string[]) => Saved;
 }
 
 export function useTaskCard(task: Task, actions: TaskActions) {
-  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more'>();
+  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more' | 'split'>();
   const project = useKnownProjects().findProject(task.projectId);
 
-  const run = (change: TaskChange) => {
-    leave();
-    void actions.update(task, change);
-  };
-
-  const save = async (details: TaskDetails) => {
-    if ((await actions.save(task, details)) === 'saved') {
+  const leaveOnceSaved = async (saving: Saved) => {
+    if ((await saving) === 'saved') {
       leave();
     }
   };
@@ -26,8 +24,12 @@ export function useTaskCard(task: Task, actions: TaskActions) {
     panel,
     projectText: project ? `Part of ${project.title}` : '',
     leave,
-    run,
-    save,
     switchTo,
+    run: (change: TaskChange) => {
+      leave();
+      void actions.update(task, change);
+    },
+    save: (details: TaskDetails) => leaveOnceSaved(actions.save(task, details)),
+    split: (titles: readonly string[]) => leaveOnceSaved(actions.split(task, titles)),
   };
 }

@@ -1,0 +1,94 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'bun:test';
+import { Today } from '#src/components/features/home/Today/Today.tsx';
+import type { TodayData } from '#src/components/features/home/Today/today-actions.ts';
+import { CLEANING, GARDEN, PASSPORT, SHELVES } from '#stories/sample-data.ts';
+import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
+
+const succeed = () => Promise.resolve('saved' as const);
+const NOTHING: TodayData = { tasks: [], projects: [], responsibilities: [], checkIn: MEDIUM };
+
+const renderToday = (data: Partial<TodayData>) => {
+  const tasks = {
+    update: vi.fn(succeed),
+    save: vi.fn(succeed),
+    split: vi.fn(succeed),
+    add: vi.fn(succeed),
+  };
+  const responsibilities = { update: vi.fn(succeed), complete: vi.fn(succeed) };
+  const session = { ...TODAY.session, reject: vi.fn() };
+  const actions = { tasks, responsibilities, answer: vi.fn(succeed) };
+  const state = { kind: 'ready' as const, data: { ...NOTHING, ...data } };
+  render(<Today {...TODAY} state={state} session={session} actions={actions} />);
+  return { ...actions, session };
+};
+
+const press = async (name: string) => {
+  await userEvent.click(screen.getByRole('button', { name }));
+};
+
+const fill = (label: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+};
+
+it('asks about energy each day before suggesting anything', async () => {
+  const { answer } = renderToday({ ...WORK, checkIn: { ...MEDIUM, on: '2027-01-03' } });
+  expect(screen.queryByRole('region', { name: 'What might fit' })).toBeNull();
+  const deadlines = screen.getByRole('region', { name: 'Real deadlines' });
+  expect(within(deadlines).getByText('File tax return')).toBeVisible();
+  fill('Time you’d like to spend', '30');
+  await press('Low');
+  expect(answer).toHaveBeenCalledWith({ energy: 'low', minutes: 30, on: '2027-01-04' });
+});
+
+it('suggests nothing on a rest day', () => {
+  renderToday({ ...WORK, checkIn: { ...MEDIUM, energy: 'rest' } });
+  expect(screen.getByText('You’re resting today. That counts.')).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'What might fit' })).toBeNull();
+});
+
+it('acts on a suggested task', async () => {
+  const { tasks, session } = renderToday({ tasks: [PASSPORT] });
+  await press('Done: Renew passport');
+  expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });
+  await press('Something else: Renew passport');
+  expect(session.reject).toHaveBeenCalledWith(PASSPORT.id);
+  await press('Not now: Renew passport');
+  await press('Tomorrow');
+  const delay = { kind: 'defer', until: '2027-01-05' };
+  expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, delay);
+  await press('Break it down: Renew passport');
+  fill('Small steps, one on each line', 'Find the form');
+  await press('Save steps');
+  expect(tasks.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
+});
+
+it('acts on a suggested responsibility', async () => {
+  const { responsibilities } = renderToday({ responsibilities: [CLEANING] });
+  await press('Not now: Clean the bathroom');
+  await press('Tomorrow');
+  const delay = { kind: 'defer', until: '2027-01-05' };
+  expect(responsibilities.update).toHaveBeenCalledWith(CLEANING, delay);
+  await press('Done: Clean the bathroom');
+  expect(responsibilities.complete).toHaveBeenCalledWith(CLEANING, '2027-01-04');
+});
+
+it('asks for a project’s next step', async () => {
+  const { tasks } = renderToday({ projects: [SHELVES] });
+  await press('Add a step: Build shelves');
+  fill('Title', 'Buy brackets');
+  await press('Save step');
+  const step = { title: 'Buy brackets', projectId: SHELVES.id };
+  expect(tasks.add).toHaveBeenCalledWith(expect.objectContaining(step));
+});
+
+it('offers to break down what doesn’t fit', async () => {
+  const big = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
+  const { tasks } = renderToday({ tasks: [big] });
+  expect(screen.getByText('Nothing here fits right now, and that’s fine.')).toBeVisible();
+  await press('Break it down: Plan the garden');
+  fill('Small steps, one on each line', 'Sketch the beds');
+  await press('Save steps');
+  expect(tasks.split).toHaveBeenCalledWith(big, ['Sketch the beds']);
+});

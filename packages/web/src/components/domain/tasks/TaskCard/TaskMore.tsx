@@ -1,13 +1,13 @@
 import type { Task, TaskChange } from '@starter/core';
 import { ButtonRow, type Action } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import type { useTaskCard } from './useTaskCard.ts';
 
 interface TaskMoreProperties {
   readonly task: Task;
-  readonly run: (change: TaskChange) => void;
-  readonly edit: () => void;
+  readonly card: ReturnType<typeof useTaskCard>;
 }
 
-export function TaskMore({ task, run, edit }: TaskMoreProperties) {
+export function TaskMore({ task, card: { run, switchTo } }: TaskMoreProperties) {
   const makeAction = (label: string, change: TaskChange): Action => ({
     label,
     onPress: () => {
@@ -17,7 +17,8 @@ export function TaskMore({ task, run, edit }: TaskMoreProperties) {
   const isWaiting = task.status === 'waiting';
   const isResting = isWaiting || task.deferredUntil !== null;
   const actions = [
-    { label: 'Edit', onPress: edit },
+    { label: 'Edit', onPress: switchTo('edit') },
+    { label: 'Break it down', onPress: switchTo('split') },
     ...(isResting ? [makeAction('Bring back now', { kind: 'reopen' })] : []),
     ...(isWaiting ? [] : [makeAction('Waiting on someone', { kind: 'wait' })]),
     makeAction('Let it go', { kind: 'archive' }),

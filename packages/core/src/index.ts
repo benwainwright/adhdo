@@ -20,6 +20,23 @@ export {
   type Credentials,
 } from './accounts.ts';
 
+export { listCandidates } from './candidates.ts';
+
+export {
+  CHECK_IN_KINDS,
+  ENERGIES,
+  latestCheckIn,
+  newCheckIn,
+  type Energy,
+  type NewCheckIn,
+} from './check-ins.ts';
+
+export { findDeadlineRisks } from './deadlines.ts';
+
+export { chooseMenu, LONGEST_MENU, type Capacity } from './menu.ts';
+
+export type { Reason, Suggestion, SuggestionSource, Workload } from './suggestions.ts';
+
 export {
   addDays,
   countDaysBetween,
@@ -83,15 +100,18 @@ export {
   LONGEST_ESTIMATE,
   LONGEST_NOTES,
   LONGEST_TITLE,
+  MOST_STEPS,
   newTask,
   task,
   taskChange,
   taskDetails,
   taskList,
+  taskSteps,
   TASK_STATUSES,
   type Clock,
   type NewTask,
   type Task,
   type TaskChange,
   type TaskDetails,
+  type TaskSteps,
 } from './tasks.ts';

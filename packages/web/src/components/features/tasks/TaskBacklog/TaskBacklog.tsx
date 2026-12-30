@@ -2,13 +2,10 @@ import type { Clock, Task, TaskDetails } from '@starter/core';
 import { Button } from '#src/components/core/Button.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
-import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
-import { TaskCard } from '#src/components/domain/tasks/TaskCard/TaskCard.tsx';
 import type { TaskActions } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
 import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
+import { BacklogGroup } from './BacklogGroup.tsx';
 import { useTaskBacklog } from './useTaskBacklog.ts';
-
-const FEW = 10;
 
 export interface TaskBacklogProperties {
   readonly state: Loadable<readonly Task[]>;
@@ -21,24 +18,26 @@ export interface TaskBacklogProperties {
 
 export function TaskBacklog({ state, notice, clock, actions, add, retry }: TaskBacklogProperties) {
   const tasks = state.kind === 'ready' ? state.data : [];
-  const { groups, isAdding, open, leave, save } = useTaskBacklog({ tasks, clock, add });
+  const { groups, findParent, ...adding } = useTaskBacklog({ tasks, clock, add });
+  const form = { name: 'New task', saveLabel: 'Save task', start: {} };
   return (
     <>
-      {isAdding ? (
-        <TaskForm name="New task" saveLabel="Save task" start={{}} save={save} close={leave} />
+      {adding.isAdding ? (
+        <TaskForm {...form} save={adding.save} close={adding.leave} />
       ) : (
-        <Button label="New task" onPress={open} />
+        <Button label="New task" onPress={adding.open} />
       )}
       <Notice {...notice} />
       {state.kind !== 'ready' && <LoadStatus kind={state.kind} what="your tasks" retry={retry} />}
       {state.kind === 'ready' && groups.length === 0 && <p>No tasks at the moment.</p>}
       {groups.map((group) => (
-        <section key={group.name} aria-label={group.name}>
-          <h2>{group.name}</h2>
-          <ShortList name={group.name} items={group.tasks} limit={FEW}>
-            {(task) => <TaskCard task={task} clock={clock} actions={actions} />}
-          </ShortList>
-        </section>
+        <BacklogGroup
+          key={group.name}
+          group={group}
+          findParent={findParent}
+          clock={clock}
+          actions={actions}
+        />
       ))}
     </>
   );

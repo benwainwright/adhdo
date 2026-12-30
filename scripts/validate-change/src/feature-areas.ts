@@ -4,7 +4,8 @@ export interface FeatureArea {
 }
 
 export const FEATURE_AREAS: FeatureArea[] = [
-  { name: 'welcome', phrases: ['welcome', 'home', 'message'] },
+  { name: 'welcome', phrases: ['welcome', 'message'] },
+  { name: 'home', phrases: ['home', 'today', 'check in', 'suggestion', 'candidate'] },
   { name: 'projects', phrases: ['project'] },
   { name: 'responsibilities', phrases: ['responsibility', 'completion'] },
   { name: 'inbox', phrases: ['inbox', 'capture', 'note'] },

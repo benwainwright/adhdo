@@ -18,6 +18,7 @@ export const PASSPORT: Task = {
   id: '7d204e30-ac77-4e20-9f51-3b4c5d6e7f80',
   title: 'Renew passport',
   notes: '',
+  parentId: null,
   projectId: null,
   dueDate: null,
   dueTime: null,

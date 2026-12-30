@@ -1,0 +1,25 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Today } from '#src/components/features/home/Today/Today.tsx';
+import { GARDEN } from '#stories/sample-data.ts';
+import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
+
+const meta = { component: Today, args: TODAY } satisfies Meta<typeof Today>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const EMPTY = { tasks: [], projects: [], responsibilities: [] };
+const BIG = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
+
+export const Answered: Story = {};
+export const Asking: Story = { args: { state: { kind: 'ready', data: WORK } } };
+export const Resting: Story = {
+  args: { state: { kind: 'ready', data: { ...WORK, checkIn: { ...MEDIUM, energy: 'rest' } } } },
+};
+export const NothingFits: Story = {
+  args: { state: { kind: 'ready', data: { ...EMPTY, tasks: [BIG], checkIn: MEDIUM } } },
+};
+export const Empty: Story = {
+  args: { state: { kind: 'ready', data: { ...EMPTY, checkIn: MEDIUM } } },
+};
+export const Loading: Story = { args: { state: { kind: 'loading' } } };
+export const Failed: Story = { args: { state: { kind: 'failed' } } };

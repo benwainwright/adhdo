@@ -1,6 +1,7 @@
 import { findLocalDate, type Clock, type Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
+import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
 import { TaskMore } from './TaskMore.tsx';
 import type { useTaskCard } from './useTaskCard.ts';
 
@@ -29,7 +30,8 @@ export function TaskButtons({ task, clock, card }: TaskButtonsProperties) {
     <>
       <ButtonRow name={`Actions for ${title}`} subject={title} actions={actions} />
       {panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
-      {panel === 'more' && <TaskMore task={task} run={run} edit={switchTo('edit')} />}
+      {panel === 'more' && <TaskMore task={task} card={card} />}
+      {panel === 'split' && <SplitForm title={title} save={card.split} close={card.leave} />}
     </>
   );
 }

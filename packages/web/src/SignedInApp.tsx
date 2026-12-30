@@ -1,13 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { MainMenu } from './components/domain/navigation/MainMenu/MainMenu.tsx';
-import { HomePage } from './pages/HomePage.tsx';
 import { ProjectsProvider } from './ProjectsProvider.tsx';
+import { HomeRoute } from './routes/HomeRoute.tsx';
 import { InboxRoute } from './routes/InboxRoute.tsx';
 import { ProjectsRoute } from './routes/ProjectsRoute.tsx';
 import { ResponsibilitiesRoute } from './routes/ResponsibilitiesRoute.tsx';
 import { SettingsRoute, type SettingsRouteProperties } from './routes/SettingsRoute.tsx';
 import { FinishedTasksRoute, TasksRoute } from './routes/TasksRoute.tsx';
 import { useInbox } from './useInbox.ts';
+import { useMenuSession } from './useMenuSession.ts';
 
 function AppRoutes(session: SettingsRouteProperties) {
   const { state, retry, captured, notice, add, saveAgain } = useInbox();
@@ -20,7 +21,7 @@ function AppRoutes(session: SettingsRouteProperties) {
   const inbox = <InboxRoute capture={capture} state={state} retry={retry} />;
   return (
     <Routes>
-      <Route path="/" element={<HomePage capture={capture} />} />
+      <Route path="/" element={<HomeRoute capture={capture} session={useMenuSession()} />} />
       <Route path="/inbox" element={inbox} />
       <Route path="/tasks" element={<TasksRoute />} />
       <Route path="/tasks/finished" element={<FinishedTasksRoute />} />

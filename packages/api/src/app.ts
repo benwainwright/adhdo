@@ -10,6 +10,7 @@ import {
 } from './accounts/authentication.ts';
 import { createSessionRoutes } from './accounts/session-routes.ts';
 import { requireEtag } from './app/answer-not-modified.ts';
+import { createCheckInRoutes } from './check-ins/check-in-routes.ts';
 import { createWithAppData, type WithAppData } from './data/app-data.ts';
 import type { Database } from './data/repository.ts';
 import { SessionsRepository } from './data/sessions-repository.ts';
@@ -43,5 +44,6 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .route('/', createInboxRoutes(withData))
     .route('/', createTaskRoutes(withData))
     .route('/', createProjectRoutes(withData))
-    .route('/', createResponsibilityRoutes(withData));
+    .route('/', createResponsibilityRoutes(withData))
+    .route('/', createCheckInRoutes(withData));
 }

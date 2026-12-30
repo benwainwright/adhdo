@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { DEFAULT_TIME_ZONE, findLocalDate } from '@starter/core';
 import { afterEach, expect, it, vi } from 'bun:test';
 import { fetchApi } from '#src/client.ts';
 import { App } from '#src/App.tsx';
@@ -12,6 +13,7 @@ const SIGNED_IN = {
   'GET /api/notes': [{ items: [BATHROOM] }],
   'GET /api/tasks': [{ tasks: [PASSPORT] }],
   'GET /api/tasks/finished': [{ tasks: [] }],
+  'GET /api/check-ins/latest': [{ checkIn: null }],
   'GET /api/projects': [{ projects: [SHELVES] }],
   'GET /api/responsibilities': [{ responsibilities: [CLEANING] }],
 } satisfies Parameters<typeof stubApi>[0];
@@ -70,6 +72,18 @@ it('captures a thought, and lets one that couldn’t be saved be saved again', a
   await userEvent.click(saveAgain);
   expect(await screen.findByText('Saved to your inbox.')).toBeVisible();
   expect(screen.getByText('book dentist')).toBeVisible();
+});
+
+it('suggests something that fits after asking about energy', async () => {
+  const api = stubApi({ ...SIGNED_IN, 'POST /api/check-ins': [{}, 201] });
+  render(<App />);
+  const low = await screen.findByRole('button', { name: 'Low' });
+  const on = findLocalDate(new Date(), DEFAULT_TIME_ZONE);
+  const checkIn = { id: DENTIST.id, energy: 'low', on };
+  api.answer('GET /api/check-ins/latest', [{ checkIn }]);
+  await userEvent.click(low);
+  expect(await screen.findByRole('region', { name: 'What might fit' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Renew passport' })).toBeVisible();
 });
 
 it('turns something from the inbox into a task', async () => {

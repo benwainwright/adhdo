@@ -117,6 +117,20 @@ it('shows a change at once, and puts it back if it couldn’t be saved', async (
   expect(result.current.notice.undo).toBeUndefined();
 });
 
+it('breaks a task down into steps', async () => {
+  const { api, result } = await renderTasks({
+    [`POST /api/tasks/${PASSPORT.id}/steps`]: [{ tasks: [] }, 201],
+  });
+  await act(() => result.current.actions.split(PASSPORT, ['Find the form', 'Print it']));
+  expect(result.current.notice.text).toMatch(/^Broken down/);
+  const id = expect.any(String) as unknown;
+  const steps = [
+    { id, title: 'Find the form' },
+    { id, title: 'Print it' },
+  ];
+  expect(readSent(api, 'POST')).toEqual([{ steps }]);
+});
+
 it('edits and adds tasks', async () => {
   const { api, result } = await renderTasks({
     [`PUT /api/tasks/${PASSPORT.id}`]: [PASSPORT],

@@ -2,6 +2,7 @@ import { engagement, isReturning, type Clock } from '@starter/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { client } from './client.ts';
+import { usePreferences } from './usePreferences.ts';
 
 async function loadEngagement() {
   const response = await client.api.engagement.$get();
@@ -9,11 +10,15 @@ async function loadEngagement() {
 }
 
 export function useWelcome(clock: Clock) {
-  const { data, isPending } = useQuery({ queryKey: ['engagement'], queryFn: loadEngagement });
+  const activity = useQuery({ queryKey: ['engagement'], queryFn: loadEngagement });
+  const preferences = usePreferences();
   const [awaySince, setAwaySince] = useState<string | null>(null);
   const [closedFor, setClosedFor] = useState<string | null>(null);
-  if (data && isReturning(data, clock) && data.lastActiveAt !== awaySince) {
-    setAwaySince(data.lastActiveAt);
+  const isPending = activity.isPending || preferences.isPending;
+  const lastActiveAt = activity.data?.lastActiveAt ?? null;
+  const { daysAway } = preferences.choices;
+  if (!isPending && lastActiveAt !== awaySince && isReturning({ lastActiveAt, daysAway }, clock)) {
+    setAwaySince(lastActiveAt);
   }
   return {
     isPending,

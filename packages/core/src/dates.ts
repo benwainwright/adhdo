@@ -4,7 +4,21 @@ export const DEFAULT_TIME_ZONE = 'Europe/London';
 export const localDate = z.iso.date();
 export const localTime = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 
+export const WEEKDAYS = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
 const DAY_MS = 86_400_000;
+
+export const isWeekday = (date: string, weekday: Weekday | null) =>
+  weekday !== null && WEEKDAYS.indexOf(weekday) === new Date(date).getUTCDay();
 
 export interface LocalMoment {
   readonly date: string;

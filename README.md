@@ -1,6 +1,6 @@
 # ADHDo
 
-A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far, people can capture anything on their mind in a private **Inbox** with one field, and nothing else to decide. An item that can’t be saved stays on screen until it can be. Later, each item can become a task, a project or a responsibility, be kept as a note or be discarded. Under **Tasks**, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone. **Projects** hold steps, ask for the next small one when there is none, and can be paused without losing anything. **Responsibilities** come round again, counted from when they were last done, so a missed one is offered once and never piles up. **Home** asks how much energy someone has, then suggests up to three things that fit and says why. Anything can be swapped, put off or broken into smaller steps, and resting is a fine answer. Real deadlines that are close always show there, whatever the answer. **Week** shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. An empty week is allowed, and nothing carries over as debt. A task that keeps being put off, or a project that hasn’t moved for a month, leaves the suggestions and gets one gentle question instead: does it still matter? Someone who comes back after a week or more away is welcomed and offered a small week, with nothing to catch up on. People register and sign in by email, and an administrator approves each account before it can be used.
+A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far, people can capture anything on their mind in a private **Inbox** with one field, and nothing else to decide. An item that can’t be saved stays on screen until it can be. Later, each item can become a task, a project or a responsibility, be kept as a note or be discarded. Under **Tasks**, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone. **Projects** hold steps, ask for the next small one when there is none, and can be paused without losing anything. **Responsibilities** come round again, counted from when they were last done, so a missed one is offered once and never piles up. **Home** asks how much energy someone has, then suggests up to three things that fit and says why. Anything can be swapped, put off or broken into smaller steps, and resting is a fine answer. Real deadlines that are close always show there, whatever the answer. **Week** shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. An empty week is allowed, and nothing carries over as debt. A task that keeps being put off, or a project that hasn’t moved for a month, leaves the suggestions and gets one gentle question instead: does it still matter? Someone who comes back after a week or more away is welcomed and offered a small week, with nothing to catch up on. **Reminders** can come to a phone or computer a few times a week, at times each person chooses, and stay out of quiet hours. They can be snoozed for an hour or stopped for a week, and never build up. People register and sign in by email, and an administrator approves each account before it can be used.
 
 ## Run locally
 
@@ -41,6 +41,19 @@ Anyone can register with an email and a password of at least 12 characters. The 
 Every API path needs a session unless it is listed in `PUBLIC_PATHS` in [authentication.ts](packages/api/src/accounts/authentication.ts), and `/api/accounts` needs an administrator. Passwords are hashed with scrypt. Sessions last 30 days, in an HttpOnly cookie whose hash is stored in the database.
 
 The app sends no email, so it doesn't prove that people own the address they register. Check who they are before approving them. There is no password reset or limit on sign-in attempts, so add them before opening an app to the public.
+
+## Reminders
+
+Vercel Cron calls `/api/cron/reminders` every 15 minutes between 06:00 and 22:59 UTC, as set in [vercel.json](vercel.json). Each run saves the reminders that are due, then sends them with Web Push. A reminder is sent once however often the job runs, is tried up to four times if nothing gets through, and is dropped if it is no longer useful by then. It runs only in the daytime so that the database can sleep.
+
+Production needs two environment variables. Without them the app works, and **Settings** says that reminders haven’t been set up.
+
+| Variable           | Value                                                                      |
+| ------------------ | -------------------------------------------------------------------------- |
+| `CRON_SECRET`      | A long random string. Vercel sends it with each scheduled request.         |
+| `PUSH_PRIVATE_KEY` | A P-256 private key as 32 base64url bytes. The public key comes from this. |
+
+Changing `PUSH_PRIVATE_KEY` stops reminders on every device until each is turned on again. The local server uses a fake push service, so nothing is really sent.
 
 ## Declaring route data
 

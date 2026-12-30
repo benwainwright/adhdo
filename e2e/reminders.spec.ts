@@ -1,0 +1,86 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './expect-accessible.ts';
+import { signInAsNewPerson } from './new-person.ts';
+
+async function useFakePushService(page: Page) {
+  await page.addInitScript(() => {
+    const createSubscription = () => {
+      const endpoint = `https://fcm.googleapis.com/${crypto.randomUUID()}`;
+      return {
+        endpoint,
+        toJSON: () => ({ endpoint, keys: { p256dh: 'key', auth: 'auth' } }),
+        unsubscribe: () => {
+          browser.subscription = null;
+          return Promise.resolve(true);
+        },
+      };
+    };
+    const browser: { subscription: ReturnType<typeof createSubscription> | null } = {
+      subscription: null,
+    };
+    const pushManager = {
+      getSubscription: () => Promise.resolve(browser.subscription),
+      subscribe: () => {
+        browser.subscription = createSubscription();
+        return Promise.resolve(browser.subscription);
+      },
+    };
+    const registration = { pushManager };
+    const serviceWorker = {
+      ready: Promise.resolve(registration),
+      register: () => Promise.resolve(registration),
+      getRegistration: () => Promise.resolve(registration),
+      addEventListener: () => undefined,
+    };
+    Object.defineProperty(navigator, 'serviceWorker', { value: serviceWorker });
+    Object.defineProperty(globalThis, 'Notification', {
+      value: { permission: 'default', requestPermission: () => Promise.resolve('granted') },
+    });
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`turns reminders on and off for a device at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await useFakePushService(page);
+    await signInAsNewPerson(page, request);
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await page.getByRole('button', { name: 'Turn on reminders' }).click();
+    await expect(page.getByText('Reminders are on for this device.')).toBeVisible();
+    await page.getByRole('button', { name: 'Send a test' }).click();
+    await expect(page.getByText('Sent. It should appear in a moment.')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Turn off reminders' }).click();
+    await expect(page.getByText('Reminders are off for this device.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Turn on reminders' })).toBeVisible();
+  });
+
+  test(`keeps to someone’s own times, and gives them a break, at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await page.getByLabel('Look at the week ahead on').selectOption('Saturday');
+    await page.getByLabel('Week ahead time').selectOption('10:30');
+    await page.getByLabel('Quiet from').fill('');
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+    await expect(page.getByText('Choose when quiet hours start and end.')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel('Quiet from').fill('20:00');
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+    await page.getByRole('button', { name: 'Take a week off' }).click();
+    await expect(page.getByText(/^No check-ins until/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Look at the week ahead on')).toHaveValue('saturday');
+    await expect(page.getByLabel('Week ahead time')).toHaveValue('10:30');
+    await expect(page.getByLabel('Quiet from')).toHaveValue('20:00');
+    await page.getByRole('button', { name: 'End the break' }).click();
+    await expect(page.getByText('Reminders can come through again.')).toBeVisible();
+  });
+}

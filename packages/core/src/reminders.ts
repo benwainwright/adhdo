@@ -1,0 +1,119 @@
+import { addDays, countDaysBetween, findInstant, findLocalDate, isWeekday } from './dates.ts';
+import { findNoticeDays, isOpenTask } from './deadlines.ts';
+import { isReturning } from './engagement.ts';
+import { findPlanWeek } from './plans.ts';
+import type { Preferences } from './preferences.ts';
+import type { Clock, Task } from './tasks.ts';
+
+export const REMINDER_KINDS = ['weekly', 'midweek', 'inbox', 'restart', 'deadline'] as const;
+export type ReminderKind = (typeof REMINDER_KINDS)[number];
+
+export interface ReminderFacts {
+  readonly clock: Clock;
+  readonly preferences: Preferences;
+  readonly lastActiveAt: string | null;
+  readonly checkedInOn: string | null;
+  readonly plannedWeek: string | null;
+  readonly oldestInboxAt: string | null;
+  readonly tasks: readonly Task[];
+}
+
+export interface Reminder {
+  readonly kind: ReminderKind;
+  readonly key: string;
+  readonly expiresAt: Date;
+}
+
+const ROUTINE_MS = 10_800_000;
+const DAYS_IN_INBOX = 2;
+const ABSENCES_BEFORE_LAST_INVITATION = 3;
+
+const findToday = ({ now, timeZone }: Clock) => findLocalDate(now, timeZone);
+
+export const isPaused = ({ pausedUntil }: Pick<Preferences, 'pausedUntil'>, today: string) =>
+  pausedUntil !== null && pausedUntil > today;
+
+const isAway = ({ lastActiveAt, preferences: { daysAway }, clock }: ReminderFacts) =>
+  isReturning({ lastActiveAt, daysAway }, clock);
+
+const countDaysSince = (instant: string, clock: Clock) =>
+  countDaysBetween(findLocalDate(new Date(instant), clock.timeZone), findToday(clock));
+
+export function listDeadlinesToMention({ tasks, clock }: Pick<ReminderFacts, 'tasks' | 'clock'>) {
+  const today = findToday(clock);
+  return tasks
+    .filter((task) => isOpenTask(task))
+    .flatMap((task) =>
+      task.dueDate === null ? [] : { task, daysLeft: countDaysBetween(today, task.dueDate) },
+    )
+    .filter(({ task, daysLeft }) => [0, 1, findNoticeDays(task)].includes(daysLeft))
+    .toSorted((first, second) => first.daysLeft - second.daysLeft);
+}
+
+function isWantedRoutine(kind: 'weekly' | 'midweek' | 'inbox', facts: ReminderFacts) {
+  const { checkedInOn, plannedWeek, oldestInboxAt, clock } = facts;
+  switch (kind) {
+    case 'weekly': {
+      return plannedWeek !== findPlanWeek(findToday(clock));
+    }
+    case 'midweek': {
+      return checkedInOn !== findToday(clock);
+    }
+    case 'inbox': {
+      return oldestInboxAt !== null && countDaysSince(oldestInboxAt, clock) >= DAYS_IN_INBOX;
+    }
+  }
+}
+
+export function isWantedReminder(kind: ReminderKind, facts: ReminderFacts) {
+  const { preferences, clock } = facts;
+  if (kind === 'deadline') {
+    return preferences.remindsOfDeadlines && listDeadlinesToMention(facts).length > 0;
+  }
+  if (isPaused(preferences, findToday(clock))) {
+    return false;
+  }
+  return kind === 'restart'
+    ? preferences.remindsWhenAway && isAway(facts)
+    : !isAway(facts) && isWantedRoutine(kind, facts);
+}
+
+function findRestartKey({ lastActiveAt, preferences, clock }: ReminderFacts) {
+  if (lastActiveAt === null) {
+    return 'restart';
+  }
+  const lastDay = findLocalDate(new Date(lastActiveAt), clock.timeZone);
+  const daysBeforeLast = preferences.daysAway * ABSENCES_BEFORE_LAST_INVITATION;
+  const isLast = countDaysSince(lastActiveAt, clock) >= daysBeforeLast;
+  return `restart:${lastDay}:${isLast ? '2' : '1'}`;
+}
+
+function listSchedule({ preferences: chosen, clock }: ReminderFacts) {
+  const today = findToday(clock);
+  const isMidweek =
+    isWeekday(today, chosen.firstMidweekDay) || isWeekday(today, chosen.secondMidweekDay);
+  return [
+    { kind: 'deadline', isDay: true, time: chosen.deadlineTime },
+    { kind: 'restart', isDay: true, time: chosen.midweekTime },
+    { kind: 'weekly', isDay: isWeekday(today, chosen.weeklyDay), time: chosen.weeklyTime },
+    { kind: 'midweek', isDay: isMidweek, time: chosen.midweekTime },
+    { kind: 'inbox', isDay: isWeekday(today, chosen.inboxDay), time: chosen.inboxTime },
+  ] as const;
+}
+
+export function listReminders(facts: ReminderFacts): Reminder[] {
+  const { now, timeZone } = facts.clock;
+  const date = findToday(facts.clock);
+  const midnight = findInstant({ date: addDays(date, 1), time: '00:00' }, timeZone);
+  return listSchedule(facts)
+    .filter(({ isDay }) => isDay)
+    .map(({ kind, time }) => {
+      const startsAt = findInstant({ date, time }, timeZone);
+      const routineEnd = new Date(startsAt.getTime() + ROUTINE_MS);
+      const key = kind === 'restart' ? findRestartKey(facts) : `${kind}:${date}`;
+      return { kind, key, startsAt, expiresAt: kind === 'deadline' ? midnight : routineEnd };
+    })
+    .filter(({ startsAt, expiresAt }) => startsAt <= now && now < expiresAt)
+    .filter(({ kind }) => isWantedReminder(kind, facts))
+    .map(({ kind, key, expiresAt }) => ({ kind, key, expiresAt }));
+}

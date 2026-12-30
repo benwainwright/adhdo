@@ -19,5 +19,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
     phrases: ['user', 'people', 'auth', 'password', 'login', 'account', 'session', 'sign in'],
   },
   { name: 'scenarios', phrases: ['scenario'] },
+  { name: 'reminders', phrases: ['reminder', 'notification', 'push', 'quiet hours', 'snooze'] },
   { name: 'settings', phrases: ['settings', 'preferences'] },
 ];

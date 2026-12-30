@@ -5,6 +5,7 @@ import type { NoticeProperties } from './components/core/Notice/Notice.tsx';
 export interface Command {
   readonly send: () => Promise<{ readonly ok: boolean }>;
   readonly done: string;
+  readonly failed?: string;
   readonly undo?: () => void;
   readonly expect?: (cache: QueryClient) => void;
 }
@@ -27,7 +28,7 @@ export function useCommands() {
   const cache = useQueryClient();
   const [notice, setNotice] = useState<NoticeProperties>({ text: '' });
 
-  const run = async ({ send, done, undo, expect }: Command) => {
+  const run = async ({ send, done, failed = NOT_SAVED, undo, expect }: Command) => {
     setNotice({ text: '' });
     await cache.cancelQueries();
     const before = cache.getQueriesData({});
@@ -38,7 +39,7 @@ export function useCommands() {
         cache.setQueryData(key, data);
       }
     }
-    setNotice(outcome === 'saved' ? { text: done, undo } : { text: NOT_SAVED });
+    setNotice(outcome === 'saved' ? { text: done, undo } : { text: failed });
     void cache.invalidateQueries();
     return outcome;
   };

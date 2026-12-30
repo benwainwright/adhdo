@@ -1,6 +1,7 @@
 const CACHE = 'starter-shell-3';
 const PAGES_APART = ['/guide.html', '/storybook'];
 const LONGEST_WAIT_MS = 300;
+const SNOOZE = { action: 'snooze', title: 'In an hour' };
 
 async function takeOver() {
   const names = await caches.keys();
@@ -160,26 +161,44 @@ addEventListener('push', (event) => {
       renotify: true,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      data: { url: message.url ?? '/' },
+      actions: message.id ? [SNOOZE] : [],
+      data: message,
     }),
   );
 });
 
+async function answerReminder({ id }, answer) {
+  if (!id) {
+    return true;
+  }
+  const sent = await orNothing(fetch(`/api/notifications/${id}/${answer}`, { method: 'POST' }));
+  return sent?.ok ?? false;
+}
+
+async function openApp({ url: destination = '/' }) {
+  const url = new URL(destination, location.origin).href;
+  const windows = await globalThis.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const open = windows.find((client) => new URL(client.url).origin === location.origin);
+  if (!open) {
+    return globalThis.clients.openWindow(url);
+  }
+  await open.focus();
+  return open.navigate(url);
+}
+
+async function snoozeOrOpen(message) {
+  if (!(await answerReminder(message, SNOOZE.action))) {
+    await openApp(message);
+  }
+}
+
 addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url ?? '/', location.origin).href;
-  event.waitUntil(
-    (async () => {
-      const windows = await globalThis.clients.matchAll({
-        type: 'window',
-        includeUncontrolled: true,
-      });
-      const open = windows.find((client) => new URL(client.url).origin === location.origin);
-      if (!open) {
-        return globalThis.clients.openWindow(url);
-      }
-      await open.focus();
-      return open.navigate(url);
-    })(),
-  );
+  const message = event.notification.data ?? {};
+  if (event.action === SNOOZE.action) {
+    event.waitUntil(snoozeOrOpen(message));
+    return;
+  }
+  event.waitUntil(answerReminder(message, 'opened'));
+  event.waitUntil(openApp(message));
 });

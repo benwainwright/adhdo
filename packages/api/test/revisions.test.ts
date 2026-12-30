@@ -18,6 +18,9 @@ const UNCHANGED = {
   check_ins: 0,
   weekly_plans: 0,
   engagement: 0,
+  preferences: 0,
+  push_devices: 0,
+  notifications: 0,
 };
 
 it('keeps the singleton constraint in the schema used for future migrations', () => {

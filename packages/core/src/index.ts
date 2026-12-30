@@ -56,6 +56,37 @@ export {
   type WeeklyPlan,
 } from './plans.ts';
 
+export {
+  HIGHEST_PROJECT_LIMIT,
+  LONGEST_ABSENCE,
+  preferences,
+  USUAL_PREFERENCES,
+  type Preferences,
+} from './preferences.ts';
+
+export {
+  newPushDevice,
+  pushDevice,
+  pushStatus,
+  type NewPushDevice,
+  type PushDevice,
+  type PushStatus,
+} from './push.ts';
+
+export { findQuietEnd } from './quiet-hours.ts';
+
+export { describeReminder, type ReminderMessage } from './reminder-messages.ts';
+
+export {
+  isPaused,
+  isWantedReminder,
+  listReminders,
+  REMINDER_KINDS,
+  type Reminder,
+  type ReminderFacts,
+  type ReminderKind,
+} from './reminders.ts';
+
 export { findMenuSize, listPlannedItems, preparePlan, type PlannedItem } from './proposals.ts';
 
 export { listRecentlyFinished } from './review.ts';
@@ -69,6 +100,8 @@ export {
   findInstant,
   findLocalDate,
   findLocalTime,
+  WEEKDAYS,
+  type Weekday,
 } from './dates.ts';
 
 export {

@@ -21,15 +21,17 @@
     "admin:create": "tsx src/cli/create-admin.ts"
   },
   "dependencies": {
-    "@starter/core": "*",
     "@electric-sql/pglite": "0.6.3",
     "@hono/node-server": "2.1.12",
+    "@starter/core": "*",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.27",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@types/pg": "8.23.1",
+    "@types/web-push": "3.6.4",
     "drizzle-kit": "0.31.11",
     "esbuild": "0.28.2"
   }

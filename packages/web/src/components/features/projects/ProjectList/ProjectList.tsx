@@ -15,15 +15,16 @@ export interface ProjectListProperties {
     readonly first: readonly Project[];
     readonly second: readonly Task[];
   }>;
+  readonly mostActive: number;
   readonly notice: NoticeProperties;
   readonly actions: ProjectActions;
   readonly add: (details: ProjectDetails) => Promise<'saved' | 'failed'>;
   readonly retry: () => void;
 }
 
-export function ProjectList({ state, notice, actions, add, retry }: ProjectListProperties) {
+export function ProjectList({ state, notice, actions, retry, ...options }: ProjectListProperties) {
   const data = state.kind === 'ready' ? state.data : { first: [], second: [] };
-  const { groups, advice, ...adding } = useProjectList({ projects: data.first, add });
+  const { groups, advice, ...adding } = useProjectList({ ...options, projects: data.first });
   const form = { name: 'New project', saveLabel: 'Save project', start: {} };
   return (
     <>

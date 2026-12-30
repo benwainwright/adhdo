@@ -1,6 +1,6 @@
 import { accountList } from '@starter/core';
 import { createAdmin } from '#src/accounts/create-admin.ts';
-import { createApp } from '#src/app.ts';
+import { createApp, type AppOptions } from '#src/app.ts';
 import { migratedDatabase } from './migrated-database.ts';
 
 export const ADMIN = { email: 'admin@example.com', password: 'admin password' };
@@ -13,10 +13,10 @@ interface Sent {
   tag?: string;
 }
 
-export async function accountsApp() {
+export async function accountsApp(options: AppOptions = {}) {
   const database = await migratedDatabase();
   await createAdmin(database, ADMIN);
-  const app = createApp(database);
+  const app = createApp(database, options);
 
   const send = (path: string, { method = 'GET', body, cookie = '', tag = '' }: Sent = {}) =>
     app.request(path, {
@@ -53,11 +53,12 @@ export async function accountsApp() {
 
 type Api = Awaited<ReturnType<typeof accountsApp>>;
 
-export const withAccounts = (check: (api: Api) => Promise<void>) => async () => {
-  const api = await accountsApp();
-  try {
-    await check(api);
-  } finally {
-    await api.database.$client.close();
-  }
-};
+export const withAccounts =
+  (check: (api: Api) => Promise<void>, options?: AppOptions) => async () => {
+    const api = await accountsApp(options);
+    try {
+      await check(api);
+    } finally {
+      await api.database.$client.close();
+    }
+  };

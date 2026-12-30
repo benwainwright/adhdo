@@ -11,15 +11,15 @@ import {
 import { createSessionRoutes } from './accounts/session-routes.ts';
 import { requireEtag } from './app/answer-not-modified.ts';
 import { createCheckInRoutes } from './check-ins/check-in-routes.ts';
-import { createWithAppData, type WithAppData } from './data/app-data.ts';
-import { EngagementRepository } from './data/engagement-repository.ts';
+import { createAppData, createWithAppData, type WithAppData } from './data/app-data.ts';
 import type { Database } from './data/repository.ts';
-import { SessionsRepository } from './data/sessions-repository.ts';
 import { createEngagementRoutes, rememberActivity } from './engagement/engagement-routes.ts';
 import { HttpStatus } from './http-status.ts';
 import { createInboxRoutes } from './inbox/inbox-routes.ts';
 import { createPlanRoutes } from './plans/plan-routes.ts';
+import { createPreferenceRoutes } from './preferences/preference-routes.ts';
 import { createProjectRoutes } from './projects/project-routes.ts';
+import { createReminderRoutes, type ReminderOptions } from './reminders/reminder-routes.ts';
 import { createResponsibilityRoutes } from './responsibilities/responsibility-routes.ts';
 import { createTaskRoutes } from './tasks/task-routes.ts';
 
@@ -34,13 +34,18 @@ const createSettingsRoutes = (withData: WithAppData) =>
     }),
   );
 
-export function createApp(database: Database, { secure = true }: { secure?: boolean } = {}) {
-  const withData = createWithAppData(database);
+export interface AppOptions extends ReminderOptions {
+  readonly secure?: boolean;
+}
+
+export function createApp(database: Database, { secure = true, ...reminders }: AppOptions = {}) {
+  const data = createAppData(database);
+  const withData = createWithAppData(data);
   return new Hono<SessionEnvironment>()
-    .use(authenticate(new SessionsRepository(database)))
+    .use(authenticate(data.sessions))
     .use(requireUserOutsidePublicPaths)
     .use('/api/accounts/*', requireAdmin)
-    .use(rememberActivity(new EngagementRepository(database)))
+    .use(rememberActivity(data.engagement))
     .use(requireEtag(process.env['VERCEL_DEPLOYMENT_ID'], findOwner))
     .route('/', createSettingsRoutes(withData))
     .route('/', createSessionRoutes(withData, { secure }))
@@ -51,5 +56,7 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .route('/', createResponsibilityRoutes(withData))
     .route('/', createCheckInRoutes(withData))
     .route('/', createPlanRoutes(withData))
-    .route('/', createEngagementRoutes(withData));
+    .route('/', createEngagementRoutes(withData))
+    .route('/', createPreferenceRoutes(withData))
+    .route('/', createReminderRoutes({ data, withData }, reminders));
 }

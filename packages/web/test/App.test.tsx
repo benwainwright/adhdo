@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DEFAULT_TIME_ZONE, findLocalDate, findPlanWeek } from '@starter/core';
+import { DEFAULT_TIME_ZONE, findLocalDate, findPlanWeek, preferences } from '@starter/core';
 import { afterEach, expect, it, vi } from 'bun:test';
 import { fetchApi } from '#src/client.ts';
 import { App } from '#src/App.tsx';
@@ -12,6 +12,8 @@ const SIGNED_IN = {
   'GET /api/inbox': [{ items: [DENTIST] }],
   'GET /api/notes': [{ items: [BATHROOM] }],
   'GET /api/engagement': [{ lastActiveAt: null }],
+  'GET /api/preferences': [preferences.parse({})],
+  'GET /api/push': [{ publicKey: null, devices: [] }],
   'GET /api/tasks': [{ tasks: [{ ...PASSPORT, consideredAt: new Date().toISOString() }] }],
   'GET /api/tasks/finished': [{ tasks: [] }],
   'GET /api/check-ins/latest': [{ checkIn: null }],

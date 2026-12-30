@@ -10,7 +10,7 @@ export interface SessionEnvironment {
   Variables: { user: Account | undefined };
 }
 
-const PUBLIC_PATHS = new Set(['/api/session', '/api/registrations']);
+const PUBLIC_PATHS = new Set(['/api/session', '/api/registrations', '/api/cron/reminders']);
 
 export const findOwner = (context: Context<SessionEnvironment>) => context.get('user')?.id ?? '';
 

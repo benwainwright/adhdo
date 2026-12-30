@@ -5,8 +5,10 @@ import type { WithAppData } from '#src/data/app-data.ts';
 import type { EngagementRepository } from '#src/data/engagement-repository.ts';
 import { HttpStatus } from '#src/http-status.ts';
 
+const isAnsweringReminder = (path: string) => path.startsWith('/api/notifications/');
+
 const isOwnWork = ({ req, res }: Context<SessionEnvironment>) =>
-  req.method !== 'GET' && req.path !== '/api/session' && res.ok;
+  req.method !== 'GET' && req.path !== '/api/session' && !isAnsweringReminder(req.path) && res.ok;
 
 export function rememberActivity(
   engagement: EngagementRepository,

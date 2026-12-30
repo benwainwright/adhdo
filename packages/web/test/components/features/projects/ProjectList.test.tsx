@@ -11,8 +11,8 @@ const renderList = (project = SHELVES) => {
   const actions = { update: vi.fn(succeed), save: vi.fn(succeed), steps };
   const add = vi.fn(succeed);
   const state = { kind: 'ready', data: { first: [project], second: [MEASURE] } } as const;
-  const notice = { text: '' };
-  render(<ProjectList state={state} notice={notice} actions={actions} add={add} retry={vi.fn()} />);
+  const properties = { state, actions, add, notice: { text: '' }, mostActive: 3, retry: vi.fn() };
+  render(<ProjectList {...properties} />);
   return { actions, add };
 };
 

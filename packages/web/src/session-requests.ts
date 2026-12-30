@@ -5,6 +5,7 @@ import type {
   SignInOutcome,
 } from './components/features/accounts/SignIn/sign-in-text.ts';
 import { HttpStatus } from './http-status.ts';
+import { stopPush } from './lib/push.ts';
 
 export type SessionState =
   | { kind: 'loading' | 'failed' | 'signedOut' }
@@ -17,7 +18,11 @@ async function readSession(response: { json(): Promise<unknown> }): Promise<Sess
 
 export const loadSession = async () => readSession(await client.api.session.$get());
 
-export const endSession = async () => readSession(await client.api.session.$delete());
+export async function endSession() {
+  const state = await readSession(await client.api.session.$delete());
+  await stopPush();
+  return state;
+}
 
 export async function register(json: Credentials): Promise<RegisterOutcome> {
   try {

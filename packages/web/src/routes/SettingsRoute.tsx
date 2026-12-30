@@ -1,6 +1,8 @@
 import type { Account } from '@starter/core';
 import { SettingsPage } from '#src/pages/SettingsPage.tsx';
 import { useAccounts } from '#src/useAccounts.ts';
+import { useDeviceReminders } from '#src/useDeviceReminders.ts';
+import { usePreferenceSettings } from '#src/usePreferenceSettings.ts';
 
 export interface SettingsRouteProperties {
   readonly user: Account;
@@ -13,7 +15,9 @@ export function SettingsRoute({ user, hasFailedToSignOut, signOut }: SettingsRou
   const { approve, ...accounts } = useAccounts(isAdmin);
   return (
     <SettingsPage
+      {...usePreferenceSettings()}
       person={{ email: user.email, hasFailedToSignOut, signOut: () => void signOut() }}
+      reminders={useDeviceReminders()}
       accounts={isAdmin ? { ...accounts, approve: (account) => void approve(account) } : undefined}
     />
   );

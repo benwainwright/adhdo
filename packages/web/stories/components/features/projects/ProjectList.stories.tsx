@@ -10,6 +10,7 @@ const meta = {
   component: ProjectList,
   args: {
     state: { kind: 'ready', data: { first: [SHELVES, SPANISH], second: [MEASURE] } },
+    mostActive: 3,
     notice: { text: '' },
     actions: { update: fn(save), save: fn(save), steps: { add: fn(save), update: fn(save) } },
     add: fn(save),

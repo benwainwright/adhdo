@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, it } from 'bun:test';
 import { useSession } from '#src/useSession.ts';
 import { ADA, stubApi } from '#test/support/stub-api.ts';
+import { ENDPOINT, stubPush } from '#test/support/stub-push.ts';
 
 const CREDENTIALS = { email: ADA.email, password: 'a long password' };
 
@@ -51,8 +52,10 @@ it('signs in and out, saying so when signing out fails', async () => {
   await act(() => result.current.signOut());
   expect(result.current.hasFailedToSignOut).toBe(true);
   expect(result.current.state.kind).toBe('signedIn');
+  const { browser } = stubPush({ endpoint: ENDPOINT });
   api.answer('DELETE /api/session', [{ user: null }]);
   await act(() => result.current.signOut());
+  expect(browser.subscription).toBeUndefined();
   expect(result.current.hasFailedToSignOut).toBe(false);
   expect(result.current.state.kind).toBe('signedOut');
 });

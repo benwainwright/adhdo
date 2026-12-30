@@ -13,8 +13,12 @@ export function ResponsibilitySuggestion({
   today,
   actions: { responsibilities },
   skip,
+  keepPlace,
 }: ResponsibilitySuggestionProperties) {
-  const finish = () => void responsibilities.complete(responsibility, today);
+  const finish = () => {
+    keepPlace();
+    void responsibilities.complete(responsibility, today);
+  };
   const delay = (until: string) =>
     void responsibilities.update(responsibility, { kind: 'defer', until });
   const choices = { responsibility, today, delay, showAnother: skip };

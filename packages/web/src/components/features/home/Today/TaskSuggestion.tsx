@@ -10,8 +10,13 @@ interface TaskSuggestionProperties extends SuggestionControls {
   readonly task: Task;
 }
 
-export function TaskSuggestion({ task, about, today, actions, skip }: TaskSuggestionProperties) {
+export function TaskSuggestion({ task, about, today, ...controls }: TaskSuggestionProperties) {
+  const { actions, skip, keepPlace } = controls;
   const card = useTaskCard(task, actions.tasks);
+  const finish = () => {
+    keepPlace();
+    card.finish();
+  };
   const { panel, switchTo } = card;
   const { title } = task;
   const choices = [
@@ -27,7 +32,7 @@ export function TaskSuggestion({ task, about, today, actions, skip }: TaskSugges
     </>
   );
   return (
-    <Card name={title} finish={card.finish} below={below}>
+    <Card name={title} finish={finish} below={below}>
       {about}
     </Card>
   );

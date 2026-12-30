@@ -48,6 +48,34 @@ test('suggests only as much as fits the time together', async ({ page, request }
   await stopMeasuring(page);
 });
 
+test('suggests nothing new after something is finished until asked', async ({ page, request }) => {
+  await startMeasuring(page);
+  await signInAsNewPerson(page, request);
+  await visit(page, 'Tasks');
+  await addTask(page, { title: 'Empty the bins', importance: 'high' });
+  await addTask(page, { title: 'Ring the bank', importance: 'high' });
+  await addTask(page, { title: 'Post the letter', importance: 'high' });
+  await addTask(page, { title: 'Sort the shed', importance: 'low' });
+
+  await visit(page, 'Home');
+  await page.getByRole('button', { name: 'Low', exact: true }).click();
+  const suggestions = page.getByRole('region', { name: 'What might fit' }).getByRole('listitem');
+  await expect(suggestions).toHaveCount(3);
+  await page.getByRole('button', { name: 'Done: Empty the bins' }).click();
+  await expect(page.getByText('Done. Nice one.')).toBeVisible();
+  await expect(suggestions).toHaveCount(2);
+  await expect(suggestions.filter({ hasText: 'Sort the shed' })).toHaveCount(0);
+
+  await page.reload();
+  await expect(suggestions).toHaveCount(2);
+  await expect(suggestions.filter({ hasText: 'Sort the shed' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Suggest more' }).click();
+  await expect(suggestions).toHaveCount(3);
+  await expect(suggestions.filter({ hasText: 'Sort the shed' })).toHaveCount(1);
+  await stopMeasuring(page);
+});
+
 for (const width of [390, 1280]) {
   test(`suggests a little that fits at ${String(width)}px`, async ({ page, request }) => {
     await startMeasuring(page);
@@ -88,6 +116,9 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('Low energy today.')).toBeVisible();
     await expect(menu).not.toContainText('Ring the bank');
     await page.getByRole('button', { name: 'Done: Post the letter' }).click();
+    await expect(page.getByText('That’s all of these done.')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Suggest more' }).click();
     await expect(page.getByText('Nothing here fits right now, and that’s fine.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Break into steps: Ring the bank' }).click();

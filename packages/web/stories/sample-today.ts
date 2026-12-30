@@ -1,4 +1,5 @@
 import { fn } from 'storybook/test';
+import { NOTHING_REMEMBERED } from '#src/menu-memory.ts';
 import { CLEANING, CLOCK, GARDEN, MEASURE, PASSPORT, SHELVES, TAX } from './sample-data.ts';
 
 const save = () => Promise.resolve('saved' as const);
@@ -10,13 +11,25 @@ export const WORK = {
   checkIn: null,
 };
 
-export const MEDIUM = { energy: 'medium', minutes: null, on: '2027-01-04' } as const;
+export const MEDIUM = {
+  id: 'medium-check-in',
+  energy: 'medium',
+  minutes: null,
+  on: '2027-01-04',
+} as const;
 
 export const TODAY = {
   state: { kind: 'ready' as const, data: { ...WORK, checkIn: MEDIUM } },
   notice: { text: '' },
   clock: CLOCK,
-  session: { findShown: () => [], rejected: [], remember: fn(), reject: fn() },
+  session: {
+    recall: () => NOTHING_REMEMBERED,
+    rejected: [],
+    remember: fn(),
+    finish: fn(),
+    refresh: fn(),
+    reject: fn(),
+  },
   welcome: { isWelcoming: false, close: fn() },
   availability: { kind: 'unasked' as const },
   commitments: [],

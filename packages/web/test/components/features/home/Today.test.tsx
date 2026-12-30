@@ -119,6 +119,22 @@ it('acts on a suggested responsibility', async () => {
   expect(responsibilities.complete).toHaveBeenCalledWith(CLEANING, '2027-01-04');
 });
 
+it('stops at what was finished until asked for more', async () => {
+  const memory = {
+    checkInId: MEDIUM.id,
+    ids: [],
+    size: 1,
+    finished: [{ id: 'bins', minutes: 10 }],
+  };
+  const session = { ...TODAY.session, recall: () => memory, refresh: vi.fn() };
+  const state = { kind: 'ready' as const, data: { ...NOTHING, tasks: [PASSPORT] } };
+  render(<Today {...TODAY} state={state} session={session} />);
+  expect(screen.getByText('That’s all of these done. Stop here, or ask for more.')).toBeVisible();
+  expect(screen.queryByText('Renew passport')).toBeNull();
+  await press('Suggest more');
+  expect(session.refresh).toHaveBeenCalledWith(MEDIUM.id);
+});
+
 it('asks for a project’s next step', async () => {
   const { tasks } = renderToday({ projects: [SHELVES] });
   await press('Add a step: Build shelves');

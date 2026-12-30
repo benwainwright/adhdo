@@ -1,5 +1,5 @@
 import { LONGEST_MENU } from '@starter/core';
-import { Button } from '#src/components/core/Button.tsx';
+import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
@@ -9,12 +9,25 @@ import { useMenu, type MenuOptions } from './useMenu.ts';
 
 const NAME = 'What might fit';
 
+type MenuState = ReturnType<typeof useMenu>;
+
+function OtherSuggestions({ showMore, takeEasier }: Pick<MenuState, 'showMore' | 'takeEasier'>) {
+  const choices = [
+    ...(showMore ? [{ label: 'Suggest more', onPress: showMore }] : []),
+    ...(takeEasier ? [{ label: 'Something easier', onPress: takeEasier }] : []),
+  ];
+  return (
+    choices.length > 0 && <ButtonRow look="quiet" name="Other suggestions" actions={choices} />
+  );
+}
+
 export function Menu(options: MenuOptions) {
-  const { menu, today, tooBig, takeEasier, makeSkip } = useMenu(options);
+  const { menu, today, isOutOfIdeas, isAllDone, tooBig, ...choices } = useMenu(options);
   const { clock, actions } = options;
   return (
     <Part name={NAME}>
-      {menu.length === 0 && <p>Nothing here fits right now, and that’s fine.</p>}
+      {isOutOfIdeas && <p>Nothing here fits right now, and that’s fine.</p>}
+      {isAllDone && <p>That’s all of these done. Stop here, or ask for more.</p>}
       {tooBig && (
         <Panel key={tooBig.id}>
           <TooBig task={tooBig} actions={actions} />
@@ -23,19 +36,13 @@ export function Menu(options: MenuOptions) {
       <ShortList name={NAME} items={menu} limit={LONGEST_MENU}>
         {(suggestion) => (
           <SuggestionCard
-            suggestion={suggestion}
-            clock={clock}
-            today={today}
-            actions={actions}
-            skip={makeSkip(suggestion.id)}
+            {...{ suggestion, clock, today, actions }}
+            skip={choices.makeSkip(suggestion.id)}
+            keepPlace={choices.makeHold(suggestion)}
           />
         )}
       </ShortList>
-      {takeEasier && (
-        <div>
-          <Button look="quiet" label="Something easier" onPress={takeEasier} />
-        </div>
-      )}
+      <OtherSuggestions showMore={choices.showMore} takeEasier={choices.takeEasier} />
     </Part>
   );
 }

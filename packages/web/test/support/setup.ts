@@ -18,5 +18,6 @@ Object.defineProperties(HTMLDialogElement.prototype, { showModal, close });
 expect.extend(matchers);
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });

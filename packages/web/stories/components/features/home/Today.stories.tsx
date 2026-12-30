@@ -46,6 +46,19 @@ export const CalendarUnknown: Story = {
 export const NothingFits: Story = {
   args: { state: { kind: 'ready', data: { ...EMPTY, tasks: [BIG], checkIn: MEDIUM } } },
 };
+export const AllDone: Story = {
+  args: {
+    session: {
+      ...TODAY.session,
+      recall: () => ({
+        checkInId: MEDIUM.id,
+        ids: [],
+        size: 1,
+        finished: [{ id: 'finished', minutes: 10 }],
+      }),
+    },
+  },
+};
 export const Empty: Story = {
   args: { state: { kind: 'ready', data: { ...EMPTY, checkIn: MEDIUM } } },
 };

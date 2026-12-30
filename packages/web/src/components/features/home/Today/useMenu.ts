@@ -2,17 +2,18 @@ import {
   chooseMenu,
   findCurrentPlan,
   findLocalDate,
-  findMenuSize,
   listCandidates,
   type Clock,
+  type Suggestion,
 } from '@starter/core';
 import { useEffect } from 'react';
 import type { MenuSession } from '#src/useMenuSession.ts';
-import type { Answer, TodayActions, TodayData } from './today-actions.ts';
+import { findRoom } from './find-room.ts';
+import type { Answer, SavedAnswer, TodayActions, TodayData } from './today-actions.ts';
 
 export interface MenuOptions {
   readonly data: TodayData;
-  readonly answer: Answer;
+  readonly answer: SavedAnswer;
   readonly clock: Clock;
   readonly freeMinutes?: number | undefined;
   readonly session: MenuSession;
@@ -26,35 +27,62 @@ function findEasier(energy: Answer['energy']) {
   return energy === 'medium' ? 'low' : undefined;
 }
 
-export function useMenu({ data, answer, clock, freeMinutes, session, actions }: MenuOptions) {
-  const { findShown, rejected, remember } = session;
+function chooseSuggestions({ data, answer, clock, freeMinutes, session }: MenuOptions) {
+  const { energy, minutes } = answer;
   const today = findLocalDate(clock.now, clock.timeZone);
-  const plan = findCurrentPlan(data.plan ?? null, today);
+  const mode = findCurrentPlan(data.plan ?? null, today)?.mode;
+  const memory = session.recall(answer.id);
+  const { hasFinished, ...room } = findRoom({ memory, data, today, mode, minutes });
   const { menu, tooBig } = chooseMenu({
+    ...room,
     candidates: listCandidates(data, clock),
-    shown: findShown(answer),
-    rejected,
-    most: findMenuSize(plan?.mode),
-    energy: answer.energy,
-    minutes: answer.minutes,
+    shown: [...new Set([...memory.ids, ...memory.finished.map(({ id }) => id)])],
+    rejected: session.rejected,
+    energy,
     freeMinutes,
   });
-  const easier = findEasier(answer.energy);
-
-  useEffect(() => {
-    remember(
-      answer,
-      menu.map(({ id }) => id),
-    );
-  }, [answer, menu, remember]);
-
+  const isOutOfIdeas = menu.length === 0 && !hasFinished;
   return {
     menu,
     today,
-    tooBig: menu.length === 0 && tooBig?.source.kind === 'task' ? tooBig.source.task : undefined,
+    hasFinished,
+    isOutOfIdeas,
+    isAllDone: menu.length === 0 && hasFinished,
+    tooBig: isOutOfIdeas && tooBig?.source.kind === 'task' ? tooBig.source.task : undefined,
+  };
+}
+
+const createMenuActions = ({ answer, session, actions }: MenuOptions) => {
+  const easier = findEasier(answer.energy);
+  return {
     takeEasier: easier && (() => void actions.answer({ ...answer, energy: easier })),
+    showMore: () => {
+      session.refresh(answer.id);
+    },
     makeSkip: (id: string) => () => {
       session.reject(id);
     },
+    makeHold:
+      ({ id, estimateMinutes }: Pick<Suggestion, 'id' | 'estimateMinutes'>) =>
+      () => {
+        session.finish(answer.id, { id, minutes: estimateMinutes ?? 0 });
+      },
   };
+};
+
+export function useMenu(options: MenuOptions) {
+  const { id } = options.answer;
+  const { remember } = options.session;
+  const { hasFinished, ...suggestions } = chooseSuggestions(options);
+  const { showMore, ...menuActions } = createMenuActions(options);
+  const { menu } = suggestions;
+
+  useEffect(() => {
+    remember(
+      id,
+      menu.map((suggestion) => suggestion.id),
+    );
+  }, [id, menu, remember]);
+
+  return { ...suggestions, ...menuActions, showMore: hasFinished ? showMore : undefined };
 }

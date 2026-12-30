@@ -6,6 +6,10 @@ type Saved = Promise<'saved' | 'failed'>;
 
 export type Answer = Pick<NewCheckIn, 'energy' | 'minutes' | 'on'>;
 
+export interface SavedAnswer extends Answer {
+  readonly id: string;
+}
+
 export interface TodayActions extends SecondLookActions {
   readonly responsibilities: {
     readonly update: (responsibility: Responsibility, change: ResponsibilityChange) => Saved;
@@ -15,7 +19,7 @@ export interface TodayActions extends SecondLookActions {
 }
 
 export interface TodayData extends Workload {
-  readonly checkIn: Answer | null;
+  readonly checkIn: SavedAnswer | null;
 }
 
 export interface SuggestionControls {
@@ -23,4 +27,5 @@ export interface SuggestionControls {
   readonly today: string;
   readonly actions: TodayActions;
   readonly skip: () => void;
+  readonly keepPlace: () => void;
 }

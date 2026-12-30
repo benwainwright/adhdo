@@ -46,6 +46,14 @@ it('asks about energy each day before suggesting anything', async () => {
   expect(answer).toHaveBeenCalledWith({ energy: 'low', minutes: 30, on: '2027-01-04' });
 });
 
+it('asks about energy before anything else, even after a break', () => {
+  const state = { kind: 'ready' as const, data: { ...WORK, checkIn: null } };
+  const welcome = { isWelcoming: true, close: vi.fn() };
+  render(<Today {...TODAY} state={state} welcome={welcome} />, { wrapper: MemoryRouter });
+  const names = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'));
+  expect(names.slice(0, 3)).toEqual(['Your energy', 'Welcome back', 'Real deadlines']);
+});
+
 it.each([
   { when: 'once suggestions are showing', checkIn: MEDIUM, mentions: 1 },
   { when: 'never before the check-in', checkIn: null, mentions: 0 },
@@ -103,10 +111,13 @@ it('acts on a suggested task', async () => {
   expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });
   await press('Show another: Renew passport');
   expect(session.reject).toHaveBeenCalledWith(PASSPORT.id);
+  expect(screen.queryByRole('button', { name: 'Do later: Renew passport' })).toBeNull();
+  await press('More: Renew passport');
   await press('Do later: Renew passport');
   await press('Tomorrow');
   const delay = { kind: 'defer', until: '2027-01-05' };
   expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, delay);
+  await press('More: Renew passport');
   await press('Break into steps: Renew passport');
   fill('Small steps, one on each line', 'Find the form');
   await press('Save steps');
@@ -115,10 +126,12 @@ it('acts on a suggested task', async () => {
 
 it('acts on a suggested responsibility', async () => {
   const { responsibilities } = renderToday({ responsibilities: [CLEANING] });
+  await press('More: Clean the bathroom');
   await press('Do later: Clean the bathroom');
   await press('Tomorrow');
   const delay = { kind: 'defer', until: '2027-01-05' };
   expect(responsibilities.update).toHaveBeenCalledWith(CLEANING, delay);
+  await press('More: Clean the bathroom');
   await press('Skip this time: Clean the bathroom');
   const skip = { kind: 'defer', until: '2027-01-11' };
   expect(responsibilities.update).toHaveBeenLastCalledWith(CLEANING, skip);

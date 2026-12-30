@@ -30,14 +30,14 @@ function TodayPlan(properties: TodayPlanProperties) {
   const freeMinutes = availability.kind === 'free' ? availability.minutes : undefined;
   return (
     <>
-      {welcome.isWelcoming && isUnplanned && <Welcome close={welcome.close} />}
-      <DeadlineRisks {...data} clock={clock} actions={actions.tasks} />
-      <TodayCalendar availability={availability} commitments={commitments} clock={clock} />
       {quiet ? (
         <QuietDay kind={quiet} showAnyway={showAnyway} />
       ) : (
         <CheckIn today={today} answer={answer} save={actions.answer} />
       )}
+      {welcome.isWelcoming && isUnplanned && <Welcome close={welcome.close} />}
+      <DeadlineRisks {...data} clock={clock} actions={actions.tasks} />
+      <TodayCalendar availability={availability} commitments={commitments} clock={clock} />
       {answer && answer.energy !== 'rest' && (
         <>
           <Menu {...menu} answer={answer} freeMinutes={freeMinutes} />

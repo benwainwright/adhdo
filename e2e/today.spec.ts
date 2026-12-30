@@ -105,6 +105,14 @@ for (const width of [390, 1280]) {
     await expect(menu).not.toContainText('Clear the loft');
     await expectAccessible(page);
 
+    const later = page.getByRole('button', { name: 'Do later: Post the letter' });
+    await expect(later).toBeHidden();
+    await page.getByRole('button', { name: 'More: Post the letter' }).click();
+    await expect(later).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'More: Post the letter' }).click();
+    await expect(later).toBeHidden();
+
     await page.getByRole('button', { name: 'Change: your energy' }).click();
     await page.getByRole('button', { name: 'High', exact: true }).click();
     await expect(page.getByText('High energy today.')).toBeVisible();

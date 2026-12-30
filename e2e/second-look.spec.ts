@@ -78,6 +78,12 @@ for (const width of [390, 1280]) {
     await page.reload();
     const welcome = page.getByRole('region', { name: 'Welcome back' });
     await expect(welcome).toContainText('There’s nothing to catch up on.');
+    const rest = await page.getByRole('button', { name: 'Not today' }).boundingBox();
+    const corner = await page.getByRole('button', { name: 'Add a thought' }).boundingBox();
+    const below = await welcome.boundingBox();
+    expect(rest).not.toBeNull();
+    expect((rest?.y ?? 0) + (rest?.height ?? 0)).toBeLessThan(corner?.y ?? 0);
+    expect(rest?.y).toBeLessThan(below?.y ?? 0);
     await expectAccessible(page);
     await page.getByRole('link', { name: 'plan a small week' }).click();
     await expect(page.getByLabel('How would you like this week to feel?')).toHaveValue('recovery');
@@ -87,6 +93,7 @@ for (const width of [390, 1280]) {
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Delete: Learn the ukulele' }).click();
     await expect(page.getByText(/^Deleted\./)).toBeVisible();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(look).not.toContainText('Learn the ukulele');
     const week = page.getByRole('region', { name: 'Your week' });
     await expect(week.getByRole('listitem')).toHaveText([/Clear the loft/]);
@@ -94,7 +101,7 @@ for (const width of [390, 1280]) {
     await page.getByLabel('Small steps, one on each line').fill('Fill one bag');
     await page.getByRole('button', { name: 'Save steps' }).click();
     await expect(page.getByText(/^Broken down\./)).toBeVisible();
-    await expect(look).not.toContainText('Clear the loft');
+    await expect(look.getByText('Clear the loft')).toBeHidden();
 
     await visit(page, 'Home');
     await page.getByRole('button', { name: 'Just carry on' }).click();

@@ -1,9 +1,9 @@
 import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
-import { Card } from '#src/components/core/Card/Card.tsx';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
 import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
+import { QuietCard } from './QuietCard.tsx';
 import type { SuggestionControls } from './today-actions.ts';
 
 interface TaskSuggestionProperties extends SuggestionControls {
@@ -19,21 +19,18 @@ export function TaskSuggestion({ task, about, today, ...controls }: TaskSuggesti
   };
   const { panel, switchTo } = card;
   const { title } = task;
-  const choices = [
-    { label: 'Do later', isExpanded: panel === 'defer', onPress: switchTo('defer') },
-    { label: 'Break into steps', isExpanded: panel === 'split', onPress: switchTo('split') },
-    { label: 'Show another', onPress: skip },
+  const more = [
+    { label: 'Do later', onPress: switchTo('defer') },
+    { label: 'Break into steps', onPress: switchTo('split') },
   ];
-  const below = (
-    <>
-      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
+  const quiet = { title, about, finish, skip, isOpen: panel === 'more' };
+  return (
+    <QuietCard {...quiet} switchMore={switchTo('more')}>
+      {panel === 'more' && (
+        <ButtonRow look="quiet" name={`More for ${title}`} subject={title} actions={more} />
+      )}
       {panel === 'defer' && <DeferChoices title={title} today={today} defer={card.delay} />}
       {panel === 'split' && <SplitForm title={title} save={card.split} close={card.leave} />}
-    </>
-  );
-  return (
-    <Card name={title} finish={finish} below={below}>
-      {about}
-    </Card>
+    </QuietCard>
   );
 }

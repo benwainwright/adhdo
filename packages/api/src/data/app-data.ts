@@ -1,4 +1,5 @@
 import { GreetingsRepository } from './greetings-repository.ts';
+import { InboxRepository } from './inbox-repository.ts';
 import type { Database } from './repository.ts';
 import { SessionsRepository } from './sessions-repository.ts';
 import { SettingsRepository } from './settings-repository.ts';
@@ -11,6 +12,7 @@ export const createWithAppData = (database: Database) =>
     settings: new SettingsRepository(database),
     users: new UsersRepository(database),
     sessions: new SessionsRepository(database),
+    inbox: new InboxRepository(database),
   });
 
 export type WithAppData = ReturnType<typeof createWithAppData>;

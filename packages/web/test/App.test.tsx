@@ -12,6 +12,7 @@ it('signs a member in, retries a failed greeting and signs out', async () => {
     'DELETE /api/session': [{ user: null }],
     'GET /api/greeting': [{ error: 'Missing greeting' }, 503],
     'GET /api/settings': [{ heading: 'Dashboard' }],
+    'GET /api/inbox': [{ items: [] }],
   });
   render(<App />);
   await userEvent.type(await screen.findByLabelText('Email'), ADA.email);
@@ -45,6 +46,24 @@ it('lets an administrator approve an account', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Approve ada@example.com' }));
   expect(await screen.findByText('ada@example.com can now sign in.')).toBeVisible();
   expect(screen.getAllByText('Active')).toHaveLength(2);
+});
+
+it('captures a thought, and lets one that couldn’t be saved be saved again', async () => {
+  const api = stubApi({
+    'GET /api/session': [{ user: { ...ADA, status: 'active' } }],
+    'GET /api/greeting': [{ message: 'Hello' }],
+    'GET /api/settings': [{ heading: 'Dashboard' }],
+    'GET /api/inbox': [{ items: [] }],
+  });
+  render(<App />);
+  const field = await screen.findByLabelText('What’s on your mind?');
+  await userEvent.type(field, 'book dentist{Enter}');
+  expect(field).toHaveValue('');
+  const saveAgain = await screen.findByRole('button', { name: 'Save again: book dentist' });
+  api.answer('POST /api/inbox', [{}, 201]);
+  await userEvent.click(saveAgain);
+  expect(await screen.findByText('Saved to your inbox.')).toBeVisible();
+  expect(screen.getByText('book dentist')).toBeVisible();
 });
 
 it('preserves write options and explicit cache policies', async () => {

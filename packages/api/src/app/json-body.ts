@@ -6,7 +6,11 @@ interface Schema<Body> {
   safeParse(value: unknown): { success: true; data: Body } | { success: false };
 }
 
-export type JsonContext<Body> = Context<Env, string, { out: { json: Body } }>;
+export type JsonContext<Body, Environment extends Env = Env> = Context<
+  Environment,
+  string,
+  { out: { json: Body } }
+>;
 
 export const validateJsonBody = <Body>(schema: Schema<Body>) =>
   validator('json', (value, context) => {

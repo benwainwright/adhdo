@@ -15,6 +15,15 @@ export const Email: Story = {
     value: 'ada@example.com',
   },
 };
+export const Text: Story = {
+  args: {
+    name: 'capture',
+    label: 'What’s on your mind?',
+    type: 'text',
+    autoComplete: 'off',
+    value: 'book dentist',
+  },
+};
 export const EmptyPassword: Story = {
   args: {
     name: 'password',

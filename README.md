@@ -1,6 +1,6 @@
 # ADHDo
 
-A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far it holds only the starting point: the home page loads its **Welcome** heading with `useSettings()` and **Hello from PostgreSQL** with `useGreeting()`. Each hook reads a separate endpoint with its own repository and ETag. People register and sign in by email, and an administrator approves each account before it can be used.
+A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far, people can capture anything on their mind in a private **Inbox** with one field, and nothing else to decide. An item that can’t be saved stays on screen until it can be. The rest is the starting point: the home page loads its **Welcome** heading with `useSettings()` and **Hello from PostgreSQL** with `useGreeting()`. Each hook reads a separate endpoint with its own repository and ETag. People register and sign in by email, and an administrator approves each account before it can be used.
 
 ## Run locally
 

@@ -4,9 +4,10 @@ import styles from './TextField.module.css';
 interface TextFieldProperties {
   readonly name: string;
   readonly label: string;
-  readonly type: 'email' | 'password';
-  readonly autoComplete: 'username' | 'current-password' | 'new-password';
+  readonly type: 'email' | 'password' | 'text';
+  readonly autoComplete: 'username' | 'current-password' | 'new-password' | 'off';
   readonly minLength?: number;
+  readonly maxLength?: number;
   readonly value: string;
   readonly onChange: (value: string) => void;
 }

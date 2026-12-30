@@ -14,6 +14,7 @@ import { createWithAppData, type WithAppData } from './data/app-data.ts';
 import type { Database } from './data/repository.ts';
 import { SessionsRepository } from './data/sessions-repository.ts';
 import { HttpStatus } from './http-status.ts';
+import { createInboxRoutes } from './inbox/inbox-routes.ts';
 
 const createWelcomeRoutes = (withData: WithAppData) =>
   new Hono()
@@ -45,5 +46,6 @@ export function createApp(database: Database, { secure = true }: { secure?: bool
     .use(requireEtag(process.env['VERCEL_DEPLOYMENT_ID'], findOwner))
     .route('/', createWelcomeRoutes(withData))
     .route('/', createSessionRoutes(withData, { secure }))
-    .route('/', createAccountRoutes(withData));
+    .route('/', createAccountRoutes(withData))
+    .route('/', createInboxRoutes(withData));
 }

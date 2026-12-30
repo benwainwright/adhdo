@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@starter/core": "*",
+    "@tanstack/react-query": "5.108.7",
     "antd": "6.7.4",
     "hono": "4.13.27",
     "react": "19.3.1",
@@ -27,8 +28,8 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.21",
-    "@starter/api": "*",
     "@rolldown/plugin-babel": "0.3.2",
+    "@starter/api": "*",
     "@storybook/addon-a11y": "11.1.0",
     "@storybook/addon-docs": "11.1.0",
     "@storybook/react-vite": "11.1.0",

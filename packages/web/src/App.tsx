@@ -1,11 +1,14 @@
 import { SignInPage } from './pages/SignInPage.tsx';
+import { PrivateCache } from './PrivateCache.tsx';
 import { SignedInApp } from './SignedInApp.tsx';
 import { useSession } from './useSession.ts';
 
 export function App() {
   const { state, hasFailedToSignOut, signOut, ...actions } = useSession();
   return state.kind === 'signedIn' ? (
-    <SignedInApp user={state.user} hasFailedToSignOut={hasFailedToSignOut} signOut={signOut} />
+    <PrivateCache key={state.user.id}>
+      <SignedInApp user={state.user} hasFailedToSignOut={hasFailedToSignOut} signOut={signOut} />
+    </PrivateCache>
   ) : (
     <SignInPage kind={state.kind} {...actions} />
   );

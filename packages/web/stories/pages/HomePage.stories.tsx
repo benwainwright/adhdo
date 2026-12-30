@@ -9,6 +9,14 @@ const meta = {
   args: {
     heading: 'Welcome',
     welcome: { state: { kind: 'ready', greeting }, retry: fn() },
+    inbox: {
+      state: { kind: 'ready', items: [] },
+      captured: [],
+      notice: '',
+      retry: fn(),
+      add: fn(),
+      saveAgain: fn(),
+    },
     person: { email: 'ada@example.com', hasFailedToSignOut: false, signOut: fn() },
     accounts: undefined,
   },

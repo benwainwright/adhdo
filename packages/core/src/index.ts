@@ -20,3 +20,12 @@ export {
   type Account,
   type Credentials,
 } from './accounts.ts';
+
+export {
+  capture,
+  inboxItem,
+  inboxList,
+  LONGEST_CAPTURE,
+  type Capture,
+  type InboxItem,
+} from './inbox.ts';

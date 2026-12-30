@@ -3,6 +3,15 @@
   --tab-bar: calc(3.75rem + env(safe-area-inset-bottom));
 }
 
+.frame::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 7;
+  height: env(safe-area-inset-top);
+  background: var(--page);
+  content: '';
+}
+
 .page {
   padding-top: calc(var(--title-bar, 0px) + env(safe-area-inset-top));
   padding-bottom: var(--tab-bar);

@@ -87,6 +87,16 @@ a {
   height: 1.125rem;
 }
 
+.ant-input:is([type='date'], [type='time']) {
+  appearance: none;
+  min-width: 0;
+}
+
+.ant-input::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
+}
+
 .ant-btn {
   font-weight: 500;
 }

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Today } from '#src/components/features/home/Today/Today.tsx';
+import { DINNER } from '#stories/sample-calendar.ts';
 import { GARDEN } from '#stories/sample-data.ts';
 import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
 
@@ -25,7 +26,18 @@ export const KeptForRest: Story = {
   args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'rest' } },
 };
 export const FullCalendar: Story = {
-  args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'busy' } },
+  args: {
+    state: { kind: 'ready', data: WORK },
+    availability: { kind: 'busy' },
+    commitments: [DINNER],
+  },
+};
+export const SomeFreeTime: Story = {
+  args: {
+    state: { kind: 'ready', data: WORK },
+    availability: { kind: 'free', minutes: 90 },
+    commitments: [DINNER],
+  },
 };
 export const CalendarUnknown: Story = {
   args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'unknown' } },

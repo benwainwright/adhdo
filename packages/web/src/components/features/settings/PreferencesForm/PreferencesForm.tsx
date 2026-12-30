@@ -3,6 +3,7 @@ import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notic
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { CheckInFields } from './CheckInFields.tsx';
 import { DeadlineFields } from './DeadlineFields.tsx';
+import { FreeTimeFields } from './FreeTimeFields.tsx';
 import { PaceFields } from './PaceFields.tsx';
 import { QuietFields } from './QuietFields.tsx';
 import { RestFields } from './RestFields.tsx';
@@ -29,6 +30,9 @@ export function PreferencesForm({ start, save, notice }: PreferencesFormProperti
         </Part>
         <Part name="Days to keep for rest">
           <RestFields {...fields} />
+        </Part>
+        <Part name="When you’re usually free">
+          <FreeTimeFields {...fields} />
         </Part>
         <Part name="Your pace">
           <PaceFields {...fields} />

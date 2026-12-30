@@ -8,6 +8,10 @@ import {
   type AccountListProperties,
 } from '#src/components/features/accounts/AccountList/AccountList.tsx';
 import {
+  CalendarConnection,
+  type CalendarConnectionProperties,
+} from '#src/components/features/settings/CalendarConnection/CalendarConnection.tsx';
+import {
   DeviceReminders,
   type DeviceRemindersProperties,
 } from '#src/components/features/settings/DeviceReminders/DeviceReminders.tsx';
@@ -24,6 +28,7 @@ import styles from './SettingsPage.module.css';
 interface SettingsPageProperties {
   readonly person: AccountBarProperties;
   readonly reminders: DeviceRemindersProperties;
+  readonly calendar: CalendarConnectionProperties;
   readonly preferences: Loadable<{
     readonly rest: ReminderBreakProperties;
     readonly form: PreferencesFormProperties;
@@ -32,18 +37,14 @@ interface SettingsPageProperties {
   readonly accounts: AccountListProperties | undefined;
 }
 
-export function SettingsPage({
-  person,
-  reminders,
-  preferences,
-  retry,
-  accounts,
-}: SettingsPageProperties) {
+export function SettingsPage(properties: SettingsPageProperties) {
+  const { person, reminders, calendar, preferences, retry, accounts } = properties;
   return (
     <main>
       <h1>Settings</h1>
       <AccountBar {...person} />
       <DeviceReminders {...reminders} />
+      <CalendarConnection {...calendar} />
       {preferences.kind === 'ready' ? (
         <>
           <ReminderBreak {...preferences.data.rest} />

@@ -112,7 +112,7 @@ const describeProjectCandidate = (project: Project, situation: Situation): Candi
 export function listCandidates(workload: Workload, clock: Clock) {
   const { tasks, projects, responsibilities } = workload;
   const situation = describeSituation(workload, clock);
-  const atRisk = new Set(findDeadlineRisks(tasks, clock).map(({ id }) => id));
+  const atRisk = new Set(findDeadlineRisks(workload, clock).map(({ id }) => id));
   return [
     ...tasks
       .filter((task) => !atRisk.has(task.id) && isReady(task, situation))

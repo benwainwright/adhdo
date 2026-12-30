@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  countFreeDays,
   describeAvailability,
   findBusyEnd,
+  listFullDays,
   preferences,
   type CalendarStatus,
   type Preferences,
@@ -16,7 +18,7 @@ const makeCalendar = (
 ): CalendarStatus => ({
   kind: 'connected',
   checkedAt,
-  busy: busy.map(([startsAt, endsAt]) => ({ startsAt, endsAt })),
+  busy: busy.map(([startsAt, endsAt]) => ({ title: 'Dinner', startsAt, endsAt })),
 });
 
 const describeWith =
@@ -30,6 +32,39 @@ const describeAt = describeWith({});
 
 const DISCONNECTED: CalendarStatus = { kind: 'disconnected', checkedAt: null, busy: [] };
 const LAPSED: CalendarStatus = { kind: 'lapsed', checkedAt: TUESDAY, busy: [] };
+
+const lookAhead = (choices: Partial<Preferences>, calendar: CalendarStatus) => {
+  const clock = { now: new Date(TUESDAY), timeZone: 'Europe/London' };
+  const circumstances = { calendar, preferences: preferences.parse(choices), clock };
+  return { full: listFullDays(circumstances), free: countFreeDays(circumstances) };
+};
+
+describe('the days ahead', () => {
+  const calendar = makeCalendar([
+    ['2027-01-05T18:00:00.000Z', '2027-01-05T18:30:00.000Z'],
+    ['2027-01-07T00:00:00.000Z', '2027-01-08T00:00:00.000Z'],
+    ['2027-01-08T18:00:00.000Z', '2027-01-08T21:15:00.000Z'],
+  ]);
+
+  it('are full when nothing is left of them, and free ones are counted to Sunday', () => {
+    expect(lookAhead({}, calendar)).toEqual({ full: ['2027-01-07', '2027-01-08'], free: 4 });
+  });
+
+  it('leave out days for rest, with or without a calendar', () => {
+    const full = ['2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31'];
+    expect(lookAhead({ restDays: ['sunday'] }, DISCONNECTED)).toEqual({ full, free: undefined });
+    expect(lookAhead({ restDays: ['sunday'] }, calendar).free).toBe(3);
+  });
+
+  it('are never called full just because someone has no usual free time', () => {
+    const choices = { eveningFrom: '22:00', weekendFrom: '22:00' };
+    expect(lookAhead(choices, calendar)).toEqual({ full: [], free: 0 });
+  });
+
+  it('are not counted when the calendar can’t be trusted', () => {
+    expect(lookAhead({}, LAPSED)).toEqual({ full: [], free: undefined });
+  });
+});
 
 describe('time that has been kept for rest', () => {
   it('is protected whatever the calendar says', () => {

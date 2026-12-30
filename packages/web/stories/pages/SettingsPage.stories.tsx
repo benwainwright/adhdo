@@ -19,6 +19,13 @@ const meta = {
       remove: fn(),
       retry: fn(),
     },
+    calendar: {
+      state: { kind: 'ready', data: { kind: 'disconnected', checkedAt: null, busy: [] } },
+      clock: CLOCK,
+      notice,
+      disconnect: fn(),
+      retry: fn(),
+    },
     preferences: {
       kind: 'ready',
       data: {

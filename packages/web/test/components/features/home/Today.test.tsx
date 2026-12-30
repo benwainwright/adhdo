@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
 import { Today } from '#src/components/features/home/Today/Today.tsx';
 import type { TodayData } from '#src/components/features/home/Today/today-actions.ts';
+import { DINNER } from '#stories/sample-calendar.ts';
 import { CLEANING, GARDEN, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
 
@@ -64,6 +65,17 @@ it('admits when it couldn’t check the calendar', () => {
   render(<Today {...TODAY} state={state} availability={{ kind: 'unknown' }} />);
   expect(screen.getByText(/couldn’t check your calendar/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Low' })).toBeVisible();
+});
+
+it('shows what’s in the calendar, and suggests only what fits around it', () => {
+  const long = { ...PASSPORT, id: 'long', title: 'Sort the loft', estimateMinutes: 60 };
+  const state = { kind: 'ready' as const, data: { ...NOTHING, tasks: [long, PASSPORT] } };
+  const calendar = { availability: { kind: 'free' as const, minutes: 50 }, commitments: [DINNER] };
+  render(<Today {...TODAY} {...calendar} state={state} />);
+  expect(screen.getByText('Today, 19:00 to 21:00: Dinner with Sam')).toBeVisible();
+  expect(screen.getByText('Around 30 min looks free.')).toBeVisible();
+  expect(screen.getByText('Renew passport')).toBeVisible();
+  expect(screen.queryByText('Sort the loft')).toBeNull();
 });
 
 it('acts on a suggested task', async () => {

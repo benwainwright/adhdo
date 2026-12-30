@@ -9,6 +9,7 @@ const meta = {
   component: WeekPage,
   args: {
     state: { kind: 'ready', data: WEEK },
+    calendar: { freeDays: undefined, commitments: [] },
     inboxCount: 3,
     notice: { text: '' },
     clock: CLOCK,

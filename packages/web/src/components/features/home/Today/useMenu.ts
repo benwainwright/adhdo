@@ -14,6 +14,7 @@ export interface MenuOptions {
   readonly data: TodayData;
   readonly answer: Answer;
   readonly clock: Clock;
+  readonly freeMinutes?: number | undefined;
   readonly session: MenuSession;
   readonly actions: TodayActions;
 }
@@ -25,7 +26,7 @@ function findEasier(energy: Answer['energy']) {
   return energy === 'medium' ? 'low' : undefined;
 }
 
-export function useMenu({ data, answer, clock, session, actions }: MenuOptions) {
+export function useMenu({ data, answer, clock, freeMinutes, session, actions }: MenuOptions) {
   const { shown, rejected, remember } = session;
   const today = findLocalDate(clock.now, clock.timeZone);
   const plan = findCurrentPlan(data.plan ?? null, today);
@@ -36,6 +37,7 @@ export function useMenu({ data, answer, clock, session, actions }: MenuOptions) 
     most: findMenuSize(plan?.mode),
     energy: answer.energy,
     minutes: answer.minutes,
+    freeMinutes,
   });
   const easier = findEasier(answer.energy);
 

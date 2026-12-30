@@ -8,6 +8,7 @@ export interface Workload {
   readonly projects: readonly Project[];
   readonly responsibilities: readonly Responsibility[];
   readonly plan?: WeeklyPlan | null;
+  readonly fullDays?: readonly string[];
 }
 
 export type Reason =

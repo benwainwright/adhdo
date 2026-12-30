@@ -1,7 +1,7 @@
-import { describeAvailability } from './availability.ts';
+import { describeAvailability, listFullDays } from './availability.ts';
 import { findBusyEnd, type CalendarStatus } from './calendar.ts';
 import { addDays, countDaysBetween, findInstant, findLocalDate, isWeekday } from './dates.ts';
-import { findNoticeDays, isOpenTask } from './deadlines.ts';
+import { findNoticeDays, listDeadlines } from './deadlines.ts';
 import { isReturning } from './engagement.ts';
 import { findPlanWeek } from './plans.ts';
 import type { Preferences } from './preferences.ts';
@@ -46,15 +46,15 @@ const isUnavailable = (facts: ReminderFacts) =>
 const countDaysSince = (instant: string, clock: Clock) =>
   countDaysBetween(findLocalDate(new Date(instant), clock.timeZone), findToday(clock));
 
-export function listDeadlinesToMention({ tasks, clock }: Pick<ReminderFacts, 'tasks' | 'clock'>) {
-  const today = findToday(clock);
-  return tasks
-    .filter((task) => isOpenTask(task))
-    .flatMap((task) =>
-      task.dueDate === null ? [] : { task, daysLeft: countDaysBetween(today, task.dueDate) },
-    )
-    .filter(({ task, daysLeft }) => [0, 1, findNoticeDays(task)].includes(daysLeft))
-    .toSorted((first, second) => first.daysLeft - second.daysLeft);
+export function listDeadlinesToMention(facts: ReminderFacts) {
+  const fullDays = listFullDays(facts);
+  const isTodayFull = fullDays.includes(findToday(facts.clock));
+  return listDeadlines({ tasks: facts.tasks, fullDays }, facts.clock).filter(
+    ({ task, daysLeft, usableDaysLeft }) =>
+      daysLeft === 0 ||
+      daysLeft === 1 ||
+      (daysLeft > 1 && !isTodayFull && usableDaysLeft === findNoticeDays(task)),
+  );
 }
 
 function isWantedRoutine(kind: 'weekly' | 'midweek' | 'inbox', facts: ReminderFacts) {

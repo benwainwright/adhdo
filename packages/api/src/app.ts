@@ -10,6 +10,7 @@ import {
 } from './accounts/authentication.ts';
 import { createSessionRoutes } from './accounts/session-routes.ts';
 import { requireEtag } from './app/answer-not-modified.ts';
+import { createCalendarRoutes } from './calendar/calendar-routes.ts';
 import { createCheckInRoutes } from './check-ins/check-in-routes.ts';
 import { createAppData, createWithAppData, type WithAppData } from './data/app-data.ts';
 import type { Database } from './data/repository.ts';
@@ -58,5 +59,6 @@ export function createApp(database: Database, { secure = true, ...reminders }: A
     .route('/', createPlanRoutes(withData))
     .route('/', createEngagementRoutes(withData))
     .route('/', createPreferenceRoutes(withData))
+    .route('/', createCalendarRoutes(withData, { secure, source: reminders.calendar }))
     .route('/', createReminderRoutes({ data, withData }, reminders));
 }

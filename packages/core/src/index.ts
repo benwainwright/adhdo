@@ -20,12 +20,19 @@ export {
   type Credentials,
 } from './accounts.ts';
 
-export { describeAvailability, type Availability } from './availability.ts';
+export {
+  CALENDAR_DAYS,
+  countFreeDays,
+  describeAvailability,
+  listFullDays,
+  type Availability,
+} from './availability.ts';
 
 export {
   busyTime,
   calendarStatus,
   findBusyEnd,
+  listCommitments,
   NO_CALENDAR,
   type BusyTime,
   type CalendarStatus,

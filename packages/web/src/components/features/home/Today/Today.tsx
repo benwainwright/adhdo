@@ -1,4 +1,4 @@
-import { findCurrentPlan, findLocalDate, type Availability } from '@starter/core';
+import { findCurrentPlan, findLocalDate } from '@starter/core';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
@@ -9,28 +9,28 @@ import { Menu } from './Menu.tsx';
 import { QuietDay } from './QuietDay.tsx';
 import type { TodayData } from './today-actions.ts';
 import styles from './Today.module.css';
+import { TodayCalendar, type TodayCalendarProperties } from './TodayCalendar.tsx';
 import type { MenuOptions } from './useMenu.ts';
 import { useQuietDay } from './useQuietDay.ts';
 import { Welcome } from './Welcome.tsx';
 
-interface TodayPlanProperties extends Omit<MenuOptions, 'answer'> {
+interface TodayPlanProperties
+  extends Omit<MenuOptions, 'answer' | 'freeMinutes'>, TodayCalendarProperties {
   readonly welcome: WelcomeState;
-  readonly availability: Availability;
 }
 
-function TodayPlan({ welcome, availability, ...menu }: TodayPlanProperties) {
+function TodayPlan({ welcome, availability, commitments, ...menu }: TodayPlanProperties) {
   const { data, clock, actions } = menu;
   const today = findLocalDate(clock.now, clock.timeZone);
   const answer = data.checkIn?.on === today ? data.checkIn : undefined;
   const isUnplanned = findCurrentPlan(data.plan ?? null, today) === undefined;
   const { quiet, showAnyway } = useQuietDay(availability, answer !== undefined);
+  const freeMinutes = availability.kind === 'free' ? availability.minutes : undefined;
   return (
     <>
       {welcome.isWelcoming && isUnplanned && <Welcome close={welcome.close} />}
-      <DeadlineRisks tasks={data.tasks} clock={clock} actions={actions.tasks} />
-      {availability.kind === 'unknown' && (
-        <p>I couldn’t check your calendar, so I don’t know how free you are today.</p>
-      )}
+      <DeadlineRisks {...data} clock={clock} actions={actions.tasks} />
+      <TodayCalendar availability={availability} commitments={commitments} clock={clock} />
       {quiet ? (
         <QuietDay kind={quiet} showAnyway={showAnyway} />
       ) : (
@@ -38,7 +38,7 @@ function TodayPlan({ welcome, availability, ...menu }: TodayPlanProperties) {
       )}
       {answer && answer.energy !== 'rest' && (
         <>
-          <Menu {...menu} answer={answer} />
+          <Menu {...menu} answer={answer} freeMinutes={freeMinutes} />
           <SecondLook data={data} clock={clock} most={1} actions={actions} />
         </>
       )}

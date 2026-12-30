@@ -4,22 +4,23 @@ import {
   findQuietEnd,
   isWantedReminder,
   listReminders,
-  type Clock,
   type ReminderFacts,
 } from '@starter/core';
-import type { AppData } from '#src/data/app-data.ts';
 import {
   MOST_ATTEMPTS,
   type NotificationUpdate,
   type StoredNotification,
 } from '#src/data/notifications-repository.ts';
 import type { Delivery, Push } from './push.ts';
-import { readFacts } from './read-facts.ts';
+import { readFacts, type FactSources } from './read-facts.ts';
 
-interface Job {
-  readonly data: AppData;
+interface Job extends FactSources {
   readonly push: Push;
-  readonly clock: Clock;
+}
+
+interface ReminderRun extends Pick<Job, 'data' | 'push'> {
+  readonly calendar?: Job['calendar'];
+  readonly now: Date;
 }
 
 const FIRST_DELAY_MS = 300_000;
@@ -68,7 +69,7 @@ function findDelay({ kind }: StoredNotification, { preferences, clock }: Reminde
 
 async function sendReminder(job: Job, reminder: StoredNotification): Promise<NotificationUpdate> {
   const { id, ownerId, kind, attempts } = reminder;
-  const facts = await readFacts(job.data, { ownerId, clock: job.clock });
+  const facts = await readFacts(job, ownerId);
   if (!isWantedReminder(kind, facts)) {
     return { state: 'skipped' };
   }
@@ -81,13 +82,13 @@ async function sendReminder(job: Job, reminder: StoredNotification): Promise<Not
   return describeOutcome(deliveries, { attempts, now: job.clock.now });
 }
 
-async function planFor({ data, clock }: Job, ownerId: string) {
-  const reminders = listReminders(await readFacts(data, { ownerId, clock }));
-  await data.notifications.saveRemindersOnce(ownerId, { reminders, now: clock.now });
+async function planFor(job: Job, ownerId: string) {
+  const reminders = listReminders(await readFacts(job, ownerId));
+  await job.data.notifications.saveRemindersOnce(ownerId, { reminders, now: job.clock.now });
 }
 
-export async function runReminders({ data, push, now }: { data: AppData; push: Push; now: Date }) {
-  const job = { data, push, clock: { now, timeZone: DEFAULT_TIME_ZONE } };
+export async function runReminders({ data, push, calendar, now }: ReminderRun) {
+  const job = { data, push, calendar, clock: { now, timeZone: DEFAULT_TIME_ZONE } };
   const owners = await data.pushDevices.listOwners();
   const plans = await Promise.allSettled(owners.map((ownerId) => planFor(job, ownerId)));
   const claimed = await data.notifications.updateToClaimed(now);

@@ -1,3 +1,4 @@
+import { CalendarsRepository } from './calendars-repository.ts';
 import { CheckInsRepository } from './check-ins-repository.ts';
 import { CompletionsRepository } from './completions-repository.ts';
 import { EngagementRepository } from './engagement-repository.ts';
@@ -30,6 +31,7 @@ export const createAppData = (database: Database) => ({
   preferences: new PreferencesRepository(database),
   pushDevices: new PushDevicesRepository(database),
   notifications: new NotificationsRepository(database),
+  calendars: new CalendarsRepository(database),
 });
 
 export type AppData = ReturnType<typeof createAppData>;

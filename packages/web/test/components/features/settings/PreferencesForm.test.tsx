@@ -17,6 +17,9 @@ const FIELDS = {
   'Deadline time': '22:00',
   'Quiet from': '22:00',
   'Quiet until': '07:15',
+  'Weekdays from': '17:00',
+  'Weekends from': '11:00',
+  'Every day until': '22:30',
   'Active projects that feel like enough': '2',
   'Offer a fresh start after I’ve been away for': '14',
 };
@@ -60,8 +63,8 @@ it('changes when and how reminders come', async () => {
     daysAway: 14,
     remindsWhenAway: false,
     restDays: ['sunday', 'friday'],
-    eveningFrom: '18:00',
-    weekendFrom: '10:00',
-    freeUntil: '21:30',
+    eveningFrom: '17:00',
+    weekendFrom: '11:00',
+    freeUntil: '22:30',
   });
 });

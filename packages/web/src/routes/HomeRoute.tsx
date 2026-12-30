@@ -1,11 +1,10 @@
-import { describeAvailability, NO_CALENDAR } from '@starter/core';
 import type { CaptureProperties } from '#src/components/features/inbox/Capture/Capture.tsx';
 import { HomePage } from '#src/pages/HomePage.tsx';
 import { useClock } from '#src/useClock.ts';
+import { useFreeTime } from '#src/useFreeTime.ts';
 import { useHomeActions } from '#src/useHomeActions.ts';
 import { useHomeData } from '#src/useHomeData.ts';
 import type { MenuSession } from '#src/useMenuSession.ts';
-import { usePreferences } from '#src/usePreferences.ts';
 import type { useWelcome } from '#src/useWelcome.ts';
 
 interface HomeRouteProperties {
@@ -16,7 +15,7 @@ interface HomeRouteProperties {
 
 export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
   const { state, retry } = useHomeData();
-  const { choices } = usePreferences();
+  const freeTime = useFreeTime();
   const clock = useClock();
   const today = {
     ...useHomeActions(),
@@ -25,7 +24,8 @@ export function HomeRoute({ capture, session, welcome }: HomeRouteProperties) {
     clock,
     session,
     welcome,
-    availability: describeAvailability({ preferences: choices, calendar: NO_CALENDAR, clock }),
+    availability: freeTime.availability,
+    commitments: freeTime.today,
   };
   return <HomePage capture={capture} today={today} />;
 }

@@ -2,7 +2,8 @@ import { expect, it } from 'bun:test';
 import { addDays, findDeadlineRisks, type Task } from '#src/index.ts';
 import { CLOCK, makeTask, TODAY } from './support/make-work.ts';
 
-const findIds = (tasks: readonly Task[]) => findDeadlineRisks(tasks, CLOCK).map(({ id }) => id);
+const findIds = (tasks: readonly Task[], fullDays?: readonly string[]) =>
+  findDeadlineRisks({ tasks, ...(fullDays && { fullDays }) }, CLOCK).map(({ id }) => id);
 
 it.each([
   { name: 'a quick task', details: { estimateMinutes: 30 }, notice: 3 },
@@ -18,6 +19,15 @@ it.each([
   const soon = makeTask('soon', { ...details, dueDate: addDays(TODAY, notice) });
   const later = makeTask('later', { ...details, dueDate: addDays(TODAY, notice + 1) });
   expect(findIds([later, soon])).toEqual(['soon']);
+});
+
+it('warns earlier when the days before it are full, even for a paused project', () => {
+  const dueDate = addDays(TODAY, 9);
+  const tasks = [makeTask('talk', { dueDate, projectId: 'paused' })];
+  const full = [addDays(TODAY, 2), addDays(TODAY, 3)];
+  expect(findIds(tasks, full.slice(1))).toEqual([]);
+  expect(findIds(tasks, full)).toEqual(['talk']);
+  expect(findIds(tasks, [addDays(TODAY, -1), addDays(dueDate, 1)])).toEqual([]);
 });
 
 it('never hides a real deadline behind a pause, a deferral or waiting', () => {

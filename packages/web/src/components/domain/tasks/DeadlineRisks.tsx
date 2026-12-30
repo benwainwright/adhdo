@@ -9,12 +9,13 @@ const NAME = 'Real deadlines';
 
 interface DeadlineRisksProperties {
   readonly tasks: readonly Task[];
+  readonly fullDays?: readonly string[] | undefined;
   readonly clock: Clock;
   readonly actions: TaskActions;
 }
 
-export function DeadlineRisks({ tasks, clock, actions }: DeadlineRisksProperties) {
-  const risks = findDeadlineRisks(tasks, clock);
+export function DeadlineRisks({ tasks, fullDays, clock, actions }: DeadlineRisksProperties) {
+  const risks = findDeadlineRisks({ tasks, fullDays: fullDays ?? [] }, clock);
   return risks.length === 0 ? null : (
     <Part name={NAME}>
       <ShortList name={NAME} items={risks} limit={FEW}>

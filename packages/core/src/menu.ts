@@ -10,10 +10,11 @@ const ENERGY_LEVELS = ['rest', 'low', 'medium', 'high'];
 export interface Capacity {
   readonly energy: Energy;
   readonly minutes: number | null;
+  readonly freeMinutes?: number | undefined;
 }
 
-const findLimit = ({ energy, minutes }: Capacity) =>
-  minutes ?? (energy === 'low' ? LOW_ENERGY_MINUTES : Infinity);
+const findLimit = ({ energy, minutes, freeMinutes = Infinity }: Capacity) =>
+  Math.min(minutes ?? (energy === 'low' ? LOW_ENERGY_MINUTES : Infinity), freeMinutes);
 
 export const isWithinCapacity = (
   { effort, estimateMinutes }: Pick<Candidate, 'effort' | 'estimateMinutes'>,

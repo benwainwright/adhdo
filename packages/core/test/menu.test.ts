@@ -46,6 +46,8 @@ it.each([
   { choices: { energy: 'low' }, menu: ['quick'], tooBig: 'long' },
   { choices: { energy: 'low', minutes: 60 }, menu: ['quick', 'long'], tooBig: 'hard' },
   { choices: { energy: 'high', minutes: 5 }, menu: [], tooBig: 'quick' },
+  { choices: { energy: 'medium', freeMinutes: 30 }, menu: ['quick'], tooBig: 'long' },
+  { choices: { energy: 'low', freeMinutes: 90 }, menu: ['quick'], tooBig: 'long' },
   { choices: { energy: 'rest' }, menu: [], tooBig: 'quick' },
 ] as const)('fits the menu to $choices', ({ choices, menu, tooBig }) => {
   expect(choose({ tasks: SIZES }, choices)).toEqual({ menu: [...menu], tooBig });

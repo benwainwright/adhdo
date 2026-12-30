@@ -13,6 +13,7 @@ const WORKLOAD = {
   projects: [SHELVES],
   responsibilities: [CLEANING],
   plan: PLAN,
+  fullDays: [],
 };
 
 const useAll = () => ({ workload: useWorkload(), home: useHomeData(), week: useWeekData() });

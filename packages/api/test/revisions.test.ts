@@ -21,6 +21,7 @@ const UNCHANGED = {
   preferences: 0,
   push_devices: 0,
   notifications: 0,
+  calendars: 0,
 };
 
 it('keeps the singleton constraint in the schema used for future migrations', () => {

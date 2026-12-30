@@ -85,9 +85,10 @@ describe('routine reminders', () => {
   });
 
   it('waits until a commitment ends, and stays away from a full evening', () => {
-    const plan = (startsAt: string, endsAt: string) => ({
-      calendar: { kind: 'connected' as const, checkedAt: TUESDAY, busy: [{ startsAt, endsAt }] },
-    });
+    const plan = (startsAt: string, endsAt: string) => {
+      const busy = [{ title: 'Dinner', startsAt, endsAt }];
+      return { calendar: { kind: 'connected' as const, checkedAt: TUESDAY, busy } };
+    };
     const dinner = plan('2027-01-05T18:30:00Z', '2027-01-05T20:00:00Z');
     expect(listKeys(TUESDAY, dinner)).toEqual([]);
     expect(listKeys('2027-01-05T20:05:00Z', dinner)).toEqual(['midweek:2027-01-05']);
@@ -113,12 +114,33 @@ describe('someone who has been away', () => {
   });
 });
 
+const fillDays = (...days: string[]) => ({
+  kind: 'connected' as const,
+  checkedAt: TUESDAY,
+  busy: days.map((day) => ({
+    title: 'Away',
+    startsAt: `${day}T00:00:00Z`,
+    endsAt: `${day}T23:59:00Z`,
+  })),
+});
+
 describe('real deadlines', () => {
   it('are mentioned at first notice, the day before and on the day', () => {
     const mentioned = ['05', '06', '07', '11', '12', '13', '14'].filter(
       (day) => listKeys(`2027-01-${day}T09:05:00Z`, { tasks: [TAX] }).length > 0,
     );
     expect(mentioned).toEqual(['06', '12', '13']);
+  });
+
+  it('are first mentioned earlier when days before them are full, and only once', () => {
+    const tasks = [{ ...TAX, dueDate: '2027-01-20' }];
+    const listMentioned = (calendar: ReminderFacts['calendar']) =>
+      ['10', '11', '12', '13', '14'].filter(
+        (day) => listKeys(`2027-01-${day}T09:05:00Z`, { tasks, calendar }).length > 0,
+      );
+    expect(listMentioned(NO_CALENDAR)).toEqual(['13']);
+    expect(listMentioned(fillDays('2027-01-15', '2027-01-16'))).toEqual(['11']);
+    expect(listMentioned(fillDays('2027-01-12', '2027-01-15'))).toEqual(['11']);
   });
 
   it('come through during a break or an absence, once a day however many there are', () => {

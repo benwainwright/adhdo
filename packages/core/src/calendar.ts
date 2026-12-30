@@ -1,6 +1,12 @@
 import { z } from 'zod';
+import { findLocalDate } from './dates.ts';
+import type { Clock } from './tasks.ts';
 
-export const busyTime = z.object({ startsAt: z.iso.datetime(), endsAt: z.iso.datetime() });
+export const busyTime = z.object({
+  title: z.string(),
+  startsAt: z.iso.datetime(),
+  endsAt: z.iso.datetime(),
+});
 export type BusyTime = z.infer<typeof busyTime>;
 
 export const calendarStatus = z.object({
@@ -36,6 +42,16 @@ export function listBusySpans(busy: readonly BusyTime[]): readonly Span[] {
     }
   }
   return joined;
+}
+
+export function listCommitments(
+  { busy, until }: { readonly busy: readonly BusyTime[]; readonly until: string },
+  { now, timeZone }: Clock,
+) {
+  return busy
+    .filter(({ endsAt }) => Date.parse(endsAt) > now.getTime())
+    .filter(({ startsAt }) => findLocalDate(new Date(startsAt), timeZone) <= until)
+    .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt));
 }
 
 export function findBusyEnd(busy: readonly BusyTime[], now: Date) {

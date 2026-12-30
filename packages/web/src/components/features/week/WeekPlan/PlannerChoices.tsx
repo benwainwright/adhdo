@@ -27,9 +27,10 @@ function PlannerExtras({ planner }: PlannerChoicesProperties) {
 }
 
 export function PlannerChoices({ planner }: PlannerChoicesProperties) {
-  const { chosen, leaveOut } = planner;
+  const { chosen, isSmallToFit, leaveOut } = planner;
   return (
     <>
+      {isSmallToFit && <p>Kept small, to fit the free time you have up to Sunday.</p>}
       {chosen.length === 0 && <p>Nothing planned. An empty week is fine too.</p>}
       <ShortList name="For this week" items={chosen} limit={MOST_OBJECTIVES}>
         {(entry) => (

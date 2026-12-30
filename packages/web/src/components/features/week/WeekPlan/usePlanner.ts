@@ -1,6 +1,19 @@
-import { MODES, MOST_OBJECTIVES, type Clock, type Mode, type WeeklyPlan } from '@starter/core';
+import {
+  isKeptSmall,
+  MODES,
+  MOST_OBJECTIVES,
+  type Clock,
+  type Mode,
+  type WeeklyPlan,
+} from '@starter/core';
 import { useState } from 'react';
-import { listChoices, listPlanned, listProposed, type WeekData } from './list-entries.ts';
+import {
+  keepExisting,
+  listChoices,
+  listPlanned,
+  listProposed,
+  type WeekData,
+} from './list-entries.ts';
 
 export interface PlannerOptions {
   readonly data: WeekData;
@@ -8,17 +21,19 @@ export interface PlannerOptions {
   readonly plan: WeeklyPlan | undefined;
   readonly clock: Clock;
   readonly usualMode?: Mode | undefined;
+  readonly freeDays?: number | undefined;
   readonly save: (plan: WeeklyPlan) => Promise<unknown>;
 }
 
 type ChoosingOptions = Omit<PlannerOptions, 'week' | 'save'>;
 
-function useChosen({ data, plan, clock, usualMode = 'steady' }: ChoosingOptions) {
+function useChosen({ data, plan, clock, usualMode = 'steady', freeDays }: ChoosingOptions) {
   const [mode, setMode] = useState<Mode>(plan?.mode ?? usualMode);
-  const [chosen, setChosen] = useState(() =>
-    plan ? listPlanned(plan, data) : listProposed({ data, mode }, clock),
+  const [entries, setEntries] = useState(() =>
+    plan ? listPlanned(plan, data) : listProposed({ data, mode, freeDays }, clock),
   );
   const [wanted, setWanted] = useState('');
+  const chosen = keepExisting(entries, data);
   const taken = new Set(chosen.map(({ id }) => id));
   const isFull = chosen.length >= MOST_OBJECTIVES;
   const choices = isFull ? [] : listChoices(data, clock).filter(({ id }) => !taken.has(id));
@@ -32,13 +47,13 @@ function useChosen({ data, plan, clock, usualMode = 'steady' }: ChoosingOptions)
     switchMode: (value: string) => {
       const next = MODES.find((each) => each === value) ?? 'steady';
       setMode(next);
-      setChosen(listProposed({ data, mode: next }, clock));
+      setEntries(listProposed({ data, mode: next, freeDays }, clock));
     },
     leaveOut: (id: string) => {
-      setChosen((current) => current.filter((each) => each.id !== id));
+      setEntries((current) => current.filter((each) => each.id !== id));
     },
     addWanted: () => {
-      setChosen((current) => [...current, ...choices.filter(({ id }) => id === wanted)]);
+      setEntries((current) => [...current, ...choices.filter(({ id }) => id === wanted)]);
       setWanted('');
     },
   };
@@ -57,5 +72,7 @@ export function usePlanner({ week, save, ...options }: PlannerOptions) {
     setIsSaving(false);
   };
 
-  return { ...choosing, reflection, setReflection, isSaving, submit };
+  const isSmallToFit = options.plan === undefined && isKeptSmall(choosing.mode, options.freeDays);
+
+  return { ...choosing, isSmallToFit, reflection, setReflection, isSaving, submit };
 }

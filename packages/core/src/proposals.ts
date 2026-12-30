@@ -1,5 +1,6 @@
-import { listCandidates } from './candidates.ts';
+import { listPlanCandidates } from './candidates.ts';
 import { addDays, findLocalDate } from './dates.ts';
+import { findDeadlineRisks } from './deadlines.ts';
 import { buildMenu, isWithinCapacity, LONGEST_MENU } from './menu.ts';
 import {
   findPlanWeek,
@@ -14,31 +15,50 @@ import type { Clock } from './tasks.ts';
 const RECOVERY_SIZE = 2;
 const STEADY_SIZE = 4;
 const MOMENTUM_SIZE = 6;
+const MOMENTUM_THINGS_A_DAY = 2;
 const DAYS_TO_SUNDAY = 6;
 
 export const findMenuSize = (mode: Mode | undefined) =>
   mode === 'recovery' ? RECOVERY_SIZE : LONGEST_MENU;
 
-function findPlanSize(mode: Mode) {
+function findUsualSize(mode: Mode) {
   if (mode === 'recovery') {
     return RECOVERY_SIZE;
   }
   return mode === 'steady' ? STEADY_SIZE : MOMENTUM_SIZE;
 }
 
+const findRoomInDays = (mode: Mode, freeDays: number) =>
+  freeDays * (mode === 'momentum' ? MOMENTUM_THINGS_A_DAY : 1);
+
+export const isKeptSmall = (mode: Mode, freeDays: number | undefined) =>
+  freeDays !== undefined && findRoomInDays(mode, freeDays) < findUsualSize(mode);
+
+const findPlanSize = (mode: Mode, freeDays = Infinity) =>
+  Math.min(findUsualSize(mode), findRoomInDays(mode, freeDays));
+
 const isDueBy = ({ source }: Suggestion, date: string) =>
   source.kind === 'task' && source.task.dueDate !== null && source.task.dueDate <= date;
 
+interface PlanOptions {
+  readonly workload: Workload;
+  readonly mode: Mode;
+  readonly freeDays?: number | undefined;
+}
+
 export function preparePlan(
-  { workload, mode }: { readonly workload: Workload; readonly mode: Mode },
+  { workload, mode, freeDays }: PlanOptions,
   clock: Clock,
 ): readonly Suggestion[] {
   const capacity = { energy: mode === 'recovery' ? 'low' : 'high', minutes: null } as const;
   const lastDay = addDays(findPlanWeek(findLocalDate(clock.now, clock.timeZone)), DAYS_TO_SUNDAY);
-  const candidates = listCandidates(workload, clock);
-  const due = candidates.filter((candidate) => isDueBy(candidate, lastDay));
+  const atRisk = new Set(findDeadlineRisks(workload, clock).map(({ id }) => id));
+  const candidates = listPlanCandidates(workload, clock);
+  const due = candidates.filter(
+    (candidate) => atRisk.has(candidate.id) || isDueBy(candidate, lastDay),
+  );
   const ranked = candidates.filter((candidate) => isWithinCapacity(candidate, capacity));
-  return buildMenu(due.slice(0, MOST_OBJECTIVES), { ranked, most: findPlanSize(mode) });
+  return buildMenu(due.slice(0, MOST_OBJECTIVES), { ranked, most: findPlanSize(mode, freeDays) });
 }
 
 export interface PlannedItem extends Objective {

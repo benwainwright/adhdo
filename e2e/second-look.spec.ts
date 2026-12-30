@@ -77,6 +77,8 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Delete: Learn the ukulele' }).click();
     await expect(page.getByText(/^Deleted\./)).toBeVisible();
     await expect(look).not.toContainText('Learn the ukulele');
+    const week = page.getByRole('region', { name: 'Your week' });
+    await expect(week.getByRole('listitem')).toHaveText([/Clear the loft/]);
     await page.getByRole('button', { name: 'Break into steps: Clear the loft' }).click();
     await page.getByLabel('Small steps, one on each line').fill('Fill one bag');
     await page.getByRole('button', { name: 'Save steps' }).click();

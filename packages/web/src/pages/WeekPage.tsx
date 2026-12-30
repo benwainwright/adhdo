@@ -37,7 +37,7 @@ export function WeekPage(properties: WeekPageProperties) {
           <WeekReview data={state.data} clock={clock} />
           <DeadlineRisks {...state.data} clock={clock} actions={actions.tasks} />
           <WeekCalendar {...calendar} clock={clock} />
-          <WeekPlan {...plan} data={state.data} />
+          <WeekPlan {...plan} freeDays={calendar.freeDays} data={state.data} />
           <SecondLook includesAside data={state.data} clock={clock} most={FEW} actions={actions} />
           <InboxReminder count={inboxCount} />
         </>

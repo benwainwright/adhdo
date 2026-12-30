@@ -3,6 +3,7 @@ import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { Panel } from '#src/components/core/Panel/Panel.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
+import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
 import { SuggestionCard } from './SuggestionCard.tsx';
 import { TooBig } from './TooBig.tsx';
 import { useMenu, type MenuOptions } from './useMenu.ts';
@@ -23,26 +24,30 @@ function OtherSuggestions({ showMore, takeEasier }: Pick<MenuState, 'showMore' |
 
 export function Menu(options: MenuOptions) {
   const { menu, today, isOutOfIdeas, isAllDone, tooBig, ...choices } = useMenu(options);
-  const { clock, actions } = options;
+  const { data, clock, actions } = options;
+  const suggested = menu.map(({ id }) => id);
   return (
-    <Part name={NAME}>
-      {isOutOfIdeas && <p>Nothing here fits right now, and that’s fine.</p>}
-      {isAllDone && <p>That’s all of these done. Stop here, or ask for more.</p>}
-      {tooBig && (
-        <Panel key={tooBig.id}>
-          <TooBig task={tooBig} actions={actions} />
-        </Panel>
-      )}
-      <ShortList name={NAME} items={menu} limit={LONGEST_MENU}>
-        {(suggestion) => (
-          <SuggestionCard
-            {...{ suggestion, clock, today, actions }}
-            skip={choices.makeSkip(suggestion.id)}
-            keepPlace={choices.makeHold(suggestion)}
-          />
+    <>
+      <Part name={NAME}>
+        {isOutOfIdeas && <p>Nothing here fits right now, and that’s fine.</p>}
+        {isAllDone && <p>That’s all of these done. Stop here, or ask for more.</p>}
+        {tooBig && (
+          <Panel key={tooBig.id}>
+            <TooBig task={tooBig} actions={actions} />
+          </Panel>
         )}
-      </ShortList>
-      <OtherSuggestions showMore={choices.showMore} takeEasier={choices.takeEasier} />
-    </Part>
+        <ShortList name={NAME} items={menu} limit={LONGEST_MENU}>
+          {(suggestion) => (
+            <SuggestionCard
+              {...{ suggestion, clock, today, actions }}
+              skip={choices.makeSkip(suggestion.id)}
+              keepPlace={choices.makeHold(suggestion)}
+            />
+          )}
+        </ShortList>
+        <OtherSuggestions showMore={choices.showMore} takeEasier={choices.takeEasier} />
+      </Part>
+      <SecondLook {...{ data, clock, actions }} most={1} except={suggested} />
+    </>
   );
 }

@@ -6,6 +6,13 @@ import { CLOCK, LOFT } from '#stories/sample-data.ts';
 
 const ATTIC = { ...LOFT, id: 'attic', title: 'Insulate the attic' };
 
+it('leaves out what is already being suggested', () => {
+  const data = { tasks: [LOFT, ATTIC], projects: [], responsibilities: [] };
+  const options = { data, clock: CLOCK, most: 1, except: [LOFT.id] };
+  const { result } = renderHook(() => useSecondLook(options));
+  expect(result.current.items.map(({ id }) => id)).toEqual(['attic']);
+});
+
 const renderLook = (tasks: readonly Task[]) =>
   renderHook(
     (current: readonly Task[]) =>

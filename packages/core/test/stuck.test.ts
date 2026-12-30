@@ -53,9 +53,14 @@ describe('what is worth a second look', () => {
     expect(list({ tasks, projects, plan })).toEqual([]);
   });
 
-  it('stops suggesting it until it has been thought about', () => {
-    const tasks = [makeTask('put off', { timesDeferred: 3 }), makeTask('fresh')];
-    expect(listCandidates({ ...NOTHING, tasks }, CLOCK).map(({ id }) => id)).toEqual(['fresh']);
+  it('stops suggesting what keeps being put off, but never what is only old', () => {
+    const tasks = [
+      makeTask('put off', { timesDeferred: 3 }),
+      makeTask('old', { createdAt: LONG_AGO, consideredAt: LONG_AGO }),
+      makeTask('fresh'),
+    ];
+    const suggested = listCandidates({ ...NOTHING, tasks }, CLOCK).map(({ id }) => id);
+    expect(suggested).toEqual(['old', 'fresh']);
   });
 });
 

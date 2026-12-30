@@ -12,13 +12,18 @@ export interface SecondLookOptions {
   readonly clock: Clock;
   readonly most: number;
   readonly includesAside?: boolean;
+  readonly except?: readonly string[];
 }
+
+const NOTHING: readonly string[] = [];
 
 const listFirst = (stuck: readonly StuckItem[], most: number) =>
   stuck.slice(0, most).map(({ id }) => id);
 
-export function useSecondLook({ data, clock, most, includesAside = false }: SecondLookOptions) {
-  const stuck = includesAside ? listStuckOrAside(data, clock) : listStuck(data, clock);
+export function useSecondLook(options: SecondLookOptions) {
+  const { data, clock, most, includesAside = false, except = NOTHING } = options;
+  const found = includesAside ? listStuckOrAside(data, clock) : listStuck(data, clock);
+  const stuck = found.filter(({ id }) => !except.includes(id));
   const [asked, setAsked] = useState(() => listFirst(stuck, most));
   const items = stuck.filter(({ id }) => asked.includes(id));
   return {

@@ -1,6 +1,23 @@
 import { expect, it } from 'bun:test';
-import { addDays, findDeadlineRisks, type Task } from '#src/index.ts';
+import {
+  addDays,
+  findDeadlineRisks,
+  findNextStep,
+  isWorthStarting,
+  type Task,
+} from '#src/index.ts';
 import { CLOCK, makeTask, TODAY } from './support/make-work.ts';
+
+it('asks for a first step only when there is something to start and none is waiting', () => {
+  const big = makeTask('talk', { dueDate: '2027-01-10' });
+  const step = makeTask('outline', { parentId: 'talk' });
+  const finished = { ...step, status: 'completed' as const };
+  expect(isWorthStarting(big, [big, finished])).toBe(true);
+  expect(isWorthStarting(big, [big, step])).toBe(false);
+  expect(isWorthStarting({ ...big, estimateMinutes: 10 }, [])).toBe(false);
+  expect(isWorthStarting({ ...big, status: 'waiting' }, [])).toBe(false);
+  expect(findNextStep(big, [finished, step])).toBe(step);
+});
 
 const findIds = (tasks: readonly Task[], fullDays?: readonly string[]) =>
   findDeadlineRisks({ tasks, ...(fullDays && { fullDays }) }, CLOCK).map(({ id }) => id);

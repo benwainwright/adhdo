@@ -90,6 +90,12 @@ it('shows what’s in the calendar, and suggests only what fits around it', () =
   expect(screen.queryByText('Sort the loft')).toBeNull();
 });
 
+it('suggests an old task without also asking about it', () => {
+  renderToday({ tasks: [{ ...PASSPORT, consideredAt: '2026-10-01T12:00:00.000Z' }] });
+  expect(screen.getByRole('button', { name: 'Done: Renew passport' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Worth a second look' })).toBeNull();
+});
+
 it('acts on a suggested task', async () => {
   const { tasks, session } = renderToday({ tasks: [PASSPORT] });
   await press('Done: Renew passport');

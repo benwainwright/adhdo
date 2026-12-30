@@ -51,7 +51,7 @@ export {
   type CalendarStatus,
 } from './calendar.ts';
 
-export { listCandidates } from './candidates.ts';
+export { listCandidates, listPlanCandidates } from './candidates.ts';
 
 export {
   CHECK_IN_KINDS,
@@ -62,7 +62,7 @@ export {
   type NewCheckIn,
 } from './check-ins.ts';
 
-export { findDeadlineRisks } from './deadlines.ts';
+export { findDeadlineRisks, findNextStep, isWorthStarting } from './deadlines.ts';
 
 export { countDeferrals, DEFERRALS_BEFORE_ASKING } from './deferrals.ts';
 
@@ -118,7 +118,13 @@ export {
   type ReminderKind,
 } from './reminders.ts';
 
-export { findMenuSize, listPlannedItems, preparePlan, type PlannedItem } from './proposals.ts';
+export {
+  findMenuSize,
+  isKeptSmall,
+  listPlannedItems,
+  preparePlan,
+  type PlannedItem,
+} from './proposals.ts';
 
 export { listRecentlyFinished } from './review.ts';
 

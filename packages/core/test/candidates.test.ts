@@ -87,6 +87,34 @@ describe('why it is suggested', () => {
     expect(list({ tasks }).map(([id]) => id)).toEqual(['matters', 'ancient', 'nice to do']);
   });
 
+  it('lets a small task rise further with age than one that asks for more', () => {
+    const createdAt = '2026-11-01T09:00:00.000Z';
+    const tasks = [
+      makeTask('unknown', { createdAt }),
+      makeTask('long', { createdAt, effort: 'low', estimateMinutes: 90 }),
+      makeTask('short', { createdAt, estimateMinutes: 10 }),
+      makeTask('easy', { createdAt, effort: 'low' }),
+      makeTask('matters', { importance: 'high' }),
+    ];
+    const order = list({ tasks }).map(([id]) => id);
+    expect(order).toEqual(['matters', 'short', 'easy', 'unknown', 'long']);
+  });
+
+  it('puts a step towards a close deadline ahead of what matters', () => {
+    const tasks = [
+      makeTask('matters', { importance: 'high' }),
+      makeTask('talk', { dueDate: '2027-01-08' }),
+      makeTask('outline', { parentId: 'talk' }),
+      makeTask('trip', { dueDate: '2027-06-01' }),
+      makeTask('look at maps', { parentId: 'trip' }),
+    ];
+    expect(list({ tasks })).toEqual([
+      ['outline', 'deadline-step'],
+      ['matters', 'matters'],
+      ['look at maps', 'step'],
+    ]);
+  });
+
   it('puts the projects that matter most first, with or without a next step', () => {
     const projects = [
       makeProject('nice empty', { importance: 'low' }),

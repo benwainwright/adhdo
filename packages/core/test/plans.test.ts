@@ -3,6 +3,7 @@ import {
   findCurrentPlan,
   findMenuSize,
   findPlanWeek,
+  isKeptSmall,
   listCandidates,
   listPlannedItems,
   preparePlan,
@@ -105,6 +106,31 @@ it.each(['recovery', 'steady'] as const)(
     expect(proposed).toHaveLength(mode === 'recovery' ? 3 : 4);
   },
 );
+
+it.each([
+  { mode: 'recovery', freeDays: 1, size: 1, isSmall: true },
+  { mode: 'steady', freeDays: 0, size: 0, isSmall: true },
+  { mode: 'steady', freeDays: 3, size: 3, isSmall: true },
+  { mode: 'steady', freeDays: 4, size: 4, isSmall: false },
+  { mode: 'momentum', freeDays: 2, size: 4, isSmall: true },
+  { mode: 'momentum', freeDays: undefined, size: 6, isSmall: false },
+] as const)(
+  'proposes $size things for a $mode week with $freeDays free days',
+  ({ mode, freeDays, size, isSmall }) => {
+    expect(preparePlan({ workload: MANY, mode, freeDays }, CLOCK)).toHaveLength(size);
+    expect(isKeptSmall(mode, freeDays)).toBe(isSmall);
+  },
+);
+
+it('keeps a close deadline in the plan, even in a full week or past Sunday', () => {
+  const tasks = [
+    makeTask('talk', { dueDate: '2027-01-11' }),
+    makeTask('later', { dueDate: '2027-01-20', effort: 'low' }),
+  ];
+  const workload = { ...NOTHING, tasks };
+  const proposed = preparePlan({ workload, mode: 'recovery', freeDays: 0 }, CLOCK);
+  expect(proposed.map(({ id }) => id)).toEqual(['talk']);
+});
 
 it.each<[Mode | undefined, number]>([
   ['recovery', 2],

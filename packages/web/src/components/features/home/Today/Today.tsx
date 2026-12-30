@@ -3,7 +3,6 @@ import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
-import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
 import type { Welcome as WelcomeState } from '#src/useWelcome.ts';
 import { CheckIn } from './CheckIn.tsx';
 import { Menu } from './Menu.tsx';
@@ -42,7 +41,6 @@ function TodayPlan(properties: TodayPlanProperties) {
       {answer && answer.energy !== 'rest' && (
         <>
           <Menu {...menu} answer={answer} freeMinutes={freeMinutes} />
-          <SecondLook data={data} clock={clock} most={1} actions={actions} />
           <InboxReminder count={inboxCount} />
         </>
       )}

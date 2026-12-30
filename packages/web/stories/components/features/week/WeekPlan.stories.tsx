@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Planning: Story = {};
+export const KeptSmall: Story = { args: { freeDays: 1 } };
 export const Approved: Story = { args: { data: { ...WEEK, plan: PLAN } } };
 export const EmptyOnPurpose: Story = {
   args: { data: { ...WEEK, plan: { ...PLAN, mode: 'recovery', objectives: [] } } },

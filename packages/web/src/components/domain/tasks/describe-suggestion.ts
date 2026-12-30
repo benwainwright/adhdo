@@ -4,6 +4,7 @@ import { describeDeadline, describeEffort } from './describe-task.ts';
 const REASON_TEXT = new Map<Reason, string>([
   ['planned', 'You chose this for this week'],
   ['hoped', 'You were hoping to do this around now'],
+  ['deadline-step', 'A step towards a real deadline'],
   ['matters', 'This matters a lot to you'],
   ['step', 'A small step in something bigger'],
   ['project', 'Moves a project along'],

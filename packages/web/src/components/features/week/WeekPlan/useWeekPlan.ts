@@ -13,6 +13,7 @@ export interface WeekPlanOptions {
   readonly data: WeekData;
   readonly clock: Clock;
   readonly usualMode?: Mode;
+  readonly freeDays?: number | undefined;
   readonly savePlan: (plan: WeeklyPlan) => Promise<'saved' | 'failed'>;
 }
 

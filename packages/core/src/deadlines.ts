@@ -21,6 +21,14 @@ export function findNoticeDays({
 export const isOpenTask = ({ status }: Pick<Task, 'status'>) =>
   status === 'available' || status === 'waiting';
 
+export const findNextStep = ({ id }: Pick<Task, 'id'>, tasks: readonly Task[]) =>
+  tasks.find((task) => task.parentId === id && isOpenTask(task));
+
+export const isWorthStarting = (task: Task, tasks: readonly Task[]) =>
+  task.status === 'available' &&
+  findNoticeDays(task) !== QUICK_NOTICE &&
+  findNextStep(task, tasks) === undefined;
+
 export interface Deadline {
   readonly task: Task;
   readonly daysLeft: number;

@@ -40,6 +40,9 @@ export const isStuckTask = (task: Task, situation: Situation) =>
   (isPutOff(task) ||
     countDaysBetween(findLastConsidered(task), situation.today) >= TASK_DAYS_BEFORE_ASKING);
 
+export const isPutOffTask = (task: Task, situation: Situation) =>
+  isPutOff(task) && isStuckTask(task, situation);
+
 const isStuckProject = ({ id, status, movedAt }: Project, { planned, today }: Situation) =>
   status === 'active' &&
   !planned.has(id) &&

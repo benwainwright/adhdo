@@ -3,7 +3,7 @@ import { findDeadlineRisks } from './deadlines.ts';
 import { isMissingStep, type Project } from './projects.ts';
 import { findNextDate, isOpportunity, type Responsibility } from './responsibilities.ts';
 import { describeSituation, isPlanned, isReady, type Situation } from './situation.ts';
-import { isStuckTask } from './stuck.ts';
+import { isPutOffTask } from './stuck.ts';
 import { summariseFactors, type Candidate, type Factor, type Workload } from './suggestions.ts';
 import type { Clock, Task } from './tasks.ts';
 
@@ -17,7 +17,10 @@ const NEW_POINTS = 1;
 const PROJECT_POINTS = 1;
 const PROJECT_MATTERS_POINTS = 1.25;
 const NICE_TO_DO_POINTS = -1;
+const DEADLINE_STEP_POINTS = 4;
 const MOST_AGE_POINTS = 0.75;
+const MOST_SMALL_AGE_POINTS = 1.75;
+const SMALL_MINUTES = 30;
 const DAYS_TO_FULL_AGE = 28;
 const DAYS_IN_SIGHT = 30;
 const MOST_NEGLECT = 2;
@@ -32,10 +35,17 @@ const isInSight = ({ dueDate }: Task, today: string) =>
 const listPlannedFactors = (id: string, { planned }: Situation): Factor[] =>
   planned.has(id) ? [{ reason: 'planned', points: PLANNED_POINTS }] : [];
 
-function findAgePoints({ createdAt }: Task, { now }: Clock) {
-  const days = countDaysBetween(createdAt, now.toISOString());
-  return (Math.min(days, DAYS_TO_FULL_AGE) / DAYS_TO_FULL_AGE) * MOST_AGE_POINTS;
+const isSmall = ({ effort, estimateMinutes }: Task) =>
+  estimateMinutes === null ? effort === 'low' : estimateMinutes <= SMALL_MINUTES;
+
+function findAgePoints(task: Task, { now }: Clock) {
+  const days = countDaysBetween(task.createdAt, now.toISOString());
+  const most = isSmall(task) ? MOST_SMALL_AGE_POINTS : MOST_AGE_POINTS;
+  return (Math.min(days, DAYS_TO_FULL_AGE) / DAYS_TO_FULL_AGE) * most;
 }
+
+const isStepToDeadline = ({ parentId }: Task, { tasks, today }: Situation) =>
+  tasks.some((task) => task.id === parentId && isInSight(task, today));
 
 function listProjectFactors(project: Pick<Project, 'importance'> | undefined): Factor[] {
   switch (project?.importance) {
@@ -58,6 +68,7 @@ function listFactors(task: Task, situation: Situation): Factor[] {
     [isPlanned(task, situation), { reason: 'planned', points: PLANNED_POINTS }],
     [isHopedFor(task, today), { reason: 'hoped', points: HOPED_POINTS }],
     [isInSight(task, today), { reason: 'deadline', points: DEADLINE_POINTS }],
+    [isStepToDeadline(task, situation), { reason: 'deadline-step', points: DEADLINE_STEP_POINTS }],
     [task.importance === 'high', { reason: 'matters', points: MATTERS_POINTS }],
     [task.parentId !== null, { reason: 'step', points: STEP_POINTS }],
     [task.projectId !== null, { reason: 'project', points: PROJECT_POINTS }],
@@ -127,14 +138,12 @@ const describeProjectCandidate = (project: Project, situation: Situation): Candi
   ]).score,
 });
 
-export function listCandidates(workload: Workload, clock: Clock) {
+export function listPlanCandidates(workload: Workload, clock: Clock) {
   const { tasks, projects, responsibilities } = workload;
   const situation = describeSituation(workload, clock);
-  const atRisk = new Set(findDeadlineRisks(workload, clock).map(({ id }) => id));
   return [
     ...tasks
-      .filter((task) => !atRisk.has(task.id) && isReady(task, situation))
-      .filter((task) => !isStuckTask(task, situation))
+      .filter((task) => isReady(task, situation) && !isPutOffTask(task, situation))
       .map((task) => describeTaskCandidate(task, situation)),
     ...projects
       .filter((project) => isMissingStep(project, tasks))
@@ -143,4 +152,9 @@ export function listCandidates(workload: Workload, clock: Clock) {
       .filter((responsibility) => isOpportunity(responsibility, situation.today))
       .map((responsibility) => describeResponsibilityCandidate(responsibility, situation)),
   ].toSorted((first, second) => second.score - first.score);
+}
+
+export function listCandidates(workload: Workload, clock: Clock) {
+  const atRisk = new Set(findDeadlineRisks(workload, clock).map(({ id }) => id));
+  return listPlanCandidates(workload, clock).filter(({ id }) => !atRisk.has(id));
 }

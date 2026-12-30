@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import type { WeeklyPlan } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
+import type { WeekData } from '#src/components/features/week/WeekPlan/list-entries.ts';
 import { usePlanner } from '#src/components/features/week/WeekPlan/usePlanner.ts';
 import { CLEANING, CLOCK, LOFT, MEASURE, NOVEL, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';
@@ -27,8 +28,25 @@ it('offers a stuck task without proposing it', () => {
   expect(result.current.chosen.map(({ id }) => id)).not.toContain(LOFT.id);
   const offered = result.current.choices.filter(({ id }) => id === LOFT.id);
   expect(offered).toEqual([
-    { kind: 'task', id: LOFT.id, title: 'Clear the loft', text: 'Been here a while' },
+    { kind: 'task', id: LOFT.id, title: 'Clear the loft', text: 'Keeps getting put off' },
   ]);
+});
+
+it('proposes less when few days are free, and says so', () => {
+  const options = { data: WEEK, week: '2027-01-04', plan: undefined, clock: CLOCK, save: vi.fn() };
+  const { result } = renderHook(() => usePlanner({ ...options, freeDays: 1 }));
+  expect(result.current.chosen).toHaveLength(1);
+  expect(result.current.isSmallToFit).toBe(true);
+});
+
+it('drops something from the plan once it is deleted', () => {
+  const options = { week: '2027-01-04', plan: undefined, clock: CLOCK, save: vi.fn() };
+  const usePlannerWith = (data: WeekData) => usePlanner({ ...options, data });
+  const { result, rerender } = renderHook<ReturnType<typeof usePlanner>, WeekData>(usePlannerWith, {
+    initialProps: WEEK,
+  });
+  rerender({ ...WEEK, tasks: [MEASURE], finished: [{ ...PASSPORT, status: 'archived' }] });
+  expect(listIds(result.current.chosen)).toEqual(new Set([MEASURE.id, CLEANING.id]));
 });
 
 it('proposes a few things, and less for a week of recovering', () => {

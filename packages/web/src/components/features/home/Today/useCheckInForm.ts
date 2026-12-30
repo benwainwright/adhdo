@@ -10,17 +10,25 @@ export interface CheckInFormOptions {
 export function useCheckInForm({ today, answer, save }: CheckInFormOptions) {
   const [isChanging, setIsChanging] = useState(false);
   const [minutes, setMinutes] = useState(String(answer?.minutes ?? ''));
+  const saveWith = (energy: Answer['energy'], time: string) => {
+    const isTimed = energy !== 'rest' && time !== '';
+    void save({ energy, minutes: isTimed ? Number(time) : null, on: today });
+  };
   return {
     current: isChanging ? undefined : answer,
     minutes,
-    setMinutes,
+    setMinutes: (time: string) => {
+      setMinutes(time);
+      if (answer && answer.energy !== 'rest') {
+        saveWith(answer.energy, time);
+      }
+    },
     startAgain: () => {
       setIsChanging(true);
     },
     choose: (energy: Answer['energy']) => () => {
       setIsChanging(false);
-      const isTimed = energy !== 'rest' && minutes !== '';
-      void save({ energy, minutes: isTimed ? Number(minutes) : null, on: today });
+      saveWith(energy, minutes);
     },
   };
 }

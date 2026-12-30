@@ -36,9 +36,14 @@ test('suggests only as much as fits the time together', async ({ page, request }
   await addTask(page, { title: 'Refill plant bottles', minutes: '2' });
 
   await visit(page, 'Home');
-  await page.getByLabel('Time you’d like to spend').selectOption('15');
   await page.getByRole('button', { name: 'Low', exact: true }).click();
   const suggestions = page.getByRole('region', { name: 'What might fit' }).getByRole('listitem');
+  await expect(suggestions).toHaveCount(3);
+  await page.getByRole('button', { name: 'Change: your energy' }).click();
+  await page.getByLabel('Time you’d like to spend').selectOption('15');
+  await expect(suggestions).toHaveText([/Empty the bins/, /Refill plant bottles/]);
+  await page.getByRole('button', { name: 'Low', exact: true }).click();
+  await expect(page.getByText('Low energy today, with up to 15 min.')).toBeVisible();
   await expect(suggestions).toHaveText([/Empty the bins/, /Refill plant bottles/]);
 
   await page.getByRole('button', { name: 'Show another: Empty the bins' }).click();

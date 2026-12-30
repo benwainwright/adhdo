@@ -30,6 +30,7 @@ export const TODAY = {
     refresh: fn(),
     reject: fn(),
   },
+  reminded: { id: null, close: fn() },
   welcome: { isWelcoming: false, close: fn() },
   availability: { kind: 'unasked' as const },
   commitments: [],

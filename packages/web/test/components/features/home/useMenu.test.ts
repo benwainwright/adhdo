@@ -10,7 +10,12 @@ const succeed = () => Promise.resolve('saved' as const);
 
 const renderMenu = (answer: SavedAnswer = MEDIUM, tasks = WORK.tasks) => {
   const save = vi.fn(succeed);
-  const options = { answer, clock: CLOCK, actions: { ...TODAY.actions, answer: save } };
+  const options = {
+    answer,
+    clock: CLOCK,
+    reminded: TODAY.reminded,
+    actions: { ...TODAY.actions, answer: save },
+  };
   const rendered = renderHook(() =>
     useMenu({ ...options, data: { ...WORK, tasks }, session: useMenuSession() }),
   );
@@ -46,7 +51,7 @@ it.each([
 it('looks again when the answer changes, and otherwise stays put', () => {
   const big = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
   const others = ['one', 'two', 'three'].map((id) => ({ ...PASSPORT, id, effort: 'low' as const }));
-  const options = { clock: CLOCK, actions: TODAY.actions };
+  const options = { clock: CLOCK, reminded: TODAY.reminded, actions: TODAY.actions };
   const data = { ...EMPTY_WORK, tasks: [...others, big] };
   const first: { answer: SavedAnswer } = { answer: MEDIUM };
   const { result, rerender } = renderHook(
@@ -71,7 +76,12 @@ const EVENING = [
 
 const renderEvening = (minutes: number | null = 15) => {
   const first: { data: TodayData } = { data: { ...EMPTY_WORK, tasks: EVENING } };
-  const options = { clock: CLOCK, actions: TODAY.actions, answer: { ...MEDIUM, minutes } };
+  const options = {
+    clock: CLOCK,
+    reminded: TODAY.reminded,
+    actions: TODAY.actions,
+    answer: { ...MEDIUM, minutes },
+  };
   const { result, rerender } = renderHook(
     ({ data }: typeof first) => useMenu({ ...options, data, session: useMenuSession() }),
     { initialProps: first },
@@ -137,7 +147,12 @@ it('puts something back when it turns out not to be finished', () => {
 it('leaves a gap for a responsibility done today', () => {
   const cleaning = { ...CLEANING, estimateMinutes: 10 };
   const start = { ...EMPTY_WORK, tasks: [PASSPORT], responsibilities: [cleaning] };
-  const options = { clock: CLOCK, actions: TODAY.actions, answer: MEDIUM };
+  const options = {
+    clock: CLOCK,
+    reminded: TODAY.reminded,
+    actions: TODAY.actions,
+    answer: MEDIUM,
+  };
   const { result, rerender } = renderHook(
     ({ data }: { data: TodayData }) => useMenu({ ...options, data, session: useMenuSession() }),
     { initialProps: { data: start } },

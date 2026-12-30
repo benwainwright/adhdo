@@ -4,6 +4,7 @@ import { useFreeTime } from '#src/useFreeTime.ts';
 import { useHomeActions } from '#src/useHomeActions.ts';
 import { useHomeData } from '#src/useHomeData.ts';
 import type { MenuSession } from '#src/useMenuSession.ts';
+import { useReminded } from '#src/useReminded.ts';
 import type { useWelcome } from '#src/useWelcome.ts';
 
 interface HomeRouteProperties {
@@ -22,6 +23,7 @@ export function HomeRoute({ session, welcome, inboxCount }: HomeRouteProperties)
       retry={retry}
       clock={useClock()}
       session={session}
+      reminded={useReminded()}
       welcome={welcome}
       availability={freeTime.availability}
       commitments={freeTime.today}

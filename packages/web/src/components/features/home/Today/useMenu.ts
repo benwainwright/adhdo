@@ -8,6 +8,7 @@ import {
 } from '@starter/core';
 import { useEffect } from 'react';
 import type { MenuSession } from '#src/useMenuSession.ts';
+import type { Reminded } from '#src/useReminded.ts';
 import { findRoom } from './find-room.ts';
 import type { Answer, SavedAnswer, TodayActions, TodayData } from './today-actions.ts';
 
@@ -17,6 +18,7 @@ export interface MenuOptions {
   readonly clock: Clock;
   readonly freeMinutes?: number | undefined;
   readonly session: MenuSession;
+  readonly reminded: Reminded;
   readonly actions: TodayActions;
 }
 
@@ -27,7 +29,8 @@ function findEasier(energy: Answer['energy']) {
   return energy === 'medium' ? 'low' : undefined;
 }
 
-function chooseSuggestions({ data, answer, clock, freeMinutes, session }: MenuOptions) {
+function chooseSuggestions(options: MenuOptions) {
+  const { data, answer, clock, freeMinutes, session, reminded } = options;
   const { energy, minutes } = answer;
   const today = findLocalDate(clock.now, clock.timeZone);
   const mode = findCurrentPlan(data.plan ?? null, today)?.mode;
@@ -35,7 +38,7 @@ function chooseSuggestions({ data, answer, clock, freeMinutes, session }: MenuOp
   const { hasFinished, ...room } = findRoom({ memory, data, today, mode, minutes });
   const { menu, tooBig } = chooseMenu({
     ...room,
-    candidates: listCandidates(data, clock),
+    candidates: listCandidates(data, clock).filter(({ id }) => id !== reminded.id),
     shown: [...new Set([...memory.ids, ...memory.finished.map(({ id }) => id)])],
     rejected: session.rejected,
     energy,

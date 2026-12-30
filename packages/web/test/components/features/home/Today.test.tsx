@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
 import { MemoryRouter } from 'react-router';
@@ -137,6 +137,34 @@ it('acts on a suggested responsibility', async () => {
   expect(responsibilities.update).toHaveBeenLastCalledWith(CLEANING, skip);
   await press('Done: Clean the bathroom');
   expect(responsibilities.complete).toHaveBeenCalledWith(CLEANING, '2027-01-04');
+});
+
+const renderReminded = (checkIn: TodayData['checkIn']) => {
+  const reminded = { id: PASSPORT.id, close: vi.fn() };
+  const session = { ...TODAY.session, reject: vi.fn() };
+  const state = { kind: 'ready' as const, data: { ...NOTHING, tasks: [PASSPORT], checkIn } };
+  render(<Today {...TODAY} {...{ state, session, reminded }} />);
+  return { reminded, session };
+};
+
+it('opens on what a reminder suggested, and mentions it only there', async () => {
+  const { reminded, session } = renderReminded(MEDIUM);
+  const card = within(screen.getByRole('region', { name: 'From your reminder' }));
+  expect(card.getByText('Renew passport')).toBeVisible();
+  expect(screen.getAllByText('Renew passport')).toHaveLength(1);
+  await press('Show another: Renew passport');
+  expect(session.reject).toHaveBeenCalledWith(PASSPORT.id);
+  expect(reminded.close).toHaveBeenCalledTimes(1);
+  await press('Done: Renew passport');
+  expect(reminded.close).toHaveBeenCalledTimes(2);
+});
+
+it('shows what a reminder suggested before asking about energy, but not to someone resting', () => {
+  renderReminded(null);
+  expect(screen.getByText('Renew passport')).toBeVisible();
+  cleanup();
+  renderReminded({ ...MEDIUM, energy: 'rest' });
+  expect(screen.queryByText('Renew passport')).toBeNull();
 });
 
 it('stops at what was finished until asked for more', async () => {

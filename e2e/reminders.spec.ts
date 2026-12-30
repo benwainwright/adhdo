@@ -85,6 +85,35 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('Reminders can come through again.')).toBeVisible();
   });
 
+  test(`opens on what a reminder suggested at ${String(width)}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    const dentist = { id: crypto.randomUUID(), title: 'Book the dentist', estimateMinutes: 10 };
+    const plants = { id: crypto.randomUUID(), title: 'Water the plants', estimateMinutes: 10 };
+    for (const data of [dentist, plants]) {
+      const saved = await page.request.post('/api/tasks', { data });
+      expect(saved.ok()).toBe(true);
+    }
+    await page.goto(`/?suggest=${dentist.id}`);
+    const reminded = page.getByRole('region', { name: 'From your reminder' });
+    await expect(reminded).toContainText('Book the dentist');
+    await expect(page.getByRole('region', { name: 'Your energy' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Low', exact: true }).click();
+    const menu = page.getByRole('region', { name: 'What might fit' });
+    await expect(menu).toContainText('Water the plants');
+    await expect(menu).not.toContainText('Book the dentist');
+    await page.getByRole('button', { name: 'Done: Book the dentist' }).click();
+    await expect(page.getByText('Done. Nice one.')).toBeVisible();
+    await expect(reminded).toBeHidden();
+
+    await page.goto(`/?suggest=${plants.id}`);
+    await expect(reminded).toContainText('Water the plants');
+    await page.getByRole('button', { name: 'Show another: Water the plants' }).click();
+    await expect(reminded).toBeHidden();
+    await expect(page.getByText('Water the plants')).toBeHidden();
+  });
+
   test(`suggests nothing on a day kept for rest at ${String(width)}px`, async ({
     page,
     request,

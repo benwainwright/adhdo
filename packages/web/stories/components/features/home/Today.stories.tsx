@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Today } from '#src/components/features/home/Today/Today.tsx';
 import { DINNER } from '#stories/sample-calendar.ts';
-import { GARDEN } from '#stories/sample-data.ts';
+import { GARDEN, PASSPORT } from '#stories/sample-data.ts';
 import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
 
 const meta = { component: Today, args: TODAY } satisfies Meta<typeof Today>;
@@ -14,6 +14,12 @@ const BIG = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
 export const Answered: Story = {};
 export const InboxWaiting: Story = { args: { inboxCount: 4 } };
 export const Asking: Story = { args: { state: { kind: 'ready', data: WORK } } };
+export const FromReminder: Story = {
+  args: {
+    state: { kind: 'ready', data: WORK },
+    reminded: { ...TODAY.reminded, id: PASSPORT.id },
+  },
+};
 export const Returning: Story = {
   args: {
     state: { kind: 'ready', data: WORK },

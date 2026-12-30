@@ -1,0 +1,11 @@
+import { listCandidates } from './candidates.ts';
+import { isWithinCapacity } from './menu.ts';
+import type { Suggestion, Workload } from './suggestions.ts';
+import type { Clock } from './tasks.ts';
+
+const LITTLE = { energy: 'low', minutes: null } as const;
+
+export const findGentleSuggestion = (workload: Workload, clock: Clock): Suggestion | undefined =>
+  listCandidates(workload, clock).find(
+    (candidate) => candidate.source.kind !== 'project' && isWithinCapacity(candidate, LITTLE),
+  );

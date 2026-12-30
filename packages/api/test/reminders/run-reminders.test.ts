@@ -77,6 +77,23 @@ it(
 );
 
 it(
+  'suggests one small thing midweek, and names it only for someone who wants that',
+  withScene(async ({ data, ownerId, send, runAt }) => {
+    const dentist = newTask.parse({ id: TAX.id, title: 'Book the dentist', estimateMinutes: 10 });
+    await data.tasks.saveTaskOnce(ownerId, dentist);
+    await runAt(TUESDAY_EVENING);
+    const url = `/?suggest=${TAX.id}`;
+    const rest = 'would take about 10 minutes. Resting is a fine answer too.';
+    const unnamed = { url, body: `One small thing ${rest}` };
+    expect(send).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining(unnamed));
+    await data.preferences.savePreferences(ownerId, preferences.parse({ showsNames: true }));
+    await runAt('2027-01-07T19:05:00Z');
+    const named = { url, body: `“Book the dentist” ${rest}` };
+    expect(send).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining(named));
+  }),
+);
+
+it(
   'tries again later when nothing got through, then gives up',
   withScene(async ({ send, runAt, listReminders }) => {
     send.mockResolvedValue(BROKEN);

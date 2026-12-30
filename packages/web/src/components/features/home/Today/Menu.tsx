@@ -25,7 +25,8 @@ function OtherSuggestions({ showMore, takeEasier }: Pick<MenuState, 'showMore' |
 export function Menu(options: MenuOptions) {
   const { menu, today, isOutOfIdeas, isAllDone, tooBig, ...choices } = useMenu(options);
   const { data, clock, actions } = options;
-  const suggested = menu.map(({ id }) => id);
+  const { id: remindedId } = options.reminded;
+  const suggested = [...(remindedId === null ? [] : [remindedId]), ...menu.map(({ id }) => id)];
   return (
     <>
       <Part name={NAME}>

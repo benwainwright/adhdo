@@ -6,12 +6,13 @@ import { isReturning } from './engagement.ts';
 import { isInboxWaiting } from './inbox.ts';
 import { findPlanWeek } from './plans.ts';
 import type { Preferences } from './preferences.ts';
+import type { Workload } from './suggestions.ts';
 import type { Clock, Task } from './tasks.ts';
 
 export const REMINDER_KINDS = ['weekly', 'midweek', 'inbox', 'restart', 'deadline'] as const;
 export type ReminderKind = (typeof REMINDER_KINDS)[number];
 
-export interface ReminderFacts {
+export interface ReminderFacts extends Pick<Workload, 'projects' | 'responsibilities' | 'plan'> {
   readonly clock: Clock;
   readonly preferences: Preferences;
   readonly lastActiveAt: string | null;

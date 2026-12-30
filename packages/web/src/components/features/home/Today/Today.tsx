@@ -7,6 +7,7 @@ import type { Welcome as WelcomeState } from '#src/useWelcome.ts';
 import { CheckIn } from './CheckIn.tsx';
 import { Menu } from './Menu.tsx';
 import { QuietDay } from './QuietDay.tsx';
+import { RemindedCard } from './RemindedCard.tsx';
 import type { TodayData } from './today-actions.ts';
 import styles from './Today.module.css';
 import { TodayCalendar, type TodayCalendarProperties } from './TodayCalendar.tsx';
@@ -30,6 +31,7 @@ function TodayPlan(properties: TodayPlanProperties) {
   const freeMinutes = availability.kind === 'free' ? availability.minutes : undefined;
   return (
     <>
+      <RemindedCard {...menu} answer={answer} />
       {quiet ? (
         <QuietDay kind={quiet} showAnyway={showAnyway} />
       ) : (

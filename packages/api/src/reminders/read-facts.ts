@@ -9,28 +9,36 @@ export interface FactSources {
   readonly clock: Clock;
 }
 
+async function readWorkload(data: AppData, ownerId: string) {
+  const [tasks, projects, responsibilities, plan] = await Promise.all([
+    data.tasks.listOpen(ownerId),
+    data.projects.listProjects(ownerId),
+    data.responsibilities.listResponsibilities(ownerId),
+    data.plans.findLatest(ownerId),
+  ]);
+  return { tasks, projects, responsibilities, plan, plannedWeek: plan?.week ?? null };
+}
+
 export async function readFacts(
   { data, calendar: source, clock }: FactSources,
   ownerId: string,
 ): Promise<ReminderFacts> {
-  const { preferences, engagement, checkIns, plans, inbox, tasks, calendars } = data;
-  const [choices, lastActiveAt, checkIn, plan, items, open, calendar] = await Promise.all([
+  const { preferences, engagement, checkIns, inbox, calendars } = data;
+  const [workload, choices, lastActiveAt, checkIn, items, calendar] = await Promise.all([
+    readWorkload(data, ownerId),
     preferences.findPreferences(ownerId),
     engagement.findLastActive(ownerId),
     checkIns.findLatest(ownerId),
-    plans.findLatest(ownerId),
     inbox.listItems(ownerId),
-    tasks.listOpen(ownerId),
     readCalendar({ calendars, source }, { ownerId, now: clock.now }),
   ]);
   return {
+    ...workload,
     clock,
     preferences: choices,
     lastActiveAt,
     checkedInOn: checkIn?.on ?? null,
-    plannedWeek: plan?.week ?? null,
     oldestInboxAt: items.at(-1)?.createdAt ?? null,
-    tasks: open,
     calendar,
   };
 }

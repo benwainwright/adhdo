@@ -1,3 +1,5 @@
+import { listFullDays } from './availability.ts';
+import { findGentleSuggestion } from './gentle.ts';
 import { listDeadlinesToMention, type ReminderFacts, type ReminderKind } from './reminders.ts';
 
 export interface ReminderMessage {
@@ -50,13 +52,32 @@ function describeDeadlines(facts: ReminderFacts) {
     : `${sentence}, and there’s ${String(others.length)} more to look at.`;
 }
 
+const describeLength = (minutes: number) =>
+  `about ${String(minutes)} ${minutes === 1 ? 'minute' : 'minutes'}`;
+
+function describeMidweek(facts: ReminderFacts): ReminderMessage {
+  const workload = { ...facts, fullDays: listFullDays(facts) };
+  const suggestion = findGentleSuggestion(workload, facts.clock);
+  if (suggestion === undefined) {
+    return MIDWEEK;
+  }
+  const { id, title, estimateMinutes: minutes } = suggestion;
+  const name = facts.preferences.showsNames ? `“${title}”` : 'One small thing';
+  const fit = minutes === null ? 'might suit' : `would take ${describeLength(minutes)}`;
+  return {
+    title: MIDWEEK.title,
+    body: `${name} ${fit}. Resting is a fine answer too.`,
+    url: `/?suggest=${id}`,
+  };
+}
+
 export function describeReminder(kind: ReminderKind, facts: ReminderFacts): ReminderMessage {
   switch (kind) {
     case 'weekly': {
       return WEEKLY;
     }
     case 'midweek': {
-      return MIDWEEK;
+      return describeMidweek(facts);
     }
     case 'inbox': {
       return INBOX;

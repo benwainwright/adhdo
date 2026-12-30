@@ -9,7 +9,7 @@ import {
   type Preferences,
   type ReminderFacts,
 } from '#src/index.ts';
-import { makeTask } from '#test/support/make-work.ts';
+import { makeProject, makeResponsibility, makeTask } from '#test/support/make-work.ts';
 
 const at = (instant: string) => ({ now: new Date(instant), timeZone: 'Europe/London' });
 const choose = (choices: Partial<Preferences> = {}) => preferences.parse(choices);
@@ -29,6 +29,9 @@ const makeFacts = (instant: string, facts: Partial<ReminderFacts> = {}): Reminde
   plannedWeek: null,
   oldestInboxAt: null,
   tasks: [],
+  projects: [],
+  responsibilities: [],
+  plan: null,
   calendar: NO_CALENDAR,
   ...facts,
 });
@@ -208,6 +211,56 @@ describe('what a reminder says', () => {
     const tasks = dates.map((dueDate) => ({ ...TAX, dueDate }));
     const facts = makeFacts(DAY_BEFORE, { tasks, preferences: choose({ showsNames: true }) });
     expect(describeReminder('deadline', facts).body).toBe(body);
+  });
+});
+
+const DENTIST = makeTask('dentist', { title: 'Book the dentist', estimateMinutes: 10 });
+const NAMED = choose({ showsNames: true });
+const describeMidweek = (facts: Partial<ReminderFacts>) =>
+  describeReminder('midweek', makeFacts(TUESDAY, facts));
+
+describe('the midweek suggestion', () => {
+  it('is one small thing, unnamed unless that is wanted', () => {
+    expect(describeMidweek({ tasks: [DENTIST] })).toEqual({
+      title: 'Got a little energy?',
+      body: 'One small thing would take about 10 minutes. Resting is a fine answer too.',
+      url: '/?suggest=dentist',
+    });
+    expect(describeMidweek({ tasks: [DENTIST], preferences: NAMED }).body).toBe(
+      '“Book the dentist” would take about 10 minutes. Resting is a fine answer too.',
+    );
+  });
+
+  it.each([
+    { estimateMinutes: 1, text: 'would take about 1 minute.' },
+    { estimateMinutes: null, text: 'might suit.' },
+  ])('says it $text', ({ estimateMinutes, text }) => {
+    const { body } = describeMidweek({ tasks: [{ ...DENTIST, estimateMinutes }] });
+    expect(body).toStartWith(`One small thing ${text}`);
+  });
+
+  it('can be something that comes round again', () => {
+    const responsibilities = [makeResponsibility('bins')];
+    expect(describeMidweek({ responsibilities }).url).toBe('/?suggest=bins');
+  });
+
+  it('prefers what was planned for the week', () => {
+    const plan = {
+      week: '2027-01-04',
+      mode: 'steady' as const,
+      objectives: [{ id: 'letter', kind: 'task' as const }],
+      reflection: '',
+    };
+    const tasks = [DENTIST, makeTask('letter')];
+    expect(describeMidweek({ tasks, plan }).url).toBe('/?suggest=letter');
+  });
+
+  it('leaves out what is too much for low energy, and projects with no step', () => {
+    const big = { ...DENTIST, estimateMinutes: 60 };
+    const hard = { ...DENTIST, effort: 'high' as const };
+    const message = describeMidweek({ tasks: [big, hard], projects: [makeProject('shed')] });
+    expect(message.body).toStartWith('Let’s find one manageable thing.');
+    expect(message.url).toBe('/');
   });
 });
 

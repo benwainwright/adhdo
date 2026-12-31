@@ -4,6 +4,7 @@ import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskBacklog } from '#src/components/features/tasks/TaskBacklog/useTaskBacklog.ts';
 import { KnownProjects } from '#src/data/projects/known-projects.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import {
   CLOCK,
   GARDEN,
@@ -14,7 +15,7 @@ import {
   SPANISH,
 } from '#stories/sample-data.ts';
 
-const add = vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('saved'));
+const add = vi.fn((): Promise<Outcome> => Promise.resolve('saved'));
 
 const wrapper = ({ children }: { readonly children: ReactNode }) => (
   <KnownProjects value={[SHELVES, SPANISH]}>{children}</KnownProjects>

@@ -2,11 +2,12 @@ import { act, renderHook } from '@testing-library/react';
 import type { WeeklyPlan } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useWeekPlan } from '#src/components/features/week/WeekPlan/useWeekPlan.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { CLOCK } from '#stories/sample-data.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';
 
 const renderPlan = (plan: WeeklyPlan | null) => {
-  const savePlan = vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('failed'));
+  const savePlan = vi.fn((): Promise<Outcome> => Promise.resolve('failed'));
   const options = { data: { ...WEEK, plan }, clock: CLOCK, savePlan };
   return { savePlan, ...renderHook(() => useWeekPlan(options)) };
 };

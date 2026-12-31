@@ -1,9 +1,10 @@
 import type { Capture } from '@starter/core';
 import { Button } from '#src/components/core/Button.tsx';
+import type { Outcome } from '#src/data/useCommands.ts';
 import styles from './Capture.module.css';
 
 export interface CapturedItem extends Capture {
-  readonly status: 'saving' | 'saved' | 'failed';
+  readonly status: 'saving' | Outcome;
 }
 
 interface CapturedRowProperties {

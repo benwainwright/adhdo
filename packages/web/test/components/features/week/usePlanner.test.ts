@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import type { WeeklyPlan } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
-import type { WeekData } from '#src/components/features/week/WeekPlan/list-entries.ts';
 import { usePlanner } from '#src/components/features/week/WeekPlan/usePlanner.ts';
+import type { WeekData } from '#src/data/week/useWeekData.ts';
 import { CLEANING, CLOCK, LOFT, MEASURE, NOVEL, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';
 

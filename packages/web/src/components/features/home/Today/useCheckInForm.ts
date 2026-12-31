@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import type { Outcome } from '#src/data/useCommands.ts';
 import type { Answer } from './today-actions.ts';
 
 export interface CheckInFormOptions {
   readonly today: string;
   readonly answer: Answer | undefined;
-  readonly save: (answer: Answer) => Promise<'saved' | 'failed'>;
+  readonly save: (answer: Answer) => Promise<Outcome>;
 }
 
 export function useCheckInForm({ today, answer, save }: CheckInFormOptions) {

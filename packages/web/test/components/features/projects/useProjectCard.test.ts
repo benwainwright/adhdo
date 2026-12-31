@@ -2,9 +2,10 @@ import { act, renderHook } from '@testing-library/react';
 import { projectDetails, taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useProjectCard } from '#src/components/features/projects/ProjectList/useProjectCard.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 
-const succeed = (): Promise<'saved' | 'failed'> => Promise.resolve('saved');
+const succeed = (): Promise<Outcome> => Promise.resolve('saved');
 
 const renderCard = () => {
   const save = vi.fn(succeed);

@@ -6,7 +6,7 @@ import {
 } from '@starter/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { client } from '#src/data/client.ts';
-import type { Run } from '#src/data/useCommands.ts';
+import type { Outcome, Run } from '#src/data/useCommands.ts';
 
 function describeDone({ kind }: ProjectChange) {
   switch (kind) {
@@ -51,7 +51,7 @@ const updateCached = (cache: QueryClient, changed: Project) =>
   );
 
 const createUpdate = (run: Run) => {
-  const update = async (project: Project, change: ProjectChange): Promise<'saved' | 'failed'> =>
+  const update = async (project: Project, change: ProjectChange): Promise<Outcome> =>
     run({
       send: () =>
         client.api.projects[':id'].changes.$post({ param: { id: project.id }, json: change }),

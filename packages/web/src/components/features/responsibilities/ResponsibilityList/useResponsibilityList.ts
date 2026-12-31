@@ -1,10 +1,11 @@
 import { isOpportunity, type NewResponsibility, type Responsibility } from '@starter/core';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { useAdding } from '#src/hooks/useAdding.ts';
 
 interface ResponsibilityListOptions {
   readonly responsibilities: readonly Responsibility[];
   readonly today: string;
-  readonly add: (details: Omit<NewResponsibility, 'id'>) => Promise<'saved' | 'failed'>;
+  readonly add: (details: Omit<NewResponsibility, 'id'>) => Promise<Outcome>;
 }
 
 const NOW = 'Worth doing';

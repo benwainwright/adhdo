@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { CapturedItem } from '#src/components/features/inbox/Capture/CapturedRow.tsx';
 import { client } from '#src/data/client.ts';
 import { toLoadable } from '#src/data/toLoadable.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 
 const SAVED = 'Saved to your inbox.';
 const NOT_SAVED = 'Couldn’t save that. Press + to try again.';
@@ -13,7 +14,7 @@ async function loadInbox() {
   return inboxList.parse(await response.json()).items;
 }
 
-async function sendCapture({ id, text }: Capture): Promise<'saved' | 'failed'> {
+async function sendCapture({ id, text }: Capture): Promise<Outcome> {
   try {
     const response = await client.api.inbox.$post({ json: { id, text } });
     return response.ok ? 'saved' : 'failed';

@@ -8,9 +8,10 @@ import {
   type TaskDetails,
 } from '@starter/core';
 import type { SecondLookActions } from '#src/components/domain/tasks/SecondLook/second-look-actions.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { usePanels } from '#src/hooks/usePanels.ts';
 
-type Saved = Promise<'saved' | 'failed'>;
+type Saved = Promise<Outcome>;
 
 export interface ProjectActions {
   readonly update: (project: Project, change: ProjectChange) => Saved;

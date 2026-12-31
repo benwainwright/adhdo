@@ -16,7 +16,7 @@ const renderList = (project = SHELVES) => {
   };
   const actions = { update: vi.fn(succeed), save: vi.fn(succeed), steps };
   const add = vi.fn(succeed);
-  const state = { kind: 'ready', data: { first: [project], second: [MEASURE] } } as const;
+  const state = { kind: 'ready', data: { projects: [project], tasks: [MEASURE] } } as const;
   const shared = { clock: CLOCK, notice: { text: '' }, mostActive: 3, retry: vi.fn() };
   render(<ProjectList {...shared} {...{ state, actions, add }} />);
   return { actions, add };

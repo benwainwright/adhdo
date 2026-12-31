@@ -10,12 +10,17 @@ export function ProjectsRoute() {
   const projects = useProjects();
   const tasks = useTasks();
   const { choices } = usePreferences();
+  const loaded = toLoadablePair(projects.state, tasks.state);
   return (
     <ProjectsPage
       {...useProjectActions()}
       clock={useClock()}
       mostActive={choices.activeProjects}
-      state={toLoadablePair(projects.state, tasks.state)}
+      state={
+        loaded.kind === 'ready'
+          ? { kind: 'ready', data: { projects: loaded.data.first, tasks: loaded.data.second } }
+          : loaded
+      }
       retry={() => {
         projects.retry();
         tasks.retry();

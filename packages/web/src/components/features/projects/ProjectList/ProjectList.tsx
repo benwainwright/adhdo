@@ -4,6 +4,7 @@ import { Empty } from '#src/components/core/Empty/Empty.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { NewProject } from './NewProject.tsx';
 import { ProjectCard } from './ProjectCard.tsx';
 import type { ProjectActions } from './useProjectCard.ts';
@@ -13,22 +14,22 @@ const FEW = 5;
 
 export interface ProjectListProperties {
   readonly state: Loadable<{
-    readonly first: readonly Project[];
-    readonly second: readonly Task[];
+    readonly projects: readonly Project[];
+    readonly tasks: readonly Task[];
   }>;
   readonly mostActive: number;
   readonly clock: Clock;
   readonly notice: NoticeProperties;
   readonly actions: ProjectActions;
-  readonly add: (details: ProjectDetails) => Promise<'saved' | 'failed'>;
+  readonly add: (details: ProjectDetails) => Promise<Outcome>;
   readonly retry: () => void;
 }
 
 export function ProjectList(properties: ProjectListProperties) {
   const { state, notice, clock, actions, retry, ...options } = properties;
-  const data = state.kind === 'ready' ? state.data : { first: [], second: [] };
-  const shared = { tasks: data.second, clock, actions };
-  const { groups, advice, ...adding } = useProjectList({ ...options, projects: data.first });
+  const data = state.kind === 'ready' ? state.data : { projects: [], tasks: [] };
+  const shared = { tasks: data.tasks, clock, actions };
+  const { groups, advice, ...adding } = useProjectList({ ...options, projects: data.projects });
   return (
     <>
       <NewProject {...adding} />

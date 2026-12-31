@@ -9,10 +9,10 @@ import {
   WeekCalendar,
   type WeekCalendarProperties,
 } from '#src/components/features/week/WeekCalendar.tsx';
-import type { WeekData } from '#src/components/features/week/WeekPlan/list-entries.ts';
 import type { WeekPlanOptions } from '#src/components/features/week/WeekPlan/useWeekPlan.ts';
 import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
 import { WeekReview } from '#src/components/features/week/WeekReview.tsx';
+import type { WeekData } from '#src/data/week/useWeekData.ts';
 
 const FEW = 2;
 

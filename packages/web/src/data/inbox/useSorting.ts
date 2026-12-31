@@ -2,7 +2,7 @@ import { inboxList, type InboxItem, type InboxOutcome } from '@starter/core';
 import { useQuery } from '@tanstack/react-query';
 import { client } from '#src/data/client.ts';
 import { toLoadable } from '#src/data/toLoadable.ts';
-import { useCommands } from '#src/data/useCommands.ts';
+import { useCommands, type Outcome } from '#src/data/useCommands.ts';
 
 function describeOutcome({ kind }: InboxOutcome) {
   switch (kind) {
@@ -38,7 +38,7 @@ export function useSorting() {
   const { notice, run } = useCommands();
   const notes = useQuery({ queryKey: ['notes'], queryFn: loadNotes });
 
-  const sort = async (item: InboxItem, outcome: InboxOutcome): Promise<'saved' | 'failed'> =>
+  const sort = async (item: InboxItem, outcome: InboxOutcome): Promise<Outcome> =>
     run({
       send: () => client.api.inbox[':id'].outcome.$put({ param: { id: item.id }, json: outcome }),
       done: describeOutcome(outcome),

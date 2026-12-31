@@ -4,6 +4,7 @@ import { Empty } from '#src/components/core/Empty/Empty.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import type { TaskActions } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { BacklogGroup } from './BacklogGroup.tsx';
 import { NewTask } from './NewTask.tsx';
 import { useTaskBacklog } from './useTaskBacklog.ts';
@@ -13,7 +14,7 @@ export interface TaskBacklogProperties {
   readonly notice: NoticeProperties;
   readonly clock: Clock;
   readonly actions: TaskActions;
-  readonly add: (details: TaskDetails) => Promise<'saved' | 'failed'>;
+  readonly add: (details: TaskDetails) => Promise<Outcome>;
   readonly retry: () => void;
 }
 

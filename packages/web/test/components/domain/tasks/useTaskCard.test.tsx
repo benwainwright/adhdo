@@ -3,13 +3,14 @@ import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
 import { KnownProjects } from '#src/data/projects/known-projects.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 
 const renderCard = (task = PASSPORT) => {
   const actions = {
     update: vi.fn(() => Promise.resolve('saved' as const)),
-    save: vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('failed')),
-    split: vi.fn((): Promise<'saved' | 'failed'> => Promise.resolve('failed')),
+    save: vi.fn((): Promise<Outcome> => Promise.resolve('failed')),
+    split: vi.fn((): Promise<Outcome> => Promise.resolve('failed')),
     start: vi.fn(() => Promise.resolve('saved' as const)),
   };
   const rendered = renderHook(() => useTaskCard(task, actions), {

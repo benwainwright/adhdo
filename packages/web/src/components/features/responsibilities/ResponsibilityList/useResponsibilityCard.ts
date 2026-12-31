@@ -5,9 +5,10 @@ import {
   type Responsibility,
   type ResponsibilityChange,
 } from '@starter/core';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { usePanels } from '#src/hooks/usePanels.ts';
 
-type Saved = Promise<'saved' | 'failed'>;
+type Saved = Promise<Outcome>;
 
 export interface ResponsibilityCardActions {
   readonly update: (responsibility: Responsibility, change: ResponsibilityChange) => Saved;

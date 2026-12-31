@@ -1,8 +1,9 @@
 import type { Task, TaskChange, TaskDetails } from '@starter/core';
 import { useKnownProjects } from '#src/data/projects/known-projects.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { usePanels } from '#src/hooks/usePanels.ts';
 
-type Saved = Promise<'saved' | 'failed'>;
+type Saved = Promise<Outcome>;
 
 export interface TaskActions {
   readonly update: (task: Task, change: TaskChange) => Saved;

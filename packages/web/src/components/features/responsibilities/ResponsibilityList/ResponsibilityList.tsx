@@ -9,6 +9,7 @@ import { Empty } from '#src/components/core/Empty/Empty.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { NewResponsibility } from './NewResponsibility.tsx';
 import { ResponsibilityCard } from './ResponsibilityCard.tsx';
 import type { ResponsibilityCardActions } from './useResponsibilityCard.ts';
@@ -21,7 +22,7 @@ export interface ResponsibilityListProperties {
   readonly notice: NoticeProperties;
   readonly clock: Clock;
   readonly actions: ResponsibilityCardActions;
-  readonly add: (details: Omit<NewDetails, 'id'>) => Promise<'saved' | 'failed'>;
+  readonly add: (details: Omit<NewDetails, 'id'>) => Promise<Outcome>;
   readonly retry: () => void;
 }
 

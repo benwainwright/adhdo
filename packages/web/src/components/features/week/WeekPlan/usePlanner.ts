@@ -7,13 +7,8 @@ import {
   type WeeklyPlan,
 } from '@starter/core';
 import { useState } from 'react';
-import {
-  keepExisting,
-  listChoices,
-  listPlanned,
-  listProposed,
-  type WeekData,
-} from './list-entries.ts';
+import type { WeekData } from '#src/data/week/useWeekData.ts';
+import { keepExisting, listChoices, listPlanned, listProposed } from './list-entries.ts';
 
 export interface PlannerOptions {
   readonly data: WeekData;

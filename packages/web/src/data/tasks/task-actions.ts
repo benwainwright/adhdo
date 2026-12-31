@@ -1,7 +1,7 @@
 import type { Task, TaskChange, TaskDetails } from '@starter/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { client } from '#src/data/client.ts';
-import type { FindId, Run } from '#src/data/useCommands.ts';
+import type { FindId, Outcome, Run } from '#src/data/useCommands.ts';
 import { describeDone, findReverse, updateTask } from './task-changes.ts';
 
 const FIRST_STEP_MINUTES = 10;
@@ -15,7 +15,7 @@ const updateOpen = (cache: QueryClient, update: (task: Task) => Task[]) =>
   cache.setQueryData<Task[]>(['tasks'], (tasks) => tasks?.flatMap((task) => update(task)));
 
 const createUpdate = (run: Run) => {
-  const update = async (task: Task, change: TaskChange): Promise<'saved' | 'failed'> =>
+  const update = async (task: Task, change: TaskChange): Promise<Outcome> =>
     run({
       send: () => client.api.tasks[':id'].changes.$post({ param: { id: task.id }, json: change }),
       done: describeDone(task, change),

@@ -1,10 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'bun:test';
 import { useResponsibilityCard } from '#src/components/features/responsibilities/ResponsibilityList/useResponsibilityCard.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { CLEANING } from '#stories/sample-data.ts';
 
 const TODAY = '2027-01-04';
-const succeed = (): Promise<'saved' | 'failed'> => Promise.resolve('saved');
+const succeed = (): Promise<Outcome> => Promise.resolve('saved');
 
 const renderCard = () => {
   const actions = { update: vi.fn(succeed), complete: vi.fn(succeed), save: vi.fn(succeed) };

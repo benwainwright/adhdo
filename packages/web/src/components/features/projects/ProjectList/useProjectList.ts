@@ -1,10 +1,11 @@
 import type { Project, ProjectDetails } from '@starter/core';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { useAdding } from '#src/hooks/useAdding.ts';
 
 interface ProjectListOptions {
   readonly projects: readonly Project[];
   readonly mostActive: number;
-  readonly add: (details: ProjectDetails) => Promise<'saved' | 'failed'>;
+  readonly add: (details: ProjectDetails) => Promise<Outcome>;
 }
 
 export function useProjectList({ projects, mostActive, add }: ProjectListOptions) {

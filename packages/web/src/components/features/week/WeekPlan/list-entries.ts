@@ -7,19 +7,14 @@ import {
   type Mode,
   type Objective,
   type Suggestion,
-  type Task,
   type WeeklyPlan,
-  type Workload,
 } from '@starter/core';
 import { describeSuggestion } from '#src/components/domain/tasks/describe-suggestion.ts';
+import type { WeekData } from '#src/data/week/useWeekData.ts';
 
 export interface Entry extends Objective {
   readonly title: string;
   readonly text: string;
-}
-
-export interface WeekData extends Workload {
-  readonly finished: readonly Task[];
 }
 
 interface ProposalOptions {

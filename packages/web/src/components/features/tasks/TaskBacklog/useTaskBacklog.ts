@@ -1,5 +1,6 @@
 import { findLocalDate, type Clock, type Task, type TaskDetails } from '@starter/core';
 import { useKnownProjects } from '#src/data/projects/known-projects.ts';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { useAdding } from '#src/hooks/useAdding.ts';
 
 const READY = 'Ready when you are';
@@ -10,7 +11,7 @@ const PAUSED = 'In a paused project';
 interface TaskBacklogOptions {
   readonly tasks: readonly Task[];
   readonly clock: Clock;
-  readonly add: (details: TaskDetails) => Promise<'saved' | 'failed'>;
+  readonly add: (details: TaskDetails) => Promise<Outcome>;
 }
 
 export function useTaskBacklog({ tasks, clock, add }: TaskBacklogOptions) {

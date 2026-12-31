@@ -1,9 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'bun:test';
+import type { Outcome } from '#src/data/useCommands.ts';
 import { useAdding } from '#src/hooks/useAdding.ts';
 
 it('keeps the form open until what was added is saved, or it is left', async () => {
-  const add = vi.fn((_details: string): Promise<'saved' | 'failed'> => Promise.resolve('failed'));
+  const add = vi.fn((_details: string): Promise<Outcome> => Promise.resolve('failed'));
   const { result } = renderHook(() => useAdding(add));
   expect(result.current.isAdding).toBe(false);
   act(() => {

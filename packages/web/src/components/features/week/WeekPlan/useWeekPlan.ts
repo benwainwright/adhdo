@@ -6,15 +6,17 @@ import {
   type Mode,
   type WeeklyPlan,
 } from '@starter/core';
+import type { Outcome } from '#src/data/useCommands.ts';
+import type { WeekData } from '#src/data/week/useWeekData.ts';
 import { useAdding } from '#src/hooks/useAdding.ts';
-import { listPlanned, type WeekData } from './list-entries.ts';
+import { listPlanned } from './list-entries.ts';
 
 export interface WeekPlanOptions {
   readonly data: WeekData;
   readonly clock: Clock;
   readonly usualMode?: Mode;
   readonly freeDays?: number | undefined;
-  readonly savePlan: (plan: WeeklyPlan) => Promise<'saved' | 'failed'>;
+  readonly savePlan: (plan: WeeklyPlan) => Promise<Outcome>;
 }
 
 export function useWeekPlan({ data, clock, savePlan }: WeekPlanOptions) {

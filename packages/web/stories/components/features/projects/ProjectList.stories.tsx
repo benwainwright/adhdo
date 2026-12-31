@@ -9,7 +9,7 @@ const MANY = ['1', '2', '3', '4'].map((id) => ({ ...SHELVES, id, title: `Project
 const meta = {
   component: ProjectList,
   args: {
-    state: { kind: 'ready', data: { first: [SHELVES, SPANISH], second: [MEASURE] } },
+    state: { kind: 'ready', data: { projects: [SHELVES, SPANISH], tasks: [MEASURE] } },
     mostActive: 3,
     notice: { text: '' },
     clock: CLOCK,
@@ -27,16 +27,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {};
 export const MissingStep: Story = {
-  args: { state: { kind: 'ready', data: { first: [SHELVES], second: [] } } },
+  args: { state: { kind: 'ready', data: { projects: [SHELVES], tasks: [] } } },
 };
 export const ManyActive: Story = {
-  args: { state: { kind: 'ready', data: { first: MANY, second: [] } } },
+  args: { state: { kind: 'ready', data: { projects: MANY, tasks: [] } } },
 };
 export const Finished: Story = {
   args: {
-    state: { kind: 'ready', data: { first: [{ ...SHELVES, status: 'completed' }], second: [] } },
+    state: { kind: 'ready', data: { projects: [{ ...SHELVES, status: 'completed' }], tasks: [] } },
   },
 };
-export const Empty: Story = { args: { state: { kind: 'ready', data: { first: [], second: [] } } } };
+export const Empty: Story = {
+  args: { state: { kind: 'ready', data: { projects: [], tasks: [] } } },
+};
 export const Loading: Story = { args: { state: { kind: 'loading' } } };
 export const Failed: Story = { args: { state: { kind: 'failed' } } };

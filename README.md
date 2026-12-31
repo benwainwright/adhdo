@@ -1,6 +1,42 @@
 # ADHDo
 
-A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL. So far, people can capture anything on their mind in a private **Inbox** with one field, and nothing else to decide. On Android, once the app is installed, anything can be shared to it from another app. An item that can’t be saved stays on screen until it can be. Later, each item can become a task, a project or a responsibility, be kept as a note or be discarded. The inbox shows one item at a time and stops after three, and one tap on a size turns an item into a task. Under **Tasks**, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone. **Projects** hold steps, ask for the next small one when there is none, and can be paused without losing anything. **Responsibilities** come round again, counted from when they were last done, so a missed one is offered once and never piles up. **Home** asks how much energy someone has, then suggests up to three things that fit and says why. More energy brings bigger tasks and the projects that matter most to the front. Once something has been in the inbox for two days, Home mentions it below the suggestions. The energy question comes first on the page, below only what a reminder has just suggested, and each suggestion shows only “Done” and “Show another”, with putting it off or breaking it into smaller steps under “…”. Resting is a fine answer. Real deadlines that are close always show there, whatever the answer, and a big one asks for a 10-minute first step, which then joins the suggestions. Small tasks move up the longer they wait. **Week** shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. The plan shrinks when the calendar leaves few free days. An empty week is allowed, and nothing carries over as debt. A task that keeps being put off leaves the suggestions and is asked about instead: whether it’s too big, hard to start, waiting on someone or badly timed, with a way forward for each. A task left for six weeks, or a project that hasn’t moved for a month, gets one gentle question: does it still matter? Weekly planning also asks about anything left waiting for two weeks or paused for four, and every plan starts with the real deadlines of that week. Someone who comes back after a week or more away is welcomed and offered a small week, with nothing to catch up on. **Reminders** can come to a phone or computer a few times a week, at times each person chooses, and stay out of quiet hours. A midweek one suggests one small thing and opens on it, but names it only for someone who has asked to see that on the lock screen. They can be snoozed for an hour or stopped for a week, and never build up. When the evening for weekly planning is full, that reminder is offered again over the next three days. Days can be kept for rest, when nothing is suggested apart from real deadlines. A **calendar** can be connected so that suggestions fit around what’s already in it, and a full day asks for nothing. People register and sign in by email, and an administrator approves each account before it can be used.
+A to-do app designed for people with ADHD, built as a React application with a typed Hono API and PostgreSQL.
+
+## What it does
+
+### Inbox
+
+People can capture anything on their mind in a private inbox with one field, and nothing else to decide. On Android, once the app is installed, anything can be shared to it from another app. An item that can’t be saved stays on screen until it can be.
+
+Later, each item can become a task, a project or a responsibility, be kept as a note or be discarded. The inbox shows one item at a time and stops after three, and one tap on a size turns an item into a task.
+
+### Tasks, projects and responsibilities
+
+For a task, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone.
+
+**Projects** hold steps, ask for the next small one when there is none, and can be paused without losing anything.
+
+**Responsibilities** come round again, counted from when they were last done, so a missed one is offered once and never piles up.
+
+### Home
+
+Home asks how much energy someone has, then suggests up to three things that fit and says why. More energy brings bigger tasks and the projects that matter most to the front. Once something has been in the inbox for two days, Home mentions it below the suggestions.
+
+The energy question comes first on the page, below only what a reminder has just suggested, and each suggestion shows only “Done” and “Show another”, with putting it off or breaking it into smaller steps under “…”. Resting is a fine answer. Real deadlines that are close always show there, whatever the answer, and a big one asks for a 10-minute first step, which then joins the suggestions. Small tasks move up the longer they wait.
+
+### Week
+
+Week shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. The plan shrinks when the calendar leaves few free days. An empty week is allowed, and nothing carries over as debt.
+
+A task that keeps being put off leaves the suggestions and is asked about instead: whether it’s too big, hard to start, waiting on someone or badly timed, with a way forward for each. A task left for six weeks, or a project that hasn’t moved for a month, gets one gentle question: does it still matter? Weekly planning also asks about anything left waiting for two weeks or paused for four, and every plan starts with the real deadlines of that week.
+
+Someone who comes back after a week or more away is welcomed and offered a small week, with nothing to catch up on.
+
+### Reminders, rest and the calendar
+
+**Reminders** can come to a phone or computer a few times a week, at times each person chooses, and stay out of quiet hours. A midweek one suggests one small thing and opens on it, but names it only for someone who has asked to see that on the lock screen. They can be snoozed for an hour or stopped for a week, and never build up. When the evening for weekly planning is full, that reminder is offered again over the next three days.
+
+Days can be kept for **rest**, when nothing is suggested apart from real deadlines. A **calendar** can be connected so that suggestions fit around what’s already in it, and a full day asks for nothing.
 
 ## Run locally
 
@@ -17,7 +53,7 @@ Run `npm run storybook -w @starter/web` for [Storybook](http://localhost:6006). 
 
 ## Testing and formatting
 
-`npm ci` installs the pinned Bun runtime. Run `npm test -- packages/api/test/settings.test.ts` for one file or `npm test -- --project web` for the browser unit tests. The runner starts an isolated Bun process for each file. It enables jsdom for web tests and records Istanbul coverage for `npm run test:coverage`. CI checks every test file ran and requires full statement, line, function and branch coverage.
+`npm ci` installs the pinned Bun runtime. Run `npm test -- packages/api/test/app.test.ts` for one file or `npm test -- --project web` for the browser unit tests. The runner starts an isolated Bun process for each file. It enables jsdom for web tests and records Istanbul coverage for `npm run test:coverage`. CI checks every test file ran and requires full statement, line, function and branch coverage.
 
 VS Code uses the Oxc extension for Oxlint and Oxfmt. Run `npm run format` to format at 100 columns. Agent edits are checked with Oxlint and typechecked as they are saved, and the commit hook runs Oxlint on the staged files. CI also runs ESLint for rules that still need it, including the test lint plugin configured for `bun:test`.
 
@@ -31,6 +67,38 @@ VS Code uses the Oxc extension for Oxlint and Oxfmt. Run `npm run format` to for
 | `e2e`           | Desktop and phone Playwright journeys with Axe                     |
 | `scripts`       | Change-aware checks, test selection, timing, sharding and coverage |
 | `.github`       | CI, manual journey coverage and gated Vercel promotion             |
+
+In every package, `test` is laid out like `src`.
+
+**`packages/core/src`** has no I/O. Other packages import it only through `index.ts`.
+
+| Folder                              | What it holds                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| `work`                              | Tasks, projects, responsibilities and the inbox, with deadlines and stuck work  |
+| `suggestions`                       | Check-ins, and choosing what to suggest for the energy and time someone has     |
+| `planning`                          | Weekly plans and the proposals behind them                                      |
+| `reminders`, `calendar`, `accounts` | When to remind and what to say, free and busy time, and accounts and their keys |
+
+**`packages/api/src`** has a folder of routes for each subject, such as `tasks` or `calendar`.
+
+| Folder     | What it holds                                                                    |
+| ---------- | -------------------------------------------------------------------------------- |
+| `database` | The Drizzle schema. The migrations made from it are in `packages/api/drizzle`    |
+| `data`     | One repository for each table, and `withData`, which gives routes access to them |
+| `app`      | ETags and request parsing, shared by all routes                                  |
+| `mcp`      | The tools that an assistant can use                                              |
+
+**`packages/web/src`** goes from a route, which loads data, to a page, which lays it out, to components.
+
+| Folder                | What it holds                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `app`                 | Startup: signing in, the theme, the cache and the list of routes                   |
+| `routes`, `pages`     | Each screen: its route connects the data and actions, and its page arranges them   |
+| `components/core`     | General controls, such as buttons and dialogs                                      |
+| `components/domain`   | Pieces that several features share, by subject                                     |
+| `components/features` | Everything else on a screen, by feature                                            |
+| `data`                | Hooks that load and save, by subject. `useCommands` is behind every save and undo  |
+| `hooks`, `lib`        | Hooks and helpers that belong to no subject, such as the clock and date formatting |
 
 Read [AGENTS.md](AGENTS.md) before developing. Review the project hooks in your agent client. In Codex, open `/hooks` and inspect the four project entries. The adapter passes each patch path to the same scripts Claude uses. Keep both hidden directories. Git hooks are installed by `npm ci`.
 
@@ -102,6 +170,6 @@ The migration runners install statement triggers on public tables other than `da
 
 ## Delivery
 
-The commit hook checks affected code. GitHub Actions builds the app and Storybook, lints in parallel, checks 100% merged unit coverage and runs Chromium journeys. Two unit shards and one browser shard fit the starter. Increase the matrices when the suite grows. The manual **End-to-end coverage** workflow reports what journeys exercise without deploying.
+The commit hook checks affected code. GitHub Actions builds the app and Storybook, lints in parallel, checks 100% merged unit coverage and runs Chromium journeys. The unit tests and the journeys each run on two machines, and the run’s summary page has one table for each kind. Increase the matrices when the suite grows. The manual **End-to-end coverage** workflow reports what journeys exercise without deploying.
 
 After bootstrap, successful mainline runs promote the prebuilt artifact. The Vercel Git integration is disabled to prevent a second deployment path. For later schema changes, generate and review migrations, then apply backward-compatible changes to the intended database before deploying dependent code. Production migrations are explicit.

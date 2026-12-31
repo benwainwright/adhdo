@@ -191,7 +191,7 @@ even after approval, so:
   - otherwise correct the type where the value comes from.
 - Import from the same directory or below with a relative path, and
   from anywhere else in the package from its root, such as
-  `#src/schema.ts` or `#test/support/api-routes.ts`. Never use
+  `#src/database/schema.ts` or `#test/support/api-routes.ts`. Never use
   `../` in an import.
 
 ### React

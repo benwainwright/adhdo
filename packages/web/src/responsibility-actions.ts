@@ -90,7 +90,7 @@ export const createResponsibilityActions = (run: Run) => ({
     }),
   add: (details: ResponsibilityFormDetails) =>
     run({
-      send: () => path.$post({ json: { ...details, id: crypto.randomUUID() } }),
+      send: (findId) => path.$post({ json: { ...details, id: findId(details) } }),
       done: 'Added to your responsibilities.',
     }),
 });

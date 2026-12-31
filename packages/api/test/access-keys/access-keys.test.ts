@@ -1,4 +1,4 @@
-import { accessKeyList, inboxList } from '@starter/core';
+import { accessKeyList, createdAccessKey, inboxList } from '@starter/core';
 import { expect, it } from 'bun:test';
 import { isKeyAllowed } from '#src/access-keys/is-key-allowed.ts';
 import { ADA, ADMIN, withAccounts } from '#test/support/accounts-app.ts';
@@ -50,6 +50,27 @@ it(
     expect(await useKey()).toHaveProperty('status', 200);
     await send(`/api/access-keys/${id}`, { method: 'DELETE', cookie });
     expect(await useKey()).toHaveProperty('status', 401);
+  }),
+);
+
+it(
+  'replaces the secret of a key that was never used, but only for its owner',
+  withAccounts(async ({ app, approveAda, send, cookieFor }) => {
+    await approveAda();
+    const cookie = await cookieFor(ADMIN);
+    const { secret, body } = await createKeyWith(send, cookie)('read');
+    const createAgain = (owner: string) =>
+      send('/api/access-keys', { method: 'POST', cookie: owner, body });
+    const tryKey = (key: string) =>
+      app.request('/api/tasks', { headers: { authorization: `Bearer ${key}` } });
+    expect(await createAgain(await cookieFor(ADA))).toHaveProperty('status', 409);
+    const again = await createAgain(cookie);
+    expect(again.status).toBe(201);
+    const replacement = createdAccessKey.parse(await again.json()).secret;
+    expect(await tryKey(secret)).toHaveProperty('status', 401);
+    expect(await tryKey(replacement)).toHaveProperty('status', 200);
+    const listed = await send('/api/access-keys', { cookie });
+    expect(accessKeyList.parse(await listed.json()).keys).toHaveLength(1);
   }),
 );
 

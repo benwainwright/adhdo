@@ -30,7 +30,9 @@ it('shows a new key until it has been kept', async () => {
   api.answer('POST /api/access-keys', [{ secret: 'shh' }, 201]);
   await act(() => result.current.create(details));
   expect(result.current.created).toEqual({ secret: 'shh', access: 'capture' });
-  expect(readSent(api, 'POST').at(-1)).toMatchObject(details);
+  const [first, second, third] = readSent(api, 'POST');
+  expect(first).toMatchObject(details);
+  expect([second, third]).toEqual([first, first]);
   act(() => {
     result.current.close();
   });

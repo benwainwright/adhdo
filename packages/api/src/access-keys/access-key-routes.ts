@@ -22,7 +22,7 @@ const createWith = (withData: WithAppData) =>
     async ({ accessKeys }, context: JsonContext<NewAccessKey, SessionEnvironment>) => {
       const secret = `adhdo_${createToken()}`;
       const key = { ...context.req.valid('json'), secretHash: hashToken(secret) };
-      return (await accessKeys.saveKeyOnce(findOwner(context), key))
+      return (await accessKeys.saveUnusedKey(findOwner(context), key))
         ? context.json(createdAccessKey.parse({ secret }), HttpStatus.Created)
         : context.json({ error: 'That ID is taken' }, HttpStatus.Conflict);
     },

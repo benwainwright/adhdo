@@ -153,6 +153,32 @@ it('breaks a task down into steps', async () => {
   expect(readSent(api, 'POST')).toEqual([{ steps }, first]);
 });
 
+it('sends the same steps again when an answer was lost', async () => {
+  const { api, result } = await renderTasks();
+  const splitTwice = async () => {
+    await act(() => result.current.actions.split(PASSPORT, ['Find a pen', 'Find a pen']));
+    await act(() => result.current.actions.start(PASSPORT, 'Find a pen'));
+  };
+  await splitTwice();
+  api.answer(`POST /api/tasks/${PASSPORT.id}/steps`, [{ tasks: [] }, 201]);
+  await splitTwice();
+  const [split, start, splitAgain, startAgain] = readSent(api, 'POST');
+  expect(splitAgain).toEqual(split);
+  expect(startAgain).toEqual(start);
+  const { steps } = split as { steps: { id: string }[] };
+  expect(new Set(steps.map(({ id }) => id)).size).toBe(2);
+});
+
+it('adds the same task again when an answer was lost', async () => {
+  const { api, result } = await renderTasks();
+  const details = taskDetails.parse({ title: 'Renew both passports' });
+  await act(() => result.current.add(details));
+  api.answer('POST /api/tasks', [PASSPORT, 201]);
+  await act(() => result.current.add(details));
+  const [first, again] = readSent(api, 'POST');
+  expect(again).toEqual(first);
+});
+
 it('edits and adds tasks', async () => {
   const { api, result } = await renderTasks({
     [`PUT /api/tasks/${PASSPORT.id}`]: [PASSPORT],

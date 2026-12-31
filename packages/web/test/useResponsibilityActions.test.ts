@@ -129,18 +129,28 @@ it('puts a completion back if it couldn’t be saved', async () => {
   expect(result.current.all.state).toMatchObject({ data: [CLEANING, PLANTS] });
 });
 
+const details = {
+  title: 'Mop the floor',
+  intervalDays: 14,
+  estimateMinutes: null,
+  effort: 'low',
+  lastDoneOn: null,
+} as const;
+
+it('adds the same responsibility again when an answer was lost', async () => {
+  const { api, result } = await renderAll();
+  await act(() => result.current.add(details));
+  api.answer('POST /api/responsibilities', [CLEANING, 201]);
+  await act(() => result.current.add(details));
+  const [first, again] = readSent(api, 'POST');
+  expect(again).toEqual(first);
+});
+
 it('edits and adds responsibilities', async () => {
   const { api, result } = await renderAll({
     [`PUT /api/responsibilities/${CLEANING.id}`]: [CLEANING],
     'POST /api/responsibilities': [CLEANING, 201],
   });
-  const details = {
-    title: 'Mop the floor',
-    intervalDays: 14,
-    estimateMinutes: null,
-    effort: 'low',
-    lastDoneOn: null,
-  } as const;
   await act(() => result.current.actions.save(CLEANING, details));
   expect(result.current.notice.text).toBe('Saved.');
   await act(() => result.current.add(details));

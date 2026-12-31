@@ -41,8 +41,8 @@ export function useAccessKeys() {
   const { notice, run } = useCommands();
   const [created, setCreated] = useState<NewSecret>();
 
-  const sendNewKey = async (details: KeyDetails) => {
-    const json = { ...details, id: crypto.randomUUID() };
+  const sendNewKey = async (details: KeyDetails, id: string) => {
+    const json = { ...details, id };
     const response = await client.api['access-keys'].$post({ json });
     if (response.ok) {
       const { secret } = createdAccessKey.parse(await response.json());
@@ -61,6 +61,7 @@ export function useAccessKeys() {
     close: () => {
       setCreated(undefined);
     },
-    create: (details: KeyDetails) => run({ send: () => sendNewKey(details), done: 'Key created.' }),
+    create: (details: KeyDetails) =>
+      run({ send: (findId) => sendNewKey(details, findId(details)), done: 'Key created.' }),
   };
 }

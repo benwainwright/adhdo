@@ -101,6 +101,16 @@ it('shows a change at once, and puts it back if it couldn’t be saved', async (
   expect(result.current.projects.state).toMatchObject({ data: [SHELVES, SPANISH] });
 });
 
+it('adds the same project again when an answer was lost', async () => {
+  const { api, result } = await renderProjects();
+  const details = projectDetails.parse({ title: 'Build more shelves' });
+  await act(() => result.current.add(details));
+  api.answer('POST /api/projects', [SHELVES, 201]);
+  await act(() => result.current.add(details));
+  const [first, again] = readSent(api, 'POST');
+  expect(again).toEqual(first);
+});
+
 it('edits and adds projects', async () => {
   const { api, result } = await renderProjects({
     [`PUT /api/projects/${SHELVES.id}`]: [SHELVES],

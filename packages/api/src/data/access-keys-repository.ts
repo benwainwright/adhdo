@@ -1,5 +1,5 @@
 import type { NewAccessKey } from '@starter/core';
-import { and, asc, eq, isNull, lt, or } from 'drizzle-orm';
+import { and, asc, eq, isNull, lt, or, sql } from 'drizzle-orm';
 import { accessKeys } from '#src/access-keys-schema.ts';
 import { users } from '#src/schema.ts';
 import { Repository, type Database } from './repository.ts';
@@ -36,11 +36,16 @@ export class AccessKeysRepository extends Repository<typeof accessKeys> {
     return row;
   }
 
-  public async saveKeyOnce(ownerId: string, key: NewAccessKey & { readonly secretHash: string }) {
+  public async saveUnusedKey(ownerId: string, key: NewAccessKey & { readonly secretHash: string }) {
+    const { id: _id, ...replacement } = key;
     const saved = await this.database
       .insert(this.table)
       .values({ ...key, ownerId })
-      .onConflictDoNothing()
+      .onConflictDoUpdate({
+        target: this.table.id,
+        set: replacement,
+        setWhere: sql`${this.table.ownerId} = ${ownerId} and ${this.table.lastUsedAt} is null`,
+      })
       .returning({ id: this.table.id });
     return saved.length > 0;
   }

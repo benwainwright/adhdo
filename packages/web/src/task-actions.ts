@@ -2,9 +2,14 @@ import type { Task, TaskChange, TaskDetails } from '@starter/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { client } from './client.ts';
 import { describeDone, findReverse, updateTask } from './task-changes.ts';
-import type { Run } from './useCommands.ts';
+import type { FindId, Run } from './useCommands.ts';
 
 const FIRST_STEP_MINUTES = 10;
+
+interface StepDetails {
+  readonly title: string;
+  readonly estimateMinutes?: number;
+}
 
 const updateOpen = (cache: QueryClient, update: (task: Task) => Task[]) =>
   cache.setQueryData<Task[]>(['tasks'], (tasks) => tasks?.flatMap((task) => update(task)));
@@ -22,6 +27,30 @@ const createUpdate = (run: Run) => {
   return update;
 };
 
+const createSteps = (parentId: string, steps: readonly StepDetails[]) => (findId: FindId) =>
+  client.api.tasks[':id'].steps.$post({
+    param: { id: parentId },
+    json: {
+      steps: steps.map((step, index) => ({ ...step, id: findId({ parentId, index, step }) })),
+    },
+  });
+
+const createStepActions = (run: Run) => ({
+  split: ({ id }: Task, titles: readonly string[]) =>
+    run({
+      send: createSteps(
+        id,
+        titles.map((title) => ({ title })),
+      ),
+      done: 'Broken down. Just the first step is a good start.',
+    }),
+  start: ({ id }: Task, title: string) =>
+    run({
+      send: createSteps(id, [{ title, estimateMinutes: FIRST_STEP_MINUTES }]),
+      done: 'That’s a start. The step is with your suggestions.',
+    }),
+});
+
 export const createTaskActions = (run: Run) => ({
   update: createUpdate(run),
   save: ({ id }: Task, details: TaskDetails) =>
@@ -32,23 +61,11 @@ export const createTaskActions = (run: Run) => ({
         updateOpen(cache, (other) => [other.id === id ? { ...other, ...details } : other]);
       },
     }),
-  split: ({ id }: Task, titles: readonly string[]) => {
-    const steps = titles.map((title) => ({ id: crypto.randomUUID(), title }));
-    return run({
-      send: () => client.api.tasks[':id'].steps.$post({ param: { id }, json: { steps } }),
-      done: 'Broken down. Just the first step is a good start.',
-    });
-  },
-  start: ({ id }: Task, title: string) => {
-    const step = { id: crypto.randomUUID(), title, estimateMinutes: FIRST_STEP_MINUTES };
-    return run({
-      send: () => client.api.tasks[':id'].steps.$post({ param: { id }, json: { steps: [step] } }),
-      done: 'That’s a start. The step is with your suggestions.',
-    });
-  },
+  ...createStepActions(run),
   add: (details: TaskDetails) =>
     run({
-      send: () => client.api.tasks.$post({ json: { ...details, id: crypto.randomUUID() } }),
+      send: (findId) =>
+        client.api.tasks.$post({ json: { ...details, id: findId({ task: details }) } }),
       done: 'Added to your tasks.',
     }),
 });

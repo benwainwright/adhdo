@@ -38,6 +38,28 @@ it.each([
   expect(result.current.notice.text).toBe(text);
 });
 
+it('reuses an ID until the same thing has been saved', async () => {
+  const { result } = renderCommands();
+  const sent: string[] = [];
+  const save = (title: string, ok: boolean) =>
+    act(() =>
+      result.current.run({
+        send: (findId) => {
+          sent.push(findId({ title }));
+          return Promise.resolve({ ok });
+        },
+        done: 'Saved.',
+      }),
+    );
+  await save('Shelves', false);
+  await save('Garden', true);
+  await save('Shelves', true);
+  await save('Shelves', true);
+  const [failed, other, retried, another] = sent;
+  expect(retried).toBe(failed);
+  expect(new Set([failed, other, another]).size).toBe(3);
+});
+
 it.each([
   { how: 'is refused', send: () => Promise.resolve({ ok: false }) },
   { how: 'never arrives', send: () => Promise.reject(new Error('offline')) },

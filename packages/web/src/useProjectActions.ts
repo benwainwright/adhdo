@@ -8,7 +8,8 @@ export function useProjectActions() {
   const { notice, run } = useCommands();
   const add = (details: ProjectDetails) =>
     run({
-      send: () => client.api.projects.$post({ json: { ...details, id: crypto.randomUUID() } }),
+      send: (findId) =>
+        client.api.projects.$post({ json: { ...details, id: findId({ project: details }) } }),
       done: 'Added. What’s the first small step?',
     });
   return {

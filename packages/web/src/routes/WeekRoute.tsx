@@ -1,8 +1,8 @@
+import { useFreeTime } from '#src/data/calendar/useFreeTime.ts';
+import { useWeekActions } from '#src/data/week/useWeekActions.ts';
+import { useWeekData } from '#src/data/week/useWeekData.ts';
+import { useClock } from '#src/hooks/useClock.ts';
 import { WeekPage } from '#src/pages/WeekPage.tsx';
-import { useClock } from '#src/useClock.ts';
-import { useFreeTime } from '#src/useFreeTime.ts';
-import { useWeekActions } from '#src/useWeekActions.ts';
-import { useWeekData } from '#src/useWeekData.ts';
 
 interface WeekRouteProperties {
   readonly inboxCount: number;

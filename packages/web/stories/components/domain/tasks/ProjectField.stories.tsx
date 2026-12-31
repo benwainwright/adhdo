@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ProjectField } from '#src/components/domain/tasks/ProjectField/ProjectField.tsx';
-import { KnownProjects } from '#src/known-projects.ts';
+import { KnownProjects } from '#src/data/projects/known-projects.ts';
 import { SHELVES, SPANISH } from '#stories/sample-data.ts';
 
 const meta = {

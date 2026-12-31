@@ -1,5 +1,5 @@
 import type { NewResponsibility, Responsibility } from '@starter/core';
-import { useDetailsForm } from '#src/useDetailsForm.ts';
+import { useDetailsForm } from '#src/hooks/useDetailsForm.ts';
 import {
   describeResponsibilityProblem,
   parseResponsibilityValues,

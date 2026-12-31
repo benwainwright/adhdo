@@ -1,8 +1,8 @@
+import { useTaskActions } from '#src/data/tasks/useTaskActions.ts';
+import { useFinishedTasks, useTasks } from '#src/data/tasks/useTasks.ts';
+import { useClock } from '#src/hooks/useClock.ts';
 import { FinishedTasksPage } from '#src/pages/FinishedTasksPage.tsx';
 import { TasksPage } from '#src/pages/TasksPage.tsx';
-import { useClock } from '#src/useClock.ts';
-import { useTaskActions } from '#src/useTaskActions.ts';
-import { useFinishedTasks, useTasks } from '#src/useTasks.ts';
 
 export function TasksRoute() {
   return <TasksPage {...useTasks()} {...useTaskActions()} clock={useClock()} />;

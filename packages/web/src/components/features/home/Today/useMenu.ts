@@ -7,8 +7,8 @@ import {
   type Suggestion,
 } from '@starter/core';
 import { useEffect } from 'react';
-import type { MenuSession } from '#src/useMenuSession.ts';
-import type { Reminded } from '#src/useReminded.ts';
+import type { MenuSession } from '#src/data/home/useMenuSession.ts';
+import type { Reminded } from '#src/data/home/useReminded.ts';
 import { findRoom } from './find-room.ts';
 import type { Answer, SavedAnswer, TodayActions, TodayData } from './today-actions.ts';
 

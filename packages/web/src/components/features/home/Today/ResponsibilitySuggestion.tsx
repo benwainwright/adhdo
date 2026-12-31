@@ -1,7 +1,7 @@
 import { findSkipDate, type Responsibility } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
-import { usePanels } from '#src/usePanels.ts';
+import { usePanels } from '#src/hooks/usePanels.ts';
 import { QuietCard } from './QuietCard.tsx';
 import type { SuggestionControls } from './today-actions.ts';
 

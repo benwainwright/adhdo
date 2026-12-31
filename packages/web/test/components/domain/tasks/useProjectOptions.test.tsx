@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it } from 'bun:test';
 import { useProjectOptions } from '#src/components/domain/tasks/ProjectField/useProjectOptions.ts';
-import { KnownProjects } from '#src/known-projects.ts';
+import { KnownProjects } from '#src/data/projects/known-projects.ts';
 import { SHELVES, SPANISH } from '#stories/sample-data.ts';
 
 const OLD = { ...SHELVES, id: 'old', title: 'Old project', status: 'completed' } as const;

@@ -3,7 +3,7 @@ import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
-import type { Welcome as WelcomeState } from '#src/useWelcome.ts';
+import type { Welcome as WelcomeState } from '#src/data/home/useWelcome.ts';
 import { CheckIn } from './CheckIn.tsx';
 import { Menu } from './Menu.tsx';
 import { QuietDay } from './QuietDay.tsx';

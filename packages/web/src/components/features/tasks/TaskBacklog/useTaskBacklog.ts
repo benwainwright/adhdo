@@ -1,6 +1,6 @@
 import { findLocalDate, type Clock, type Task, type TaskDetails } from '@starter/core';
-import { useKnownProjects } from '#src/known-projects.ts';
-import { useAdding } from '#src/useAdding.ts';
+import { useKnownProjects } from '#src/data/projects/known-projects.ts';
+import { useAdding } from '#src/hooks/useAdding.ts';
 
 const READY = 'Ready when you are';
 const WAITING = 'Waiting on someone';

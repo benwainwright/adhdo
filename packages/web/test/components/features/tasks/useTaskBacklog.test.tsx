@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskBacklog } from '#src/components/features/tasks/TaskBacklog/useTaskBacklog.ts';
-import { KnownProjects } from '#src/known-projects.ts';
+import { KnownProjects } from '#src/data/projects/known-projects.ts';
 import {
   CLOCK,
   GARDEN,

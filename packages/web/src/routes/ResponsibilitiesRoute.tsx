@@ -1,7 +1,7 @@
+import { useResponsibilities } from '#src/data/responsibilities/useResponsibilities.ts';
+import { useResponsibilityActions } from '#src/data/responsibilities/useResponsibilityActions.ts';
+import { useClock } from '#src/hooks/useClock.ts';
 import { ResponsibilitiesPage } from '#src/pages/ResponsibilitiesPage.tsx';
-import { useClock } from '#src/useClock.ts';
-import { useResponsibilities } from '#src/useResponsibilities.ts';
-import { useResponsibilityActions } from '#src/useResponsibilityActions.ts';
 
 export function ResponsibilitiesRoute() {
   return (

@@ -9,7 +9,7 @@ import {
 } from '@starter/core';
 import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
 import { MORE } from '#src/components/core/ButtonRow/more-look.ts';
-import { usePanels } from '#src/usePanels.ts';
+import { usePanels } from '#src/hooks/usePanels.ts';
 import { TASK_SIZES } from './task-sizes.ts';
 
 type SortItem = (outcome: InboxOutcome) => Promise<'saved' | 'failed'>;

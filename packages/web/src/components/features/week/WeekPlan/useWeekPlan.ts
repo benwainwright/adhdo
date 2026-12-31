@@ -6,7 +6,7 @@ import {
   type Mode,
   type WeeklyPlan,
 } from '@starter/core';
-import { useAdding } from '#src/useAdding.ts';
+import { useAdding } from '#src/hooks/useAdding.ts';
 import { listPlanned, type WeekData } from './list-entries.ts';
 
 export interface WeekPlanOptions {

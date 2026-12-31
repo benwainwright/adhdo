@@ -1,5 +1,5 @@
 import { findMenuSize, type Workload } from '@starter/core';
-import type { FinishedItem, MenuMemory } from '#src/menu-memory.ts';
+import type { FinishedItem, MenuMemory } from '#src/data/home/menu-memory.ts';
 
 const listStillToDo = ({ tasks, responsibilities }: Workload, today: string) =>
   new Set([

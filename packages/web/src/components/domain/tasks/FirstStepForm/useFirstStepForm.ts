@@ -1,5 +1,5 @@
 import { LONGEST_TITLE } from '@starter/core';
-import { useDetailsForm } from '#src/useDetailsForm.ts';
+import { useDetailsForm } from '#src/hooks/useDetailsForm.ts';
 
 export interface FirstStepFormOptions {
   readonly save: (title: string) => Promise<unknown>;

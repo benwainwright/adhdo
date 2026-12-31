@@ -1,11 +1,11 @@
+import { useFreeTime } from '#src/data/calendar/useFreeTime.ts';
+import { useHomeActions } from '#src/data/home/useHomeActions.ts';
+import { useHomeData } from '#src/data/home/useHomeData.ts';
+import type { MenuSession } from '#src/data/home/useMenuSession.ts';
+import { useReminded } from '#src/data/home/useReminded.ts';
+import type { useWelcome } from '#src/data/home/useWelcome.ts';
+import { useClock } from '#src/hooks/useClock.ts';
 import { HomePage } from '#src/pages/HomePage.tsx';
-import { useClock } from '#src/useClock.ts';
-import { useFreeTime } from '#src/useFreeTime.ts';
-import { useHomeActions } from '#src/useHomeActions.ts';
-import { useHomeData } from '#src/useHomeData.ts';
-import type { MenuSession } from '#src/useMenuSession.ts';
-import { useReminded } from '#src/useReminded.ts';
-import type { useWelcome } from '#src/useWelcome.ts';
 
 interface HomeRouteProperties {
   readonly session: MenuSession;

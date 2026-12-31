@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'bun:test';
 import type { SavedAnswer, TodayData } from '#src/components/features/home/Today/today-actions.ts';
 import { useMenu } from '#src/components/features/home/Today/useMenu.ts';
-import { useMenuSession } from '#src/useMenuSession.ts';
+import { useMenuSession } from '#src/data/home/useMenuSession.ts';
 import { CLEANING, CLOCK, GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
 import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
 

@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
-import { KnownProjects } from '#src/known-projects.ts';
+import { KnownProjects } from '#src/data/projects/known-projects.ts';
 import { MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 
 const renderCard = (task = PASSPORT) => {

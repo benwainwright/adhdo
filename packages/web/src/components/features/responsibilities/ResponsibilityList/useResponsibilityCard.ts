@@ -5,7 +5,7 @@ import {
   type Responsibility,
   type ResponsibilityChange,
 } from '@starter/core';
-import { usePanels } from '#src/usePanels.ts';
+import { usePanels } from '#src/hooks/usePanels.ts';
 
 type Saved = Promise<'saved' | 'failed'>;
 

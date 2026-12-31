@@ -1,10 +1,10 @@
 import type { Account } from '@starter/core';
+import { useAccounts } from '#src/data/accounts/useAccounts.ts';
+import { useCalendarSettings } from '#src/data/calendar/useCalendarSettings.ts';
+import { useAccessKeys } from '#src/data/settings/useAccessKeys.ts';
+import { useDeviceReminders } from '#src/data/settings/useDeviceReminders.ts';
+import { usePreferenceSettings } from '#src/data/settings/usePreferenceSettings.ts';
 import { SettingsPage } from '#src/pages/SettingsPage.tsx';
-import { useAccessKeys } from '#src/useAccessKeys.ts';
-import { useAccounts } from '#src/useAccounts.ts';
-import { useCalendarSettings } from '#src/useCalendarSettings.ts';
-import { useDeviceReminders } from '#src/useDeviceReminders.ts';
-import { usePreferenceSettings } from '#src/usePreferenceSettings.ts';
 
 export interface SettingsRouteProperties {
   readonly user: Account;

@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
-import { Theme } from '#src/Theme.tsx';
+import { Theme } from '#src/app/Theme.tsx';
 import '#src/styles.css';
 
 const preview: Preview = {

@@ -2,7 +2,7 @@ import type { Project } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { Card } from '#src/components/core/Card/Card.tsx';
 import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
-import { useAdding } from '#src/useAdding.ts';
+import { useAdding } from '#src/hooks/useAdding.ts';
 import type { SuggestionControls } from './today-actions.ts';
 
 interface ProjectSuggestionProperties extends SuggestionControls {

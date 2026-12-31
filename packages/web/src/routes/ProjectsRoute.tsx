@@ -1,10 +1,10 @@
+import { useProjectActions } from '#src/data/projects/useProjectActions.ts';
+import { useProjects } from '#src/data/projects/useProjects.ts';
+import { usePreferences } from '#src/data/settings/usePreferences.ts';
+import { useTasks } from '#src/data/tasks/useTasks.ts';
+import { toLoadablePair } from '#src/data/toLoadable.ts';
+import { useClock } from '#src/hooks/useClock.ts';
 import { ProjectsPage } from '#src/pages/ProjectsPage.tsx';
-import { toLoadablePair } from '#src/toLoadable.ts';
-import { useClock } from '#src/useClock.ts';
-import { usePreferences } from '#src/usePreferences.ts';
-import { useProjectActions } from '#src/useProjectActions.ts';
-import { useProjects } from '#src/useProjects.ts';
-import { useTasks } from '#src/useTasks.ts';
 
 export function ProjectsRoute() {
   const projects = useProjects();

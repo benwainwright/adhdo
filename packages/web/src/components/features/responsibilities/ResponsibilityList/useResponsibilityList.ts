@@ -1,5 +1,5 @@
 import { isOpportunity, type NewResponsibility, type Responsibility } from '@starter/core';
-import { useAdding } from '#src/useAdding.ts';
+import { useAdding } from '#src/hooks/useAdding.ts';
 
 interface ResponsibilityListOptions {
   readonly responsibilities: readonly Responsibility[];

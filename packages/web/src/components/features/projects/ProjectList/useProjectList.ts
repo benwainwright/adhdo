@@ -1,5 +1,5 @@
 import type { Project, ProjectDetails } from '@starter/core';
-import { useAdding } from '#src/useAdding.ts';
+import { useAdding } from '#src/hooks/useAdding.ts';
 
 interface ProjectListOptions {
   readonly projects: readonly Project[];

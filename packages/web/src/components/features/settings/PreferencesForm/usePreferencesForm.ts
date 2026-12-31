@@ -1,4 +1,4 @@
-import { useDetailsForm } from '#src/useDetailsForm.ts';
+import { useDetailsForm } from '#src/hooks/useDetailsForm.ts';
 import {
   describePreferenceProblem,
   parsePreferenceValues,

@@ -1,5 +1,5 @@
 import type { Project, ProjectDetails } from '@starter/core';
-import { useDetailsForm } from '#src/useDetailsForm.ts';
+import { useDetailsForm } from '#src/hooks/useDetailsForm.ts';
 import { parseProjectValues, toProjectValues } from './project-form-values.ts';
 
 export interface ProjectFormOptions {

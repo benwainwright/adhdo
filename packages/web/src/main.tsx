@@ -1,7 +1,7 @@
 import './title-bar.css';
 import { watchForUpdates } from './lib/updates.ts';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
+import { App } from './app/App.tsx';
 import './styles.css';
 
 const root = document.querySelector('#root');

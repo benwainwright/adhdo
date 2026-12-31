@@ -1,5 +1,5 @@
 import { fn } from 'storybook/test';
-import { NOTHING_REMEMBERED } from '#src/menu-memory.ts';
+import { NOTHING_REMEMBERED } from '#src/data/home/menu-memory.ts';
 import { CLEANING, CLOCK, GARDEN, MEASURE, PASSPORT, SHELVES, TAX } from './sample-data.ts';
 
 const save = () => Promise.resolve('saved' as const);

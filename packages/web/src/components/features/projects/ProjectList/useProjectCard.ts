@@ -8,7 +8,7 @@ import {
   type TaskDetails,
 } from '@starter/core';
 import type { SecondLookActions } from '#src/components/domain/tasks/SecondLook/second-look-actions.ts';
-import { usePanels } from '#src/usePanels.ts';
+import { usePanels } from '#src/hooks/usePanels.ts';
 
 type Saved = Promise<'saved' | 'failed'>;
 

@@ -1,7 +1,7 @@
 import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
-import { useAdding } from '#src/useAdding.ts';
+import { useAdding } from '#src/hooks/useAdding.ts';
 import type { TodayActions } from './today-actions.ts';
 
 interface TooBigProperties {

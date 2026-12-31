@@ -1,6 +1,6 @@
 import type { Task, TaskChange, TaskDetails } from '@starter/core';
-import { useKnownProjects } from '#src/known-projects.ts';
-import { usePanels } from '#src/usePanels.ts';
+import { useKnownProjects } from '#src/data/projects/known-projects.ts';
+import { usePanels } from '#src/hooks/usePanels.ts';
 
 type Saved = Promise<'saved' | 'failed'>;
 

@@ -1,5 +1,5 @@
 import { keyAccess, type NewAccessKey } from '@starter/core';
-import { useDetailsForm } from '#src/useDetailsForm.ts';
+import { useDetailsForm } from '#src/hooks/useDetailsForm.ts';
 
 export type KeyDetails = Omit<NewAccessKey, 'id'>;
 

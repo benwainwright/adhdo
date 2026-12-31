@@ -1,5 +1,5 @@
 import type { Option } from '#src/components/core/SelectField.tsx';
-import { useKnownProjects } from '#src/known-projects.ts';
+import { useKnownProjects } from '#src/data/projects/known-projects.ts';
 
 export function useProjectOptions(chosen: string): readonly Option[] {
   const { projects } = useKnownProjects();

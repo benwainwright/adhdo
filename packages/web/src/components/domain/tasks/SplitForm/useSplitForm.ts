@@ -1,5 +1,5 @@
 import { LONGEST_TITLE, MOST_STEPS } from '@starter/core';
-import { useDetailsForm } from '#src/useDetailsForm.ts';
+import { useDetailsForm } from '#src/hooks/useDetailsForm.ts';
 
 export interface SplitFormOptions {
   readonly save: (titles: readonly string[]) => Promise<unknown>;

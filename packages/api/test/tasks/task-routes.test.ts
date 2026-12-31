@@ -1,6 +1,6 @@
 import { task, taskList } from '@starter/core';
 import { expect, it } from 'bun:test';
-import { taskEvents } from '#src/schema.ts';
+import { taskEvents } from '#src/database/schema.ts';
 import { ADA, ADMIN, withAccounts } from '#test/support/accounts-app.ts';
 
 const DENTIST = { id: '5b0f3c1e-8a55-4c0e-9d3f-1f2a3b4c5d6e', title: 'Book dentist' };

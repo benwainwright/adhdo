@@ -1,15 +1,17 @@
 import { is } from 'drizzle-orm';
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
 import { expect, it } from 'bun:test';
-import * as accessKeysSchema from '#src/access-keys-schema.ts';
-import * as calendarSchema from '#src/calendar-schema.ts';
-import * as remindersSchema from '#src/reminders-schema.ts';
-import * as schema from '#src/schema.ts';
+import * as accessKeysSchema from '#src/database/access-keys-schema.ts';
+import * as calendarSchema from '#src/database/calendar-schema.ts';
+import * as preferencesSchema from '#src/database/preferences-schema.ts';
+import * as remindersSchema from '#src/database/reminders-schema.ts';
+import * as schema from '#src/database/schema.ts';
 
 const SHARED = new Set(['greetings', 'data_version', 'settings', 'users']);
 
 const tables = Object.values({
   ...schema,
+  ...preferencesSchema,
   ...remindersSchema,
   ...calendarSchema,
   ...accessKeysSchema,

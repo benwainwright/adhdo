@@ -1,6 +1,6 @@
 import { findProjectStatus, type NewProject, type ProjectChange } from '@starter/core';
 import { and, asc, eq, getTableColumns, sql, type SQL } from 'drizzle-orm';
-import { projects, tasks } from '#src/schema.ts';
+import { projects, tasks } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 const movedAt =

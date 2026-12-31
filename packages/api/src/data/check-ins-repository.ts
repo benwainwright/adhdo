@@ -1,6 +1,6 @@
 import type { NewCheckIn } from '@starter/core';
 import { and, desc, eq } from 'drizzle-orm';
-import { checkIns } from '#src/schema.ts';
+import { checkIns } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export class CheckInsRepository extends Repository<typeof checkIns> {

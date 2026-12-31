@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm';
 import { expect, it } from 'bun:test';
-import { calendars } from '#src/calendar-schema.ts';
 import { readCalendar } from '#src/calendar/read-calendar.ts';
 import { makeEncrypted, readEncrypted } from '#src/calendar/secret-box.ts';
 import { createAppData } from '#src/data/app-data.ts';
-import { users } from '#src/schema.ts';
+import { calendars } from '#src/database/calendar-schema.ts';
+import { users } from '#src/database/schema.ts';
 import { ADMIN, accountsApp } from '#test/support/accounts-app.ts';
 import { DINNER, fakeCalendar } from '#test/support/fake-calendar.ts';
 

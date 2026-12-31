@@ -1,22 +1,6 @@
-import { REMINDER_KINDS, type Preferences } from '@starter/core';
-import {
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { REMINDER_KINDS } from '@starter/core';
+import { index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { users } from './schema.ts';
-
-export const preferences = pgTable('preferences', {
-  ownerId: uuid('owner_id')
-    .primaryKey()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  choices: jsonb('choices').$type<Preferences>().notNull(),
-});
 
 export const pushDevices = pgTable(
   'push_devices',

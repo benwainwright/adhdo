@@ -1,6 +1,6 @@
 import type { Reminder } from '@starter/core';
 import { and, asc, eq, inArray, lt, lte, or, sql } from 'drizzle-orm';
-import { notifications } from '#src/reminders-schema.ts';
+import { notifications } from '#src/database/reminders-schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export type StoredNotification = typeof notifications.$inferSelect;

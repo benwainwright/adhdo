@@ -6,7 +6,7 @@ const APP_WIDE_SETTINGS = new Set([
 const PACKAGE_WIDE_SETTING = /^packages\/[^/]+\/(?:[^/]+\.html|vite\.config\.ts|package\.json)$/;
 const APP_ENTRY = /\/(?:app|main|server|vercel|mock-bank-server)\.tsx?$/i;
 
-export const SCHEMA_ENTRY = 'packages/api/src/schema.ts';
+export const SCHEMA_ENTRY = 'packages/api/src/database/schema.ts';
 
 export const isUnitTest = (file: string): boolean => /\.test\.tsx?$/.test(file);
 

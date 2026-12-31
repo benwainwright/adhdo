@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { completions, responsibilities } from '#src/schema.ts';
+import { completions, responsibilities } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export interface NewCompletion {

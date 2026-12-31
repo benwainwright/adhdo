@@ -1,5 +1,5 @@
 import { eq, lt } from 'drizzle-orm';
-import { engagement } from '#src/schema.ts';
+import { engagement } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 const HOUR_MS = 3_600_000;

@@ -7,8 +7,8 @@ import {
   pushStatus,
 } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
-import { notifications } from '#src/reminders-schema.ts';
-import { users } from '#src/schema.ts';
+import { notifications } from '#src/database/reminders-schema.ts';
+import { users } from '#src/database/schema.ts';
 import type { Delivery } from '#src/reminders/push.ts';
 import { ADA, ADMIN, withAccounts } from '#test/support/accounts-app.ts';
 

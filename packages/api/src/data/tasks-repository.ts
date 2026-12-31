@@ -6,7 +6,7 @@ import {
   type TaskSteps,
 } from '@starter/core';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { taskEvents, tasks } from '#src/schema.ts';
+import { taskEvents, tasks } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 type Row = typeof tasks.$inferSelect;

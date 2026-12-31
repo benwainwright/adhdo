@@ -1,6 +1,6 @@
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { expect, it } from 'bun:test';
-import { sessions, users } from '#src/schema.ts';
+import { sessions, users } from '#src/database/schema.ts';
 import { ADMIN, withAccounts } from '#test/support/accounts-app.ts';
 
 it('declares that sessions belong to users for future migrations', () => {

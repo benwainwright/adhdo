@@ -1,6 +1,6 @@
 import type { Capture, InboxOutcome } from '@starter/core';
 import { and, desc, eq } from 'drizzle-orm';
-import { inboxItems } from '#src/schema.ts';
+import { inboxItems } from '#src/database/schema.ts';
 import { createResult, findResultId } from './create-result.ts';
 import { Repository, type Database } from './repository.ts';
 

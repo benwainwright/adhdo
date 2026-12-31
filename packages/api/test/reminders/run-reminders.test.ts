@@ -2,10 +2,10 @@ import { newTask, preferences, type Preferences } from '@starter/core';
 import { asc, eq } from 'drizzle-orm';
 import { expect, it, vi } from 'bun:test';
 import { createAppData } from '#src/data/app-data.ts';
-import { notifications } from '#src/reminders-schema.ts';
+import { notifications } from '#src/database/reminders-schema.ts';
+import { users } from '#src/database/schema.ts';
 import type { Delivery } from '#src/reminders/push.ts';
 import { runReminders } from '#src/reminders/run-reminders.ts';
-import { users } from '#src/schema.ts';
 import { ADMIN, accountsApp } from '#test/support/accounts-app.ts';
 
 const TUESDAY_EVENING = '2027-01-05T19:05:00Z';

@@ -1,7 +1,7 @@
 import { accountList } from '@starter/core';
 import { describe, expect, it } from 'bun:test';
 import { createAdmin } from '#src/accounts/create-admin.ts';
-import { sessions, users } from '#src/schema.ts';
+import { sessions, users } from '#src/database/schema.ts';
 import { ADA, ADMIN, withAccounts } from '#test/support/accounts-app.ts';
 
 const GRACE = { email: 'grace@example.com', password: 'another password' };

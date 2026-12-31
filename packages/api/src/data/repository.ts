@@ -4,7 +4,7 @@ import {
   type PgQueryResultHKT,
   type PgTable,
 } from 'drizzle-orm/pg-core';
-import { dataVersion } from '#src/schema.ts';
+import { dataVersion } from '#src/database/schema.ts';
 
 export type Database = Pick<
   PgDatabase<PgQueryResultHKT>,

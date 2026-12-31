@@ -1,7 +1,7 @@
 import type { NewAccessKey } from '@starter/core';
 import { and, asc, eq, isNull, lt, or, sql } from 'drizzle-orm';
-import { accessKeys } from '#src/access-keys-schema.ts';
-import { users } from '#src/schema.ts';
+import { accessKeys } from '#src/database/access-keys-schema.ts';
+import { users } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 import { accountColumns } from './users-repository.ts';
 

@@ -1,6 +1,6 @@
 import type { WeeklyPlan } from '@starter/core';
 import { desc, eq, sql } from 'drizzle-orm';
-import { weeklyPlans } from '#src/schema.ts';
+import { weeklyPlans } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export class PlansRepository extends Repository<typeof weeklyPlans> {

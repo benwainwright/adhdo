@@ -5,7 +5,7 @@ import {
   type ResponsibilityDetails,
 } from '@starter/core';
 import { and, asc, eq, getTableColumns, sql, type SQL } from 'drizzle-orm';
-import { completions, responsibilities } from '#src/schema.ts';
+import { completions, responsibilities } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 const lastDoneOn = sql<

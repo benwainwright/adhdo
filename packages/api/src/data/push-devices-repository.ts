@@ -1,6 +1,6 @@
 import type { NewPushDevice } from '@starter/core';
 import { and, asc, eq } from 'drizzle-orm';
-import { pushDevices } from '#src/reminders-schema.ts';
+import { pushDevices } from '#src/database/reminders-schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export type StoredDevice = typeof pushDevices.$inferSelect;

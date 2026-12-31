@@ -1,5 +1,5 @@
 import { asc, eq } from 'drizzle-orm';
-import { sessions, users } from '#src/schema.ts';
+import { sessions, users } from '#src/database/schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 interface NewUser {

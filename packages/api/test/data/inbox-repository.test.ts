@@ -1,7 +1,7 @@
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { expect, it } from 'bun:test';
 import { InboxRepository } from '#src/data/inbox-repository.ts';
-import { inboxItems, users } from '#src/schema.ts';
+import { inboxItems, users } from '#src/database/schema.ts';
 import { migratedDatabase } from '#test/support/migrated-database.ts';
 
 const OWNER = { id: '3f0e7f3a-6f0b-4c53-9d0b-6d2f6f0a1b2c', email: 'ada@example.com' };

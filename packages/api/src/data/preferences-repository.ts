@@ -1,6 +1,6 @@
 import { preferences as preferencesSchema, type Preferences } from '@starter/core';
 import { eq } from 'drizzle-orm';
-import { preferences } from '#src/reminders-schema.ts';
+import { preferences } from '#src/database/preferences-schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export class PreferencesRepository extends Repository<typeof preferences> {

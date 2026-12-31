@@ -1,7 +1,7 @@
 import { engagement as engagementSchema, project, projectList, task } from '@starter/core';
 import { eq } from 'drizzle-orm';
 import { expect, it } from 'bun:test';
-import { engagement, projects, taskEvents, tasks } from '#src/schema.ts';
+import { engagement, projects, taskEvents, tasks } from '#src/database/schema.ts';
 import { ADMIN, withAccounts } from '#test/support/accounts-app.ts';
 
 const LONG_AGO = new Date('2026-01-01T09:00:00.000Z');

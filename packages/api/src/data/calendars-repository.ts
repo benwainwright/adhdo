@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { calendars } from '#src/calendar-schema.ts';
+import { calendars } from '#src/database/calendar-schema.ts';
 import { Repository, type Database } from './repository.ts';
 
 export type StoredCalendar = typeof calendars.$inferSelect;

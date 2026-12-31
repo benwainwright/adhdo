@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { expect, it } from 'bun:test';
 import { migratedDatabase } from '#test/support/migrated-database.ts';
-import { dataVersion, greetings } from '#src/schema.ts';
+import { dataVersion, greetings } from '#src/database/schema.ts';
 
 const UNCHANGED = {
   settings: 1,

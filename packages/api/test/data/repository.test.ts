@@ -6,7 +6,7 @@ import { requireEtag } from '#src/app/answer-not-modified.ts';
 import { createWithData } from '#src/data/with-data.ts';
 import { Repository } from '#src/data/repository.ts';
 import { migratedDatabase } from '#test/support/migrated-database.ts';
-import { greetings } from '#src/schema.ts';
+import { greetings } from '#src/database/schema.ts';
 
 class TestRepository<Table extends PgTable> extends Repository<Table> {}
 

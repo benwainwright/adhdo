@@ -4,7 +4,7 @@ import { makeEncrypted } from '#src/calendar/secret-box.ts';
 import { createAppData } from '#src/data/app-data.ts';
 import type { Delivery } from '#src/reminders/push.ts';
 import { runReminders } from '#src/reminders/run-reminders.ts';
-import { users } from '#src/schema.ts';
+import { users } from '#src/database/schema.ts';
 import { withAccounts } from '#test/support/accounts-app.ts';
 import { fakeCalendar } from '#test/support/fake-calendar.ts';
 

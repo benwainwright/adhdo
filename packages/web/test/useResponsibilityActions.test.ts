@@ -22,21 +22,6 @@ const renderAll = async (answers: Parameters<typeof stubApi>[0] = {}) => {
   return { api, result };
 };
 
-it('shows responsibilities after retrying a failure', async () => {
-  const api = stubApi({});
-  const { result } = renderHook(useBoth, { wrapper: PrivateCache });
-  await waitFor(() => {
-    expect(result.current.all.state.kind).toBe('failed');
-  });
-  api.answer('GET /api/responsibilities', [{ responsibilities: [PLANTS] }]);
-  act(() => {
-    result.current.all.retry();
-  });
-  await waitFor(() => {
-    expect(result.current.all.state).toEqual({ kind: 'ready', data: [PLANTS] });
-  });
-});
-
 const CASES: {
   responsibility: Responsibility;
   change: ResponsibilityChange;

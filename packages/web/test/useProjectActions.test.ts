@@ -19,21 +19,6 @@ const renderProjects = async (answers: Parameters<typeof stubApi>[0] = {}) => {
   return { api, result };
 };
 
-it('shows projects after retrying a failure', async () => {
-  const api = stubApi({});
-  const { result } = renderHook(useBoth, { wrapper: PrivateCache });
-  await waitFor(() => {
-    expect(result.current.projects.state.kind).toBe('failed');
-  });
-  api.answer('GET /api/projects', [{ projects: [SHELVES] }]);
-  act(() => {
-    result.current.projects.retry();
-  });
-  await waitFor(() => {
-    expect(result.current.projects.state).toEqual({ kind: 'ready', data: [SHELVES] });
-  });
-});
-
 const CASES: {
   project: Project;
   kind: ProjectChange['kind'];

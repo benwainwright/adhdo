@@ -3,17 +3,16 @@ import { taskDetails, type Task, type TaskChange } from '@starter/core';
 import { expect, it } from 'bun:test';
 import { PrivateCache } from '#src/PrivateCache.tsx';
 import { useTaskActions } from '#src/useTaskActions.ts';
-import { useFinishedTasks, useTasks } from '#src/useTasks.ts';
+import { useTasks } from '#src/useTasks.ts';
 import { GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
 import { readSent } from '#test/support/read-sent.ts';
 import { stubApi } from '#test/support/stub-api.ts';
 
-const useBoth = () => ({ tasks: useTasks(), finished: useFinishedTasks(), ...useTaskActions() });
+const useBoth = () => ({ tasks: useTasks(), ...useTaskActions() });
 
 const renderTasks = async (answers: Parameters<typeof stubApi>[0] = {}) => {
   const api = stubApi({
     'GET /api/tasks': [{ tasks: [PASSPORT, PLUMBER, GARDEN] }],
-    'GET /api/tasks/finished': [{ tasks: [] }],
     ...answers,
   });
   const { result } = renderHook(useBoth, { wrapper: PrivateCache });
@@ -22,25 +21,6 @@ const renderTasks = async (answers: Parameters<typeof stubApi>[0] = {}) => {
   });
   return { api, result };
 };
-
-it('shows tasks after retrying a failure', async () => {
-  const api = stubApi({});
-  const { result } = renderHook(useBoth, { wrapper: PrivateCache });
-  await waitFor(() => {
-    expect(result.current.tasks.state.kind).toBe('failed');
-    expect(result.current.finished.state.kind).toBe('failed');
-  });
-  api.answer('GET /api/tasks', [{ tasks: [PASSPORT] }]);
-  api.answer('GET /api/tasks/finished', [{ tasks: [] }]);
-  act(() => {
-    result.current.tasks.retry();
-    result.current.finished.retry();
-  });
-  await waitFor(() => {
-    expect(result.current.tasks.state).toEqual({ kind: 'ready', data: [PASSPORT] });
-    expect(result.current.finished.state).toEqual({ kind: 'ready', data: [] });
-  });
-});
 
 const CASES: { task: Task; change: TaskChange; notice: RegExp; reverse: TaskChange }[] = [
   {

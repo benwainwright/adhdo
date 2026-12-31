@@ -97,6 +97,18 @@ it('checks a live response on every request and returns an empty 304 for identic
   expect(await response.text()).toBe('');
 });
 
+it('gives a failed response no tag, so that it is never reused', async () => {
+  const app = new Hono().use(requireEtag('build')).get(
+    '/read',
+    declareEtag(() => 'v1'),
+    (context) => context.text('unavailable', 503),
+  );
+  const response = await app.request('/read');
+  expect(response.status).toBe(503);
+  expect(response.headers.get('etag')).toBeNull();
+  expect(await response.text()).toBe('unavailable');
+});
+
 it('allows explicit exemptions without caching the response', async () => {
   const app = new Hono()
     .use(requireEtag())

@@ -1,3 +1,4 @@
+import type { Task } from '@starter/core';
 import { Hono } from 'hono';
 import { hc, type InferResponseType } from 'hono/client';
 import type { AppType } from '#src/index.ts';
@@ -119,8 +120,8 @@ it('runs a readWrite handler even with a matching read validator', async () => {
 
 it('preserves success and error response types on the Hono client', () => {
   const client = hc<AppType>('https://example.test');
-  expect(client.api.settings.$url().pathname).toBe('/api/settings');
-  type GetSettings = typeof client.api.settings.$get;
-  expectTypeOf<InferResponseType<GetSettings, 200>>().toEqualTypeOf<{ heading: string }>();
-  expectTypeOf<InferResponseType<GetSettings, 503>>().toEqualTypeOf<{ error: string }>();
+  expect(client.api.tasks.$url().pathname).toBe('/api/tasks');
+  type CreateTask = typeof client.api.tasks.$post;
+  expectTypeOf<InferResponseType<CreateTask, 201>>().toEqualTypeOf<Task>();
+  expectTypeOf<InferResponseType<CreateTask, 409>>().toEqualTypeOf<{ error: string }>();
 });

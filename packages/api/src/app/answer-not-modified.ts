@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { REVALIDATE_CACHE_CONTROL } from '@starter/core';
 import type { Context, MiddlewareHandler } from 'hono';
 import { matchedRoutes } from 'hono/route';
 import { HttpStatus } from '#src/http-status.ts';
+
+const REVALIDATE_CACHE_CONTROL = 'private, no-cache';
 
 type Generator = (context: Context) => unknown;
 const generators = new WeakMap<object, Generator>();

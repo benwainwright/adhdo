@@ -12,13 +12,11 @@ import { PushDevicesRepository } from './push-devices-repository.ts';
 import type { Database } from './repository.ts';
 import { ResponsibilitiesRepository } from './responsibilities-repository.ts';
 import { SessionsRepository } from './sessions-repository.ts';
-import { SettingsRepository } from './settings-repository.ts';
 import { TasksRepository } from './tasks-repository.ts';
 import { UsersRepository } from './users-repository.ts';
 import { createWithData } from './with-data.ts';
 
 export const createAppData = (database: Database) => ({
-  settings: new SettingsRepository(database),
   users: new UsersRepository(database),
   sessions: new SessionsRepository(database),
   inbox: new InboxRepository(database),

@@ -1,5 +1,5 @@
 import { expect, it } from 'bun:test';
-import { hasText } from '#src/index.ts';
+import { hasText } from '#src/text.ts';
 
 it('tells text from nothing', () => {
   expect(hasText('hello')).toBe(true);

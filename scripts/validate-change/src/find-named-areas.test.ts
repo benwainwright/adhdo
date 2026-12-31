@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import { findAreasNamedInPath } from './find-named-areas.ts';
 
 test.each([
-  ['packages/web/src/pages/RulesPage.tsx', ['rules']],
-  ['packages/api/src/repository/categories.ts', ['categories']],
-  ['packages/core/src/query/parse.ts', ['search']],
-  ['packages/web/src/queries.ts', []],
+  ['packages/web/src/pages/ProjectsPage.tsx', ['projects']],
+  ['packages/api/src/data/responsibilities-repository.ts', ['responsibilities']],
+  ['packages/api/src/access-keys/access-key-routes.ts', ['keys']],
+  ['packages/web/src/createQueryClient.ts', []],
   ['packages/api/src/passwords.ts', ['users']],
   ['packages/core/src/accounts.ts', ['users']],
   ['packages/api/src/data/sessions-repository.ts', ['users']],

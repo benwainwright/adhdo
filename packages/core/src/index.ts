@@ -1,13 +1,6 @@
-import { z } from 'zod';
+export { hasText } from './text.ts';
 
-export const hasText = (value: string | undefined): value is string =>
-  value !== undefined && value.length > 0;
-
-export const REVALIDATE_CACHE_CONTROL = 'private, no-cache';
-
-export const recordId = z.uuid();
-
-export const settings = z.object({ heading: z.string().trim().min(1) });
+export { recordId } from './record-id.ts';
 
 export {
   accessKey,

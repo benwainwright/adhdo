@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { findInstant, findLocalDate, localDate, localTime } from './dates.ts';
+import { findInstant, findLocalDate, localDate, localTime, type Clock } from '#src/dates.ts';
 
 export const LONGEST_TITLE = 200;
 export const LONGEST_NOTES = 5000;
@@ -75,11 +75,6 @@ export const taskChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('defer'), until: localDate.nullable() }),
 ]);
 export type TaskChange = z.infer<typeof taskChange>;
-
-export interface Clock {
-  readonly now: Date;
-  readonly timeZone: string;
-}
 
 export function hasMissedDeadline(
   { dueDate, dueTime }: Pick<Task, 'dueDate' | 'dueTime'>,

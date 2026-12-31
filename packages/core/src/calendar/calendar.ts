@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { findLocalDate } from './dates.ts';
-import type { Clock } from './tasks.ts';
+import { findLocalDate, type Clock } from '#src/dates.ts';
 
 export const busyTime = z.object({
   title: z.string(),

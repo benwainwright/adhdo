@@ -1,6 +1,6 @@
 import { expect, it } from 'bun:test';
 import { listRecentlyFinished } from '#src/index.ts';
-import { CLOCK, makeProject, makeResponsibility, makeTask } from './support/make-work.ts';
+import { CLOCK, makeProject, makeResponsibility, makeTask } from '#test/support/make-work.ts';
 
 it('lists what was finished in the last seven days, newest first', () => {
   const finished = listRecentlyFinished(

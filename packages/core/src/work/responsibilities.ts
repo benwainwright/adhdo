@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { addDays, localDate } from './dates.ts';
+import { addDays, localDate } from '#src/dates.ts';
 import { effort, estimateMinutes, title } from './tasks.ts';
 
 export const RESPONSIBILITY_STATUSES = ['active', 'paused', 'archived'] as const;

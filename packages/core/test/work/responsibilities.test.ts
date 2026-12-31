@@ -1,5 +1,5 @@
 import { expect, it } from 'bun:test';
-import { findNextDate, findSkipDate, isOpportunity } from '#src/responsibilities.ts';
+import { findNextDate, findSkipDate, isOpportunity } from '#src/work/responsibilities.ts';
 
 const BATHROOM = {
   intervalDays: 7,

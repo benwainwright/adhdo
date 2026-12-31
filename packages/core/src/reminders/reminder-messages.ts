@@ -1,5 +1,5 @@
-import { listFullDays } from './availability.ts';
-import { findGentleSuggestion } from './gentle.ts';
+import { listFullDays } from '#src/calendar/availability.ts';
+import { findGentleSuggestion } from '#src/suggestions/gentle.ts';
 import { listDeadlinesToMention, type ReminderFacts, type ReminderKind } from './reminders.ts';
 
 export interface ReminderMessage {

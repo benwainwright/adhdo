@@ -8,7 +8,7 @@ import {
   type TaskChange,
   type Workload,
 } from '#src/index.ts';
-import { CLOCK, makeProject, makeTask } from './support/make-work.ts';
+import { CLOCK, makeProject, makeTask } from '#test/support/make-work.ts';
 
 const LONG_AGO = '2026-11-01T09:00:00.000Z';
 const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };

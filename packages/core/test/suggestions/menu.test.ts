@@ -1,6 +1,6 @@
 import { expect, it } from 'bun:test';
 import { chooseMenu, listCandidates, type Capacity, type Workload } from '#src/index.ts';
-import { CLOCK, makeProject, makeResponsibility, makeTask } from './support/make-work.ts';
+import { CLOCK, makeProject, makeResponsibility, makeTask } from '#test/support/make-work.ts';
 
 const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };
 

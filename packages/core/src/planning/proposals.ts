@@ -1,7 +1,8 @@
-import { listPlanCandidates } from './candidates.ts';
-import { addDays, findLocalDate } from './dates.ts';
-import { findDeadlineRisks } from './deadlines.ts';
-import { buildMenu, isWithinCapacity, LONGEST_MENU } from './menu.ts';
+import { addDays, findLocalDate, type Clock } from '#src/dates.ts';
+import { listPlanCandidates } from '#src/suggestions/candidates.ts';
+import { buildMenu, isWithinCapacity, LONGEST_MENU } from '#src/suggestions/menu.ts';
+import type { Suggestion, Workload } from '#src/suggestions/suggestions.ts';
+import { findDeadlineRisks } from '#src/work/deadlines.ts';
 import {
   findPlanWeek,
   MOST_OBJECTIVES,
@@ -9,8 +10,6 @@ import {
   type Objective,
   type WeeklyPlan,
 } from './plans.ts';
-import type { Suggestion, Workload } from './suggestions.ts';
-import type { Clock } from './tasks.ts';
 
 const RECOVERY_SIZE = 2;
 const STEADY_SIZE = 4;

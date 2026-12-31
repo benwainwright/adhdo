@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { addDays, localDate } from './dates.ts';
-import { notes } from './tasks.ts';
+import { addDays, localDate } from '#src/dates.ts';
+import { notes } from '#src/work/tasks.ts';
 
 export const MODES = ['recovery', 'steady', 'momentum'] as const;
 export const MOST_OBJECTIVES = 12;

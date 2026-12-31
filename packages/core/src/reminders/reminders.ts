@@ -1,13 +1,20 @@
-import { describeAvailability, listFullDays } from './availability.ts';
-import { findBusyEnd, type CalendarStatus } from './calendar.ts';
-import { addDays, countDaysBetween, findInstant, findLocalDate, isWeekday } from './dates.ts';
-import { findNoticeDays, listDeadlines } from './deadlines.ts';
-import { isReturning } from './engagement.ts';
-import { isInboxWaiting } from './inbox.ts';
-import { findPlanWeek } from './plans.ts';
-import type { Preferences } from './preferences.ts';
-import type { Workload } from './suggestions.ts';
-import type { Clock, Task } from './tasks.ts';
+import { describeAvailability, listFullDays } from '#src/calendar/availability.ts';
+import { findBusyEnd, type CalendarStatus } from '#src/calendar/calendar.ts';
+import {
+  addDays,
+  countDaysBetween,
+  findInstant,
+  findLocalDate,
+  isWeekday,
+  type Clock,
+} from '#src/dates.ts';
+import { isReturning } from '#src/engagement.ts';
+import { findPlanWeek } from '#src/planning/plans.ts';
+import type { Preferences } from '#src/preferences.ts';
+import type { Workload } from '#src/suggestions/suggestions.ts';
+import { findNoticeDays, listDeadlines } from '#src/work/deadlines.ts';
+import { isInboxWaiting } from '#src/work/inbox.ts';
+import type { Task } from '#src/work/tasks.ts';
 
 export const REMINDER_KINDS = ['weekly', 'midweek', 'inbox', 'restart', 'deadline'] as const;
 export type ReminderKind = (typeof REMINDER_KINDS)[number];

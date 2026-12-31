@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { countDaysBetween, findLocalDate } from './dates.ts';
-import type { Clock } from './tasks.ts';
+import { countDaysBetween, findLocalDate, type Clock } from './dates.ts';
 
 export const DAYS_AWAY = 7;
 

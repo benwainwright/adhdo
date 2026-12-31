@@ -1,6 +1,6 @@
 import { expect, it } from 'bun:test';
 import { findSteps, isMissingStep, newProject } from '#src/index.ts';
-import { makeTask } from './support/make-work.ts';
+import { makeTask } from '#test/support/make-work.ts';
 
 const id = '5b0f3c1e-8a55-4c0e-9d3f-1f2a3b4c5d6e';
 const STEP = makeTask('measure', { projectId: id });

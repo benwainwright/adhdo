@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { countDaysBetween, findLocalDate } from './dates.ts';
+import { countDaysBetween, findLocalDate, type Clock } from '#src/dates.ts';
 import { newProject } from './projects.ts';
 import { newResponsibility } from './responsibilities.ts';
-import { newTask, type Clock } from './tasks.ts';
+import { newTask } from './tasks.ts';
 
 export const LONGEST_CAPTURE = 2000;
 const DAYS_BEFORE_MENTION = 2;

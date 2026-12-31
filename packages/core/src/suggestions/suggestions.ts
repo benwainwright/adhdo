@@ -1,7 +1,7 @@
-import type { WeeklyPlan } from './plans.ts';
-import type { Project } from './projects.ts';
-import type { Responsibility } from './responsibilities.ts';
-import type { Task } from './tasks.ts';
+import type { WeeklyPlan } from '#src/planning/plans.ts';
+import type { Project } from '#src/work/projects.ts';
+import type { Responsibility } from '#src/work/responsibilities.ts';
+import type { Task } from '#src/work/tasks.ts';
 
 export interface Workload {
   readonly tasks: readonly Task[];

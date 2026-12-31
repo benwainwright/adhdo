@@ -13,7 +13,13 @@ import {
   type WeeklyPlan,
   type Workload,
 } from '#src/index.ts';
-import { CLOCK, makeProject, makeResponsibility, makeTask, TODAY } from './support/make-work.ts';
+import {
+  CLOCK,
+  makeProject,
+  makeResponsibility,
+  makeTask,
+  TODAY,
+} from '#test/support/make-work.ts';
 
 const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };
 

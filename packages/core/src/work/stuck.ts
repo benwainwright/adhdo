@@ -1,9 +1,14 @@
-import { countDaysBetween } from './dates.ts';
+import { countDaysBetween, type Clock } from '#src/dates.ts';
+import {
+  describeSituation,
+  isPlanned,
+  isReady,
+  type Situation,
+} from '#src/suggestions/situation.ts';
+import type { Workload } from '#src/suggestions/suggestions.ts';
 import { DEFERRALS_BEFORE_ASKING } from './deferrals.ts';
 import type { Project } from './projects.ts';
-import { describeSituation, isPlanned, isReady, type Situation } from './situation.ts';
-import type { Workload } from './suggestions.ts';
-import type { Clock, Task } from './tasks.ts';
+import type { Task } from './tasks.ts';
 
 const TASK_DAYS_BEFORE_ASKING = 42;
 const PROJECT_DAYS_BEFORE_ASKING = 28;

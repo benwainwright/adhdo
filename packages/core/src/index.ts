@@ -1,84 +1,18 @@
+export {
+  addDays,
+  countDaysBetween,
+  DEFAULT_TIME_ZONE,
+  findInstant,
+  findLocalDate,
+  findLocalTime,
+  WEEKDAYS,
+  type Clock,
+  type Weekday,
+} from './dates.ts';
+
 export { hasText } from './text.ts';
 
 export { recordId } from './record-id.ts';
-
-export {
-  accessKey,
-  accessKeyList,
-  createdAccessKey,
-  KEY_ACCESS,
-  keyAccess,
-  LONGEST_KEY_NAME,
-  newAccessKey,
-  type AccessKey,
-  type KeyAccess,
-  type NewAccessKey,
-} from './access-keys.ts';
-
-export {
-  account,
-  accountList,
-  credentials,
-  registration,
-  session,
-  SHORTEST_PASSWORD,
-  type Account,
-  type Credentials,
-} from './accounts.ts';
-
-export {
-  CALENDAR_DAYS,
-  countFreeDays,
-  describeAvailability,
-  listFullDays,
-  type Availability,
-} from './availability.ts';
-
-export {
-  busyTime,
-  calendarStatus,
-  findBusyEnd,
-  listCommitments,
-  NO_CALENDAR,
-  type BusyTime,
-  type CalendarStatus,
-} from './calendar.ts';
-
-export { listCandidates, listPlanCandidates } from './candidates.ts';
-
-export {
-  CHECK_IN_KINDS,
-  ENERGIES,
-  latestCheckIn,
-  newCheckIn,
-  type Energy,
-  type NewCheckIn,
-} from './check-ins.ts';
-
-export { findDeadlineRisks, findNextStep, isWorthStarting } from './deadlines.ts';
-
-export { countDeferrals, DEFERRALS_BEFORE_ASKING } from './deferrals.ts';
-
-export { DAYS_AWAY, engagement, isReturning, type Engagement } from './engagement.ts';
-
-export { listStuck, listStuckOrAside, type StuckItem } from './stuck.ts';
-
-export { chooseMenu, LONGEST_MENU, type Capacity } from './menu.ts';
-
-export {
-  findCurrentPlan,
-  findPlanWeek,
-  latestPlan,
-  MODES,
-  MOST_OBJECTIVES,
-  planDetails,
-  planWeek,
-  weeklyPlan,
-  type Mode,
-  type Objective,
-  type PlanDetails,
-  type WeeklyPlan,
-} from './plans.ts';
 
 export {
   HIGHEST_PROJECT_LIMIT,
@@ -88,63 +22,29 @@ export {
   type Preferences,
 } from './preferences.ts';
 
-export {
-  newPushDevice,
-  pushDevice,
-  pushStatus,
-  type NewPushDevice,
-  type PushDevice,
-  type PushStatus,
-} from './push.ts';
-
-export { findQuietEnd } from './quiet-hours.ts';
-
-export { describeReminder, type ReminderMessage } from './reminder-messages.ts';
+export { DAYS_AWAY, engagement, isReturning, type Engagement } from './engagement.ts';
 
 export {
-  isPaused,
-  isWantedReminder,
-  listReminders,
-  REMINDER_KINDS,
-  type Reminder,
-  type ReminderFacts,
-  type ReminderKind,
-} from './reminders.ts';
-
-export {
-  findMenuSize,
-  isKeptSmall,
-  listPlannedItems,
-  preparePlan,
-  type PlannedItem,
-} from './proposals.ts';
-
-export { listRecentlyFinished } from './review.ts';
-
-export type { Reason, Suggestion, SuggestionSource, Workload } from './suggestions.ts';
-
-export {
-  addDays,
-  countDaysBetween,
-  DEFAULT_TIME_ZONE,
-  findInstant,
-  findLocalDate,
-  findLocalTime,
-  WEEKDAYS,
-  type Weekday,
-} from './dates.ts';
-
-export {
-  capture,
-  inboxItem,
-  inboxList,
-  inboxOutcome,
-  isInboxWaiting,
-  LONGEST_CAPTURE,
-  type Capture,
-  type InboxItem,
-  type InboxOutcome,
-} from './inbox.ts';
+  EFFORTS,
+  hasMissedDeadline,
+  IMPORTANCES,
+  LONGEST_ESTIMATE,
+  LONGEST_NOTES,
+  LONGEST_TITLE,
+  MOST_STEPS,
+  newTask,
+  task,
+  taskChange,
+  taskDetails,
+  taskList,
+  taskSteps,
+  TASK_STATUSES,
+  type NewTask,
+  type Task,
+  type TaskChange,
+  type TaskDetails,
+  type TaskSteps,
+} from './work/tasks.ts';
 
 export {
   findProjectStatus,
@@ -161,7 +61,7 @@ export {
   type Project,
   type ProjectChange,
   type ProjectDetails,
-} from './projects.ts';
+} from './work/projects.ts';
 
 export {
   completion,
@@ -181,27 +81,127 @@ export {
   type Responsibility,
   type ResponsibilityChange,
   type ResponsibilityDetails,
-} from './responsibilities.ts';
+} from './work/responsibilities.ts';
 
 export {
-  EFFORTS,
-  hasMissedDeadline,
-  IMPORTANCES,
-  LONGEST_ESTIMATE,
-  LONGEST_NOTES,
-  LONGEST_TITLE,
-  MOST_STEPS,
-  newTask,
-  task,
-  taskChange,
-  taskDetails,
-  taskList,
-  taskSteps,
-  TASK_STATUSES,
-  type Clock,
-  type NewTask,
-  type Task,
-  type TaskChange,
-  type TaskDetails,
-  type TaskSteps,
-} from './tasks.ts';
+  capture,
+  inboxItem,
+  inboxList,
+  inboxOutcome,
+  isInboxWaiting,
+  LONGEST_CAPTURE,
+  type Capture,
+  type InboxItem,
+  type InboxOutcome,
+} from './work/inbox.ts';
+
+export { findDeadlineRisks, findNextStep, isWorthStarting } from './work/deadlines.ts';
+
+export { countDeferrals, DEFERRALS_BEFORE_ASKING } from './work/deferrals.ts';
+
+export { listStuck, listStuckOrAside, type StuckItem } from './work/stuck.ts';
+
+export { listRecentlyFinished } from './work/review.ts';
+
+export type { Reason, Suggestion, SuggestionSource, Workload } from './suggestions/suggestions.ts';
+
+export { listCandidates, listPlanCandidates } from './suggestions/candidates.ts';
+
+export { chooseMenu, LONGEST_MENU, type Capacity } from './suggestions/menu.ts';
+
+export {
+  CHECK_IN_KINDS,
+  ENERGIES,
+  latestCheckIn,
+  newCheckIn,
+  type Energy,
+  type NewCheckIn,
+} from './suggestions/check-ins.ts';
+
+export {
+  findCurrentPlan,
+  findPlanWeek,
+  latestPlan,
+  MODES,
+  MOST_OBJECTIVES,
+  planDetails,
+  planWeek,
+  weeklyPlan,
+  type Mode,
+  type Objective,
+  type PlanDetails,
+  type WeeklyPlan,
+} from './planning/plans.ts';
+
+export {
+  findMenuSize,
+  isKeptSmall,
+  listPlannedItems,
+  preparePlan,
+  type PlannedItem,
+} from './planning/proposals.ts';
+
+export {
+  isPaused,
+  isWantedReminder,
+  listReminders,
+  REMINDER_KINDS,
+  type Reminder,
+  type ReminderFacts,
+  type ReminderKind,
+} from './reminders/reminders.ts';
+
+export { describeReminder, type ReminderMessage } from './reminders/reminder-messages.ts';
+
+export { findQuietEnd } from './reminders/quiet-hours.ts';
+
+export {
+  newPushDevice,
+  pushDevice,
+  pushStatus,
+  type NewPushDevice,
+  type PushDevice,
+  type PushStatus,
+} from './reminders/push.ts';
+
+export {
+  busyTime,
+  calendarStatus,
+  findBusyEnd,
+  listCommitments,
+  NO_CALENDAR,
+  type BusyTime,
+  type CalendarStatus,
+} from './calendar/calendar.ts';
+
+export {
+  CALENDAR_DAYS,
+  countFreeDays,
+  describeAvailability,
+  listFullDays,
+  type Availability,
+} from './calendar/availability.ts';
+
+export {
+  account,
+  accountList,
+  credentials,
+  registration,
+  session,
+  SHORTEST_PASSWORD,
+  type Account,
+  type Credentials,
+} from './accounts/accounts.ts';
+
+export {
+  accessKey,
+  accessKeyList,
+  createdAccessKey,
+  KEY_ACCESS,
+  keyAccess,
+  LONGEST_KEY_NAME,
+  newAccessKey,
+  type AccessKey,
+  type KeyAccess,
+  type NewAccessKey,
+} from './accounts/access-keys.ts';

@@ -1,6 +1,5 @@
-import { addDays, findInstant, findLocalDate, findLocalTime } from './dates.ts';
-import type { Preferences } from './preferences.ts';
-import type { Clock } from './tasks.ts';
+import { addDays, findInstant, findLocalDate, findLocalTime, type Clock } from '#src/dates.ts';
+import type { Preferences } from '#src/preferences.ts';
 
 type QuietHours = Pick<Preferences, 'quietFrom' | 'quietUntil'>;
 

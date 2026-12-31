@@ -1,7 +1,7 @@
+import type { Clock } from '#src/dates.ts';
 import { listCandidates } from './candidates.ts';
 import { isWithinCapacity } from './menu.ts';
 import type { Suggestion, Workload } from './suggestions.ts';
-import type { Clock } from './tasks.ts';
 
 const LITTLE = { energy: 'low', minutes: null } as const;
 

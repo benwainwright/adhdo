@@ -1,6 +1,6 @@
-import { countDaysBetween, findLocalDate } from './dates.ts';
-import type { Workload } from './suggestions.ts';
-import type { Clock, Task } from './tasks.ts';
+import { countDaysBetween, findLocalDate, type Clock } from '#src/dates.ts';
+import type { Workload } from '#src/suggestions/suggestions.ts';
+import type { Task } from './tasks.ts';
 
 const QUICK_MINUTES = 30;
 const LONG_MINUTES = 120;

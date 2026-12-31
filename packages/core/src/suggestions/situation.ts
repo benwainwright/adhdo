@@ -1,8 +1,8 @@
-import { findLocalDate } from './dates.ts';
-import { isOpenTask } from './deadlines.ts';
-import { findCurrentPlan } from './plans.ts';
+import { findLocalDate, type Clock } from '#src/dates.ts';
+import { findCurrentPlan } from '#src/planning/plans.ts';
+import { isOpenTask } from '#src/work/deadlines.ts';
+import type { Task } from '#src/work/tasks.ts';
 import type { Workload } from './suggestions.ts';
-import type { Clock, Task } from './tasks.ts';
 
 export interface Situation extends Workload {
   readonly clock: Clock;

@@ -1,8 +1,7 @@
+import { addDays, findInstant, findLocalDate, isWeekday, type Clock } from '#src/dates.ts';
+import { findPlanWeek } from '#src/planning/plans.ts';
+import type { Preferences } from '#src/preferences.ts';
 import { listBusySpans, type CalendarStatus, type Span } from './calendar.ts';
-import { addDays, findInstant, findLocalDate, isWeekday } from './dates.ts';
-import { findPlanWeek } from './plans.ts';
-import type { Preferences } from './preferences.ts';
-import type { Clock } from './tasks.ts';
 
 export type Availability =
   | { readonly kind: 'rest' | 'busy' | 'unknown' | 'unasked' }

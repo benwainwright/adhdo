@@ -6,7 +6,7 @@ import {
   isWorthStarting,
   type Task,
 } from '#src/index.ts';
-import { CLOCK, makeTask, TODAY } from './support/make-work.ts';
+import { CLOCK, makeTask, TODAY } from '#test/support/make-work.ts';
 
 it('asks for a first step only when there is something to start and none is waiting', () => {
   const big = makeTask('talk', { dueDate: '2027-01-10' });

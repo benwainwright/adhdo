@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { localDate, localTime, WEEKDAYS } from './dates.ts';
 import { DAYS_AWAY } from './engagement.ts';
-import { MOST_ACTIVE_PROJECTS } from './projects.ts';
+import { MOST_ACTIVE_PROJECTS } from './work/projects.ts';
 
 export const HIGHEST_PROJECT_LIMIT = 9;
 export const LONGEST_ABSENCE = 60;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { localDate } from './dates.ts';
-import { LONGEST_ESTIMATE } from './tasks.ts';
+import { localDate } from '#src/dates.ts';
+import { LONGEST_ESTIMATE } from '#src/work/tasks.ts';
 
 export const ENERGIES = ['rest', 'low', 'medium', 'high'] as const;
 export const CHECK_IN_KINDS = ['energy', 'weekly', 'midweek', 'inbox', 'restart'] as const;

@@ -20,6 +20,11 @@ const DAY_MS = 86_400_000;
 export const isWeekday = (date: string, weekday: Weekday | null) =>
   weekday !== null && WEEKDAYS.indexOf(weekday) === new Date(date).getUTCDay();
 
+export interface Clock {
+  readonly now: Date;
+  readonly timeZone: string;
+}
+
 export interface LocalMoment {
   readonly date: string;
   readonly time: string;

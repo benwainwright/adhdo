@@ -1,6 +1,5 @@
-import { addDays, findLocalDate } from './dates.ts';
-import type { Workload } from './suggestions.ts';
-import type { Clock } from './tasks.ts';
+import { addDays, findLocalDate, type Clock } from '#src/dates.ts';
+import type { Workload } from '#src/suggestions/suggestions.ts';
 
 const WEEK = 7;
 

@@ -1,11 +1,11 @@
-import { countDaysBetween } from './dates.ts';
-import { findDeadlineRisks } from './deadlines.ts';
-import { isMissingStep, type Project } from './projects.ts';
-import { findNextDate, isOpportunity, type Responsibility } from './responsibilities.ts';
+import { countDaysBetween, type Clock } from '#src/dates.ts';
+import { findDeadlineRisks } from '#src/work/deadlines.ts';
+import { isMissingStep, type Project } from '#src/work/projects.ts';
+import { findNextDate, isOpportunity, type Responsibility } from '#src/work/responsibilities.ts';
+import { isPutOffTask } from '#src/work/stuck.ts';
+import type { Task } from '#src/work/tasks.ts';
 import { describeSituation, isPlanned, isReady, type Situation } from './situation.ts';
-import { isPutOffTask } from './stuck.ts';
 import { summariseFactors, type Candidate, type Factor, type Workload } from './suggestions.ts';
-import type { Clock, Task } from './tasks.ts';
 
 const PLANNED_POINTS = 5;
 const HOPED_POINTS = 3;

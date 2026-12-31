@@ -38,7 +38,8 @@ const coverageMap = createCoverageMap({});
 const times = new Map<string, number>();
 const finished: UnitFile[] = [];
 const folder = 'coverage/shards';
-for (const name of existsSync(folder) ? readdirSync(folder) : []) {
+const names = existsSync(folder) ? readdirSync(folder) : [];
+for (const name of names) {
   const { test, output, measured } = report.parse(
     JSON.parse(readFileSync(folder + '/' + name, 'utf8')),
   );

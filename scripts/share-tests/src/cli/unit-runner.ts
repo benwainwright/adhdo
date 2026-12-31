@@ -105,11 +105,12 @@ async function run(test: string) {
   if (report !== undefined) {
     runs.push(...describeRun({ test, setupFiles, exitCode, output: printed, ...report }));
   }
-  if (values.coverage === true) {
-    const measured =
-      exitCode === 0 && report !== undefined ? { duration, coverage: report.coverage } : undefined;
-    writeFileSync(output, JSON.stringify({ test, output: printed, measured }));
+  if (values.coverage !== true) {
+    return;
   }
+  const measured =
+    exitCode === 0 && report !== undefined ? { duration, coverage: report.coverage } : undefined;
+  writeFileSync(output, JSON.stringify({ test, output: printed, measured }));
 }
 const maximum = 4;
 const workers = Math.min(

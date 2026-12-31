@@ -24,12 +24,6 @@ import {
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
-export const greetings = pgTable('greetings', {
-  id: integer('id').primaryKey(),
-  revision: uuid('revision').defaultRandom().notNull(),
-  message: text('message').notNull(),
-});
-
 export const dataVersion = pgTable(
   'data_version',
   {
@@ -39,11 +33,6 @@ export const dataVersion = pgTable(
   },
   (table) => [check('data_version_singleton', sql`${table.id} = 1`)],
 );
-
-export const settings = pgTable('settings', {
-  id: integer('id').primaryKey(),
-  heading: text('heading').notNull(),
-});
 
 export const users = pgTable(
   'users',

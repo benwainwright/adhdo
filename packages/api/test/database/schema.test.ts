@@ -7,7 +7,7 @@ import * as preferencesSchema from '#src/database/preferences-schema.ts';
 import * as remindersSchema from '#src/database/reminders-schema.ts';
 import * as schema from '#src/database/schema.ts';
 
-const SHARED = new Set(['greetings', 'data_version', 'settings', 'users']);
+const SHARED = new Set(['data_version', 'users']);
 
 const tables = Object.values({
   ...schema,

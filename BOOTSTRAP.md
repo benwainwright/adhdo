@@ -87,8 +87,8 @@ npx vercel env run -e production --scope "$TEAM" -- node --input-type=module -e 
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
   await client.connect()
   try {
-    const result = await client.query("select heading from settings where id = 1")
-    if (result.rows[0]?.heading !== "Welcome") throw Error("Seed missing")
+    const result = await client.query("select version from data_version where id = 1")
+    if (result.rows.length !== 1) throw Error("Seed missing")
     console.log("Seed verified")
   } finally {
     await client.end()

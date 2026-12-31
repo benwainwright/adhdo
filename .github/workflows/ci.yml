@@ -102,15 +102,20 @@ jobs:
           file: unit-test-times.json
       - run: npm run test:coverage -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: unit-tests-${{ matrix.shard }}
           path: coverage/shards
           include-hidden-files: true
+          overwrite: true
           retention-days: 1
 
+  # Counts every machine's unit tests on the run's summary page, then checks that they
+  # all passed and cover 100%. It runs after a failure too, so that the page still has them.
   coverage:
     name: Unit tests (100% coverage)
     needs: unit-tests
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -229,7 +234,7 @@ jobs:
   # Once everything has passed, puts the uploaded build live.
   deploy:
     name: Deploy to Vercel
-    needs: [upload, lint, coverage, e2e]
+    needs: [upload, lint, unit-tests, coverage, e2e]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production

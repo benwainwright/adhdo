@@ -1,5 +1,8 @@
 import type { WeeklyPlan } from '@starter/core';
-import { CLEANING, GARDEN, MEASURE, PASSPORT, PLANTS, SHELVES } from './sample-data.ts';
+import { CLEANING, CLOCK, GARDEN, MEASURE, PASSPORT, PLANTS, SHELVES } from './sample-data.ts';
+
+export const WEDNESDAY = { ...CLOCK, now: new Date('2027-01-06T12:00:00Z') };
+export const FRIDAY = { ...CLOCK, now: new Date('2027-01-08T12:00:00Z') };
 
 export const LETTER = {
   ...PASSPORT,
@@ -18,6 +21,8 @@ export const PLAN: WeeklyPlan = {
     { kind: 'project', id: SHELVES.id },
   ],
   reflection: '',
+  checkedOn: null,
+  carried: [],
 };
 
 export const WEEK = {

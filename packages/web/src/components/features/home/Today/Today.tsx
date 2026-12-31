@@ -1,8 +1,9 @@
-import { findCurrentPlan, findLocalDate } from '@starter/core';
+import { findLocalDate } from '@starter/core';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { DeadlineRisks } from '#src/components/domain/tasks/DeadlineRisks.tsx';
+import { WeekCheckIn } from '#src/components/domain/week/WeekCheckIn/WeekCheckIn.tsx';
 import type { Welcome as WelcomeState } from '#src/data/home/useWelcome.ts';
 import { CheckIn } from './CheckIn.tsx';
 import { Menu } from './Menu.tsx';
@@ -26,7 +27,6 @@ function TodayPlan(properties: TodayPlanProperties) {
   const { data, clock, actions } = menu;
   const today = findLocalDate(clock.now, clock.timeZone);
   const answer = data.checkIn?.on === today ? data.checkIn : undefined;
-  const isUnplanned = findCurrentPlan(data.plan ?? null, today) === undefined;
   const { quiet, showAnyway } = useQuietDay(availability, answer !== undefined);
   const freeMinutes = availability.kind === 'free' ? availability.minutes : undefined;
   return (
@@ -37,11 +37,12 @@ function TodayPlan(properties: TodayPlanProperties) {
       ) : (
         <CheckIn today={today} answer={answer} save={actions.answer} />
       )}
-      {welcome.isWelcoming && isUnplanned && <Welcome close={welcome.close} />}
+      <Welcome data={data} clock={clock} welcome={welcome} save={actions.plans.save} />
       <DeadlineRisks {...data} clock={clock} actions={actions.tasks} />
       <TodayCalendar availability={availability} commitments={commitments} clock={clock} />
       {answer && answer.energy !== 'rest' && (
         <>
+          <WeekCheckIn record={data} clock={clock} update={actions.plans.update} />
           <Menu {...menu} answer={answer} freeMinutes={freeMinutes} />
           <InboxReminder count={inboxCount} />
         </>

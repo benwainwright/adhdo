@@ -35,7 +35,7 @@ function MidweekFields({ values, setValue }: PreferenceFieldsProperties) {
   return (
     <div className={styles['pair']}>
       <SelectField
-        label="Check in about energy on"
+        label="Check in during the week on"
         options={DAYS}
         value={values.firstMidweekDay}
         onChange={(firstMidweekDay) => {
@@ -51,7 +51,7 @@ function MidweekFields({ values, setValue }: PreferenceFieldsProperties) {
         }}
       />
       <SelectField
-        label="Energy check-in time"
+        label="Midweek check-in time"
         options={TIMES}
         value={values.midweekTime}
         onChange={(midweekTime) => {
@@ -66,7 +66,7 @@ function InboxFields({ values, setValue }: PreferenceFieldsProperties) {
   return (
     <div className={styles['pair']}>
       <SelectField
-        label="Sort the inbox on"
+        label="Look back and sort the inbox on"
         options={DAYS}
         value={values.inboxDay}
         onChange={(inboxDay) => {
@@ -74,7 +74,7 @@ function InboxFields({ values, setValue }: PreferenceFieldsProperties) {
         }}
       />
       <SelectField
-        label="Inbox time"
+        label="Look back time"
         options={TIMES}
         value={values.inboxTime}
         onChange={(inboxTime) => {

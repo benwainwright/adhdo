@@ -10,11 +10,11 @@ import {
   weeklyPlan,
   type Mode,
   type Objective,
-  type WeeklyPlan,
   type Workload,
 } from '#src/index.ts';
 import {
   CLOCK,
+  makePlan as makeWholePlan,
   makeProject,
   makeResponsibility,
   makeTask,
@@ -23,12 +23,7 @@ import {
 
 const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };
 
-const makePlan = (...objectives: Objective[]): WeeklyPlan => ({
-  week: TODAY,
-  mode: 'steady',
-  objectives,
-  reflection: '',
-});
+const makePlan = (...objectives: Objective[]) => makeWholePlan({ objectives });
 
 it.each([
   { today: '2027-01-02', week: '2026-12-28' },

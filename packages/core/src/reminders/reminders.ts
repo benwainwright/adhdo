@@ -10,6 +10,7 @@ import {
 } from '#src/dates.ts';
 import { isReturning } from '#src/engagement.ts';
 import { findPlanWeek } from '#src/planning/plans.ts';
+import { findWeekCheck } from '#src/planning/week-check-in.ts';
 import type { Preferences } from '#src/preferences.ts';
 import type { Workload } from '#src/suggestions/suggestions.ts';
 import { findNoticeDays, listDeadlines } from '#src/work/deadlines.ts';
@@ -27,6 +28,7 @@ export interface ReminderFacts extends Pick<Workload, 'projects' | 'responsibili
   readonly plannedWeek: string | null;
   readonly oldestInboxAt: string | null;
   readonly tasks: readonly Task[];
+  readonly finished: readonly Task[];
   readonly calendar: CalendarStatus;
 }
 
@@ -66,6 +68,9 @@ export function listDeadlinesToMention(facts: ReminderFacts) {
   );
 }
 
+const isWeekEnding = (facts: ReminderFacts) =>
+  findWeekCheck(facts, findToday(facts.clock))?.moment === 'wrap-up';
+
 function isWantedRoutine(kind: 'weekly' | 'midweek' | 'inbox', facts: ReminderFacts) {
   const { checkedInOn, plannedWeek, oldestInboxAt, clock } = facts;
   switch (kind) {
@@ -76,7 +81,7 @@ function isWantedRoutine(kind: 'weekly' | 'midweek' | 'inbox', facts: ReminderFa
       return checkedInOn !== findToday(clock);
     }
     case 'inbox': {
-      return isInboxWaiting(oldestInboxAt, clock);
+      return isWeekEnding(facts) || isInboxWaiting(oldestInboxAt, clock);
     }
   }
 }

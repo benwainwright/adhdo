@@ -9,7 +9,7 @@ import {
   type Preferences,
   type ReminderFacts,
 } from '#src/index.ts';
-import { makeProject, makeResponsibility, makeTask } from '#test/support/make-work.ts';
+import { makePlan, makeProject, makeResponsibility, makeTask } from '#test/support/make-work.ts';
 
 const at = (instant: string) => ({ now: new Date(instant), timeZone: 'Europe/London' });
 const choose = (choices: Partial<Preferences> = {}) => preferences.parse(choices);
@@ -29,6 +29,7 @@ const makeFacts = (instant: string, facts: Partial<ReminderFacts> = {}): Reminde
   plannedWeek: null,
   oldestInboxAt: null,
   tasks: [],
+  finished: [],
   projects: [],
   responsibilities: [],
   plan: null,
@@ -245,12 +246,7 @@ describe('the midweek suggestion', () => {
   });
 
   it('prefers what was planned for the week', () => {
-    const plan = {
-      week: '2027-01-04',
-      mode: 'steady' as const,
-      objectives: [{ id: 'letter', kind: 'task' as const }],
-      reflection: '',
-    };
+    const plan = makePlan({ objectives: [{ id: 'letter', kind: 'task' }] });
     const tasks = [DENTIST, makeTask('letter')];
     expect(describeMidweek({ tasks, plan }).url).toBe('/?suggest=letter');
   });

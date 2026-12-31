@@ -14,7 +14,6 @@ const meta = {
     notice: { text: '' },
     clock: CLOCK,
     actions: TODAY.actions,
-    savePlan: fn(() => Promise.resolve('saved' as const)),
     retry: fn(),
   },
 } satisfies Meta<typeof WeekPage>;

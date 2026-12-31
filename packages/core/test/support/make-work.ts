@@ -1,4 +1,4 @@
-import type { Clock, Project, Responsibility, Task } from '#src/index.ts';
+import type { Clock, Project, Responsibility, Task, WeeklyPlan } from '#src/index.ts';
 
 export const TODAY = '2027-01-04';
 export const CLOCK: Clock = {
@@ -29,6 +29,16 @@ export const makeTask = (id: string, details: Partial<Task> = {}): Task => ({
   createdAt: CREATED,
   consideredAt: CREATED,
   finishedAt: null,
+  ...details,
+});
+
+export const makePlan = (details: Partial<WeeklyPlan> = {}): WeeklyPlan => ({
+  week: TODAY,
+  mode: 'steady',
+  objectives: [],
+  reflection: '',
+  checkedOn: null,
+  carried: [],
   ...details,
 });
 

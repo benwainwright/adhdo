@@ -24,6 +24,30 @@ it('says what happened to a stuck task or project in one place', async () => {
   expect(result.current.notice.text).toMatch(/^Paused/);
 });
 
+it('changes the plan after a check-in, and puts it back', async () => {
+  const smaller = { ...PLAN, objectives: [], checkedOn: '2027-01-06' };
+  const api = stubApi({
+    'GET /api/plans/latest': [{ plan: PLAN }],
+    'PUT /api/plans/2027-01-04': [smaller],
+  });
+  const { result } = renderHook(useBoth, { wrapper: PrivateCache });
+  await act(() =>
+    result.current.actions.plans.update(smaller, { previous: PLAN, done: 'Smaller now.' }),
+  );
+  expect(result.current.notice.text).toBe('Smaller now.');
+  act(() => {
+    result.current.notice.undo?.();
+  });
+  await waitFor(() => {
+    expect(result.current.notice.text).toBe('Back to how it was.');
+  });
+  const { week: _week, ...details } = PLAN;
+  expect(readSent(api, 'PUT')).toEqual([
+    { ...details, objectives: [], checkedOn: '2027-01-06' },
+    details,
+  ]);
+});
+
 it.each<{ what: string; plan: WeeklyPlan; notice: RegExp }>([
   { what: 'a plan', plan: PLAN, notice: /^That’s your week/ },
   { what: 'an empty week', plan: { ...PLAN, objectives: [] }, notice: /^An empty week/ },
@@ -37,7 +61,7 @@ it.each<{ what: string; plan: WeeklyPlan; notice: RegExp }>([
     expect(result.current.plan.state).toEqual({ kind: 'ready', data: null });
   });
   api.answer('GET /api/plans/latest', [{ plan }]);
-  await act(() => result.current.savePlan(plan));
+  await act(() => result.current.actions.plans.save(plan));
   expect(result.current.notice.text).toMatch(notice);
   const { week: _week, ...details } = plan;
   expect(readSent(api, 'PUT')).toEqual([details]);

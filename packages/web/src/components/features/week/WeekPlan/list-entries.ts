@@ -6,6 +6,7 @@ import {
   type Clock,
   type Mode,
   type Objective,
+  type PlannedItem,
   type Suggestion,
   type WeeklyPlan,
 } from '@starter/core';
@@ -21,7 +22,11 @@ interface ProposalOptions {
   readonly data: WeekData;
   readonly mode: Mode;
   readonly freeDays: number | undefined;
+  readonly most?: number | undefined;
+  readonly carried?: readonly string[] | undefined;
 }
+
+const DONE = 'Done';
 
 const toEntry = (suggestion: Suggestion, clock: Clock): Entry => ({
   kind: suggestion.source.kind,
@@ -30,15 +35,28 @@ const toEntry = (suggestion: Suggestion, clock: Clock): Entry => ({
   text: describeSuggestion(suggestion, clock),
 });
 
-export const listProposed = ({ data, mode, freeDays }: ProposalOptions, clock: Clock) =>
-  preparePlan({ workload: { ...data, plan: null }, mode, freeDays }, clock).map((each) =>
+export const listProposed = ({ data, ...options }: ProposalOptions, clock: Clock) =>
+  preparePlan({ workload: { ...data, plan: null }, ...options }, clock).map((each) =>
     toEntry(each, clock),
   );
 
+function describeState({ isDone, hasMoved }: PlannedItem) {
+  if (isDone) {
+    return DONE;
+  }
+  return hasMoved ? 'Moving' : '';
+}
+
 export const listPlanned = (plan: WeeklyPlan, data: WeekData): Entry[] =>
-  listPlannedItems(plan, { ...data, tasks: [...data.tasks, ...data.finished] }).map(
-    ({ kind, id, title, isDone }) => ({ kind, id, title, text: isDone ? 'Done' : '' }),
-  );
+  listPlannedItems(plan, { ...data, tasks: [...data.tasks, ...data.finished] }).map((item) => ({
+    kind: item.kind,
+    id: item.id,
+    title: item.title,
+    text: describeState(item),
+  }));
+
+export const countStillToDo = (entries: readonly Entry[]) =>
+  entries.filter(({ text }) => text !== DONE).length;
 
 export function keepExisting(entries: readonly Entry[], data: WeekData) {
   const all = [...data.tasks, ...data.finished, ...data.projects, ...data.responsibilities];

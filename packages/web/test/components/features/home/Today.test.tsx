@@ -9,7 +9,13 @@ import { CLEANING, GARDEN, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
-const NOTHING: TodayData = { tasks: [], projects: [], responsibilities: [], checkIn: MEDIUM };
+const NOTHING = {
+  tasks: [],
+  finished: [],
+  projects: [],
+  responsibilities: [],
+  checkIn: MEDIUM,
+};
 
 const renderToday = (data: Partial<TodayData>) => {
   const tasks = {
@@ -21,8 +27,8 @@ const renderToday = (data: Partial<TodayData>) => {
   };
   const responsibilities = { update: vi.fn(succeed), complete: vi.fn(succeed) };
   const session = { ...TODAY.session, reject: vi.fn() };
-  const { projects } = TODAY.actions;
-  const actions = { tasks, projects, responsibilities, answer: vi.fn(succeed) };
+  const { projects, plans } = TODAY.actions;
+  const actions = { tasks, projects, plans, responsibilities, answer: vi.fn(succeed) };
   const state = { kind: 'ready' as const, data: { ...NOTHING, ...data } };
   render(<Today {...TODAY} state={state} session={session} actions={actions} />);
   return { ...actions, session };
@@ -52,6 +58,26 @@ it('asks about energy before anything else, even after a break', () => {
   render(<Today {...TODAY} state={state} welcome={welcome} />, { wrapper: MemoryRouter });
   const names = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'));
   expect(names.slice(0, 3)).toEqual(['Your energy', 'Welcome back', 'Real deadlines']);
+});
+
+it('picks a small week for someone coming back', async () => {
+  const save = vi.fn(succeed);
+  const state = { kind: 'ready' as const, data: WORK };
+  const welcome = { isWelcoming: true, close: vi.fn() };
+  const actions = { ...TODAY.actions, plans: { ...TODAY.actions.plans, save } };
+  render(<Today {...TODAY} {...{ state, welcome, actions }} />, { wrapper: MemoryRouter });
+  await press('Pick a couple of small things for me');
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({ week: '2027-01-04', mode: 'recovery', checkedOn: '2027-01-04' }),
+  );
+});
+
+it('offers to pick nothing when there is nothing to pick', () => {
+  const state = { kind: 'ready' as const, data: NOTHING };
+  const welcome = { isWelcoming: true, close: vi.fn() };
+  render(<Today {...TODAY} {...{ state, welcome }} />, { wrapper: MemoryRouter });
+  expect(screen.getByRole('button', { name: 'Just carry on' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^Pick a couple/ })).toBeNull();
 });
 
 it.each([

@@ -1,4 +1,7 @@
 import {
+  findLastWeek,
+  findLocalDate,
+  findPlanSize,
   isKeptSmall,
   MODES,
   MOST_OBJECTIVES,
@@ -8,7 +11,13 @@ import {
 } from '@starter/core';
 import { useState } from 'react';
 import type { WeekData } from '#src/data/week/useWeekData.ts';
-import { keepExisting, listChoices, listPlanned, listProposed } from './list-entries.ts';
+import {
+  countStillToDo,
+  keepExisting,
+  listChoices,
+  listPlanned,
+  listProposed,
+} from './list-entries.ts';
 
 export interface PlannerOptions {
   readonly data: WeekData;
@@ -20,30 +29,52 @@ export interface PlannerOptions {
   readonly save: (plan: WeeklyPlan) => Promise<unknown>;
 }
 
-type ChoosingOptions = Omit<PlannerOptions, 'week' | 'save'>;
+type ChoosingOptions = Omit<PlannerOptions, 'save'>;
 
-function useChosen({ data, plan, clock, usualMode = 'steady', freeDays }: ChoosingOptions) {
-  const [mode, setMode] = useState<Mode>(plan?.mode ?? usualMode);
+function findStart({ data, plan, week, usualMode = 'steady' }: ChoosingOptions) {
+  const lastWeek = plan === undefined ? findLastWeek(data, week) : undefined;
+  const { pace, most, carried } = lastWeek ?? {};
+  return { pace, most, carried, mode: plan?.mode ?? (pace === 'stopped' ? 'recovery' : usualMode) };
+}
+
+function useMode(options: ChoosingOptions) {
+  const { data, plan, clock, freeDays } = options;
+  const { pace, most, carried, mode: firstMode } = findStart(options);
+  const [mode, setMode] = useState<Mode>(firstMode);
+  const [hasSwitched, setHasSwitched] = useState(false);
   const [entries, setEntries] = useState(() =>
-    plan ? listPlanned(plan, data) : listProposed({ data, mode, freeDays }, clock),
+    plan ? listPlanned(plan, data) : listProposed({ data, mode, freeDays, most, carried }, clock),
   );
-  const [wanted, setWanted] = useState('');
-  const chosen = keepExisting(entries, data);
-  const taken = new Set(chosen.map(({ id }) => id));
-  const isFull = chosen.length >= MOST_OBJECTIVES;
-  const choices = isFull ? [] : listChoices(data, clock).filter(({ id }) => !taken.has(id));
-
   return {
     mode,
-    chosen,
-    choices,
-    wanted,
-    setWanted,
+    pace: hasSwitched ? undefined : pace,
+    entries,
+    setEntries,
     switchMode: (value: string) => {
       const next = MODES.find((each) => each === value) ?? 'steady';
       setMode(next);
-      setEntries(listProposed({ data, mode: next, freeDays }, clock));
+      setHasSwitched(true);
+      setEntries(listProposed({ data, mode: next, freeDays, carried }, clock));
     },
+  };
+}
+
+function useChosen(options: ChoosingOptions) {
+  const { data, clock, freeDays } = options;
+  const { entries, setEntries, ...choosing } = useMode(options);
+  const [wanted, setWanted] = useState('');
+  const chosen = keepExisting(entries, data);
+  const taken = new Set(chosen.map(({ id }) => id));
+  const others = listChoices(data, clock).filter(({ id }) => !taken.has(id));
+  const choices = chosen.length >= MOST_OBJECTIVES ? [] : others;
+  return {
+    ...choosing,
+    chosen,
+    choices,
+    waitingCount: others.length,
+    isTooMuch: countStillToDo(chosen) > findPlanSize(choosing.mode, freeDays),
+    wanted,
+    setWanted,
     leaveOut: (id: string) => {
       setEntries((current) => current.filter((each) => each.id !== id));
     },
@@ -54,20 +85,23 @@ function useChosen({ data, plan, clock, usualMode = 'steady', freeDays }: Choosi
   };
 }
 
-export function usePlanner({ week, save, ...options }: PlannerOptions) {
+export function usePlanner({ save, ...options }: PlannerOptions) {
+  const { week, plan, clock, freeDays } = options;
   const choosing = useChosen(options);
-  const [reflection, setReflection] = useState(options.plan?.reflection ?? '');
+  const [reflection, setReflection] = useState(plan?.reflection ?? '');
   const [isSaving, setIsSaving] = useState(false);
 
   const submit = async () => {
     const { mode, chosen } = choosing;
     setIsSaving(true);
     const objectives = chosen.map(({ kind, id }) => ({ kind, id }));
-    await save({ week, mode, objectives, reflection: reflection.trim() });
+    const checkedOn = findLocalDate(clock.now, clock.timeZone);
+    const answers = { reflection: reflection.trim(), checkedOn, carried: [] };
+    await save({ week, mode, objectives, ...answers });
     setIsSaving(false);
   };
 
-  const isSmallToFit = options.plan === undefined && isKeptSmall(choosing.mode, options.freeDays);
+  const isSmallToFit = plan === undefined && isKeptSmall(choosing.mode, freeDays);
 
   return { ...choosing, isSmallToFit, reflection, setReflection, isSaving, submit };
 }

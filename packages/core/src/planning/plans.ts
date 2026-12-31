@@ -18,6 +18,8 @@ export const planDetails = z.object({
   mode: z.enum(MODES),
   objectives: z.array(objective).max(MOST_OBJECTIVES),
   reflection: notes,
+  checkedOn: localDate.nullable().default(null),
+  carried: z.array(z.uuid()).max(MOST_OBJECTIVES).default([]),
 });
 export type PlanDetails = z.infer<typeof planDetails>;
 export type Mode = PlanDetails['mode'];
@@ -28,6 +30,14 @@ export type WeeklyPlan = z.infer<typeof weeklyPlan>;
 export const latestPlan = z.object({ plan: weeklyPlan.nullable() });
 
 export const findPlanWeek = (today: string) => addDays(today, 1 - new Date(today).getUTCDay());
+
+const DAYS_IN_WEEK = 7;
+const DAYS_TO_SUNDAY = 6;
+
+export const findSunday = (week: string) => addDays(week, DAYS_TO_SUNDAY);
+
+export const findPreviousPlan = (plan: WeeklyPlan | null, week: string) =>
+  plan?.week === addDays(week, -DAYS_IN_WEEK) ? plan : undefined;
 
 export const findCurrentPlan = (plan: WeeklyPlan | null, today: string) =>
   plan?.week === findPlanWeek(today) ? plan : undefined;

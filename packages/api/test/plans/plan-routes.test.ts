@@ -2,8 +2,28 @@ import { expect, it } from 'bun:test';
 import { ADA, ADMIN, withAccounts } from '#test/support/accounts-app.ts';
 
 const OBJECTIVE = { kind: 'task', id: '5b0f3c1e-8a55-4c0e-9d3f-1f2a3b4c5d6e' };
-const STEADY = { mode: 'steady', objectives: [OBJECTIVE], reflection: 'Mornings went well' };
-const EMPTY = { mode: 'recovery', objectives: [], reflection: '' };
+const UNCHECKED = { checkedOn: null, carried: [] };
+const STEADY = {
+  mode: 'steady',
+  objectives: [OBJECTIVE],
+  reflection: 'Mornings went well',
+  ...UNCHECKED,
+};
+const EMPTY = { mode: 'recovery', objectives: [], reflection: '', ...UNCHECKED };
+
+it(
+  'remembers how the week turned out, for planning the next one',
+  withAccounts(async ({ cookieFor, send }) => {
+    const cookie = await cookieFor(ADMIN);
+    const answered = { ...STEADY, checkedOn: '2027-01-08', carried: [OBJECTIVE.id] };
+    await send('/api/plans/2027-01-04', { method: 'PUT', cookie, body: answered });
+    const latest = await send('/api/plans/latest', { cookie });
+    expect(await latest.json()).toEqual({ plan: { ...answered, week: '2027-01-04' } });
+    const { checkedOn: _checkedOn, carried: _carried, ...older } = STEADY;
+    const saved = await send('/api/plans/2027-01-11', { method: 'PUT', cookie, body: older });
+    expect(await saved.json()).toEqual({ ...STEADY, week: '2027-01-11' });
+  }),
+);
 
 it(
   'keeps one plan for each week, which can be changed or left empty',

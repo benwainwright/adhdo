@@ -4,8 +4,8 @@ import type { Mode } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
-import { CLEANING, CLOCK, MEASURE, SHELVES } from '#stories/sample-data.ts';
-import { PLAN, WEEK } from '#stories/sample-week.ts';
+import { CLEANING, CLOCK, MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
+import { LETTER, PLAN, WEEK } from '#stories/sample-week.ts';
 
 const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
@@ -34,7 +34,38 @@ it('approves an adjusted proposal', async () => {
       { kind: 'project', id: SHELVES.id },
     ]) as unknown,
     reflection: 'Slept better',
+    checkedOn: '2027-01-04',
+    carried: [],
   });
+});
+
+const LAST_WEEK = { ...PLAN, week: '2026-12-28' };
+
+it.each([
+  { pace: 'stopped', tasks: WEEK.tasks, finished: [], says: /^Last week didn’t go to plan/ },
+  { pace: 'slower', tasks: WEEK.tasks, finished: [LETTER], says: /^Kept close to what fitted/ },
+  {
+    pace: 'finished',
+    tasks: [MEASURE],
+    finished: [LETTER, { ...PASSPORT, status: 'completed' as const }],
+    says: /^You moved everything you planned/,
+  },
+])('starts from how last week went when it $pace', ({ tasks, finished, says }) => {
+  const projects = tasks.includes(PASSPORT) ? WEEK.projects : [];
+  const plan = LAST_WEEK;
+  const data = { ...WEEK, tasks, finished, projects, plan };
+  render(<WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} />);
+  expect(screen.getByText(says)).toBeVisible();
+});
+
+it('says what can wait, and asks when the week looks too full', async () => {
+  render(<WeekPlan data={WEEK} clock={CLOCK} freeDays={1} savePlan={vi.fn()} />);
+  expect(screen.getByText(/^\d+ other things can wait\.$/)).toBeVisible();
+  const tooMuch = 'This is more than the week seems to have room for. What could wait?';
+  expect(screen.queryByText(tooMuch)).toBeNull();
+  fill('Something else you’d like to do', SHELVES.id);
+  await press('Add to the week');
+  expect(screen.getByText(tooMuch)).toBeVisible();
 });
 
 it('says when a plan was kept small to fit the calendar', () => {

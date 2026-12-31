@@ -13,6 +13,7 @@ export interface Workload {
 
 export type Reason =
   | 'planned'
+  | 'carried'
   | 'hoped'
   | 'deadline'
   | 'deadline-step'

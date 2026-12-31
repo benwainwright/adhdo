@@ -10,7 +10,7 @@ import { DEFERRALS_BEFORE_ASKING } from './deferrals.ts';
 import type { Project } from './projects.ts';
 import type { Task } from './tasks.ts';
 
-const TASK_DAYS_BEFORE_ASKING = 42;
+const TASK_DAYS_BEFORE_ASKING = 21;
 const PROJECT_DAYS_BEFORE_ASKING = 28;
 const WAITING_DAYS_BEFORE_ASKING = 14;
 

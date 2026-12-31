@@ -1,6 +1,12 @@
 import { expect, it } from 'bun:test';
 import { chooseMenu, listCandidates, type Capacity, type Workload } from '#src/index.ts';
-import { CLOCK, makeProject, makeResponsibility, makeTask } from '#test/support/make-work.ts';
+import {
+  CLOCK,
+  makePlan,
+  makeProject,
+  makeResponsibility,
+  makeTask,
+} from '#test/support/make-work.ts';
 
 const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };
 
@@ -95,7 +101,7 @@ it('still puts what was planned before harder work', () => {
     makeTask('planned', { effort: 'low' }),
   ];
   const objectives = [{ kind: 'task' as const, id: 'planned' }];
-  const plan = { week: '2027-01-04', mode: 'steady' as const, objectives, reflection: '' };
+  const plan = makePlan({ objectives });
   expect(choose({ tasks, plan }, { energy: 'high' }).menu).toEqual(['planned', 'hard']);
 });
 

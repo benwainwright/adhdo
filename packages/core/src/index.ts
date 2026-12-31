@@ -136,13 +136,18 @@ export {
   type WeeklyPlan,
 } from './planning/plans.ts';
 
+export { findMenuSize, findPlanSize, isKeptSmall, preparePlan } from './planning/proposals.ts';
+
+export { listPlannedItems, type PlannedItem } from './planning/planned-items.ts';
+
 export {
-  findMenuSize,
-  isKeptSmall,
-  listPlannedItems,
-  preparePlan,
-  type PlannedItem,
-} from './planning/proposals.ts';
+  findExtra,
+  findLastWeek,
+  findWeekCheck,
+  shortenPlan,
+  type WeekCheck,
+  type WeekRecord,
+} from './planning/week-check-in.ts';
 
 export {
   isPaused,

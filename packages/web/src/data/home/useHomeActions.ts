@@ -4,6 +4,7 @@ import { createProjectActions } from '#src/data/projects/project-actions.ts';
 import { createResponsibilityActions } from '#src/data/responsibilities/responsibility-actions.ts';
 import { createTaskActions } from '#src/data/tasks/task-actions.ts';
 import { useCommands, type Run } from '#src/data/useCommands.ts';
+import { createPlanActions } from '#src/data/week/plan-actions.ts';
 
 export type Answer = Pick<NewCheckIn, 'energy' | 'minutes' | 'on'>;
 
@@ -25,6 +26,7 @@ export function useHomeActions() {
     actions: {
       tasks: createTaskActions(run),
       projects: createProjectActions(run),
+      plans: createPlanActions(run),
       responsibilities: createResponsibilityActions(run),
       answer: createAnswer(run),
     },

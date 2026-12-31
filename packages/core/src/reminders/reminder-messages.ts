@@ -1,5 +1,9 @@
 import { listFullDays } from '#src/calendar/availability.ts';
+import { findLocalDate } from '#src/dates.ts';
+import { findWeekCheck, type WeekCheck } from '#src/planning/week-check-in.ts';
 import { findGentleSuggestion } from '#src/suggestions/gentle.ts';
+import type { Suggestion } from '#src/suggestions/suggestions.ts';
+import { listRecentlyFinished } from '#src/work/review.ts';
 import { listDeadlinesToMention, type ReminderFacts, type ReminderKind } from './reminders.ts';
 
 export interface ReminderMessage {
@@ -55,35 +59,87 @@ function describeDeadlines(facts: ReminderFacts) {
 const describeLength = (minutes: number) =>
   `about ${String(minutes)} ${minutes === 1 ? 'minute' : 'minutes'}`;
 
-function describeMidweek(facts: ReminderFacts): ReminderMessage {
+const describeCount = (count: number) => `${String(count)} ${count === 1 ? 'thing' : 'things'}`;
+
+function describeSuggested(
+  { id, title, estimateMinutes: minutes }: Suggestion,
+  { showsNames }: ReminderFacts['preferences'],
+) {
+  const name = showsNames ? `“${title}”` : 'One small thing';
+  const fit = minutes === null ? 'might suit' : `would take ${describeLength(minutes)}`;
+  return { text: `${name} ${fit}`, url: `/?suggest=${id}` };
+}
+
+function describeSmallThing(facts: ReminderFacts) {
   const workload = { ...facts, fullDays: listFullDays(facts) };
   const suggestion = findGentleSuggestion(workload, facts.clock);
-  if (suggestion === undefined) {
-    return MIDWEEK;
-  }
-  const { id, title, estimateMinutes: minutes } = suggestion;
-  const name = facts.preferences.showsNames ? `“${title}”` : 'One small thing';
-  const fit = minutes === null ? 'might suit' : `would take ${describeLength(minutes)}`;
+  return suggestion && describeSuggested(suggestion, facts.preferences);
+}
+
+function describeProgress({ moved, total }: WeekCheck): ReminderMessage {
   return {
-    title: MIDWEEK.title,
-    body: `${name} ${fit}. Resting is a fine answer too.`,
-    url: `/?suggest=${id}`,
+    title: 'How’s the week going?',
+    body:
+      moved.length === 0
+        ? 'If it’s turned out fuller than you hoped, let’s make it smaller.'
+        : `${String(moved.length)} of ${String(total)} done or moving. Keep it, make it smaller or add to it.`,
+    url: '/week',
   };
+}
+
+function describeWrapUp({ moved }: WeekCheck): ReminderMessage {
+  const start =
+    moved.length === 0 ? 'A quiet one is fine.' : `You moved ${describeCount(moved.length)} along.`;
+  return {
+    title: 'That’s nearly the week',
+    body: `${start} Is there anything to carry on with?`,
+    url: '/week',
+  };
+}
+
+function describeWeek(facts: ReminderFacts) {
+  const { now, timeZone } = facts.clock;
+  const check = findWeekCheck(facts, findLocalDate(now, timeZone));
+  return check?.moment === 'progress' ? describeProgress(check) : check && describeWrapUp(check);
+}
+
+function describeMidweek(facts: ReminderFacts): ReminderMessage {
+  const small = describeSmallThing(facts);
+  return small === undefined
+    ? MIDWEEK
+    : { ...MIDWEEK, body: `${small.text}. Resting is a fine answer too.`, url: small.url };
+}
+
+function describeRestart(facts: ReminderFacts): ReminderMessage {
+  const small = describeSmallThing(facts);
+  return small === undefined
+    ? RESTART
+    : { ...RESTART, body: `${small.text}, if you’d like a way back in.`, url: small.url };
+}
+
+function describeWeekly({ finished, ...facts }: ReminderFacts): ReminderMessage {
+  const { length } = listRecentlyFinished({ ...facts, tasks: finished }, facts.clock);
+  return length === 0
+    ? WEEKLY
+    : {
+        ...WEEKLY,
+        body: `You finished ${describeCount(length)} this week. Let’s see what fits next.`,
+      };
 }
 
 export function describeReminder(kind: ReminderKind, facts: ReminderFacts): ReminderMessage {
   switch (kind) {
     case 'weekly': {
-      return WEEKLY;
+      return describeWeekly(facts);
     }
     case 'midweek': {
-      return describeMidweek(facts);
+      return describeWeek(facts) ?? describeMidweek(facts);
     }
     case 'inbox': {
-      return INBOX;
+      return describeWeek(facts) ?? INBOX;
     }
     case 'restart': {
-      return RESTART;
+      return describeRestart(facts);
     }
     case 'deadline': {
       return { title: 'A real deadline is close', body: describeDeadlines(facts), url: '/' };

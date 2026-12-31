@@ -6,7 +6,7 @@ import type { WeekData } from '#src/data/week/useWeekData.ts';
 import { CLEANING, CLOCK, LOFT, MEASURE, NOVEL, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';
 
-const renderPlanner = ({ plan, data = WEEK }: { plan?: WeeklyPlan; data?: typeof WEEK } = {}) => {
+const renderPlanner = ({ plan, data = WEEK }: { plan?: WeeklyPlan; data?: WeekData } = {}) => {
   const save = vi.fn(() => Promise.resolve());
   const options = { data, week: '2027-01-04', plan, clock: CLOCK, save };
   return { save, ...renderHook(() => usePlanner(options)) };
@@ -90,6 +90,28 @@ it('swaps things in and out, and saves only what was chosen', async () => {
       { kind: 'project', id: SHELVES.id },
     ],
     reflection: 'Mornings went well',
+    checkedOn: '2027-01-04',
+    carried: [],
+  });
+});
+
+const LAST_WEEK = { ...PLAN, week: '2026-12-28' };
+
+it('makes a small start after a week that never happened', () => {
+  const { result } = renderPlanner({ data: { ...WEEK, finished: [], plan: LAST_WEEK } });
+  expect(result.current).toMatchObject({ mode: 'recovery', pace: 'stopped' });
+  act(() => {
+    result.current.switchMode('steady');
+  });
+  expect(result.current).toMatchObject({ mode: 'steady', pace: undefined });
+});
+
+it('starts from what was carried on, and says so', () => {
+  const plan = { ...LAST_WEEK, carried: [SHELVES.id] };
+  const { result } = renderPlanner({ data: { ...WEEK, plan } });
+  expect(result.current.chosen[0]).toMatchObject({
+    id: MEASURE.id,
+    text: expect.stringContaining('You wanted to carry this on') as unknown,
   });
 });
 

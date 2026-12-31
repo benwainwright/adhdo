@@ -14,6 +14,10 @@ const longDayFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+
+export const formatList = (words: readonly string[]) => listFormat.format(words);
+
 export const formatDay = (date: string) => dayFormat.format(new Date(date)).replace(',', '');
 
 export const formatLongDay = (date: string) =>

@@ -10,13 +10,14 @@ export interface FactSources {
 }
 
 async function readWorkload(data: AppData, ownerId: string) {
-  const [tasks, projects, responsibilities, plan] = await Promise.all([
+  const [tasks, finished, projects, responsibilities, plan] = await Promise.all([
     data.tasks.listOpen(ownerId),
+    data.tasks.listFinished(ownerId),
     data.projects.listProjects(ownerId),
     data.responsibilities.listResponsibilities(ownerId),
     data.plans.findLatest(ownerId),
   ]);
-  return { tasks, projects, responsibilities, plan, plannedWeek: plan?.week ?? null };
+  return { tasks, finished, projects, responsibilities, plan, plannedWeek: plan?.week ?? null };
 }
 
 export async function readFacts(

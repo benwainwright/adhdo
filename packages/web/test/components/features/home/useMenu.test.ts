@@ -22,7 +22,7 @@ const renderMenu = (answer: SavedAnswer = MEDIUM, tasks = WORK.tasks) => {
   return { save, ...rendered };
 };
 
-const EMPTY_WORK = { projects: [], responsibilities: [], checkIn: null };
+const EMPTY_WORK = { finished: [], projects: [], responsibilities: [], checkIn: null };
 
 it('offers different kinds of thing, leaving real deadlines to their own list', () => {
   const { result } = renderMenu();

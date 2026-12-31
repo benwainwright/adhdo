@@ -8,7 +8,7 @@ const meta = { component: Today, args: TODAY } satisfies Meta<typeof Today>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const EMPTY = { tasks: [], projects: [], responsibilities: [] };
+const EMPTY = { tasks: [], projects: [], responsibilities: [], finished: [] };
 const BIG = { ...GARDEN, deferredUntil: null, effort: 'high' as const };
 
 export const Answered: Story = {};

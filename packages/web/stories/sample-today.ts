@@ -8,6 +8,7 @@ export const WORK = {
   tasks: [PASSPORT, MEASURE, { ...TAX, dueDate: '2027-01-06' }, GARDEN],
   projects: [SHELVES],
   responsibilities: [CLEANING],
+  finished: [],
   checkIn: null,
 };
 
@@ -44,6 +45,7 @@ export const TODAY = {
       add: fn(save),
     },
     projects: { update: fn(save) },
+    plans: { save: fn(save), update: fn(save) },
     responsibilities: { update: fn(save), complete: fn(save) },
     answer: fn(save),
   },

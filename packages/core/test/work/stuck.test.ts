@@ -8,7 +8,7 @@ import {
   type TaskChange,
   type Workload,
 } from '#src/index.ts';
-import { CLOCK, makeProject, makeTask } from '#test/support/make-work.ts';
+import { CLOCK, makePlan, makeProject, makeTask } from '#test/support/make-work.ts';
 
 const LONG_AGO = '2026-11-01T09:00:00.000Z';
 const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };
@@ -36,6 +36,14 @@ describe('what is worth a second look', () => {
     ]);
   });
 
+  it('asks about something nobody has looked at for three weeks', () => {
+    const tasks = [
+      makeTask('three weeks', { consideredAt: '2026-12-14T09:00:00.000Z' }),
+      makeTask('nearly', { consideredAt: '2026-12-15T09:00:00.000Z' }),
+    ];
+    expect(list({ tasks })).toEqual(['three weeks']);
+  });
+
   it('leaves alone what is planned, resting, just back or has a deadline', () => {
     const tasks = [
       makeTask('planned', { timesDeferred: 5 }),
@@ -49,8 +57,7 @@ describe('what is worth a second look', () => {
       { kind: 'task' as const, id: 'planned' },
       { kind: 'project' as const, id: 'planned project' },
     ];
-    const plan = { week: '2027-01-04', mode: 'steady' as const, objectives, reflection: '' };
-    expect(list({ tasks, projects, plan })).toEqual([]);
+    expect(list({ tasks, projects, plan: makePlan({ objectives }) })).toEqual([]);
   });
 
   it('stops suggesting what keeps being put off, but never what is only old', () => {

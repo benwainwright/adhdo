@@ -3,11 +3,6 @@ export interface UnitFile {
   readonly output: string;
 }
 
-interface Machine {
-  readonly part: number;
-  readonly total: number;
-}
-
 const COUNTS = {
   pass: /^ (\d+) pass$/m,
   fail: /^ (\d+) fail$/m,
@@ -34,14 +29,14 @@ const listFailures = ({ test, output }: UnitFile) =>
 const listUnder = (heading: string, names: readonly string[]) =>
   names.length === 0 ? [] : ['', `### ${heading}`, '', ...names.map((name) => `- ${name}`)];
 
-export function summariseUnits(files: readonly UnitFile[], { part, total }: Machine) {
+export function summariseUnits(files: readonly UnitFile[], neverRun: readonly string[]) {
   const passed = countTests(files, COUNTS.pass);
   const failed = countTests(files, COUNTS.fail);
   const skipped = countTests(files, COUNTS.skip);
   const counts = [passed + failed + skipped, passed, failed, skipped, files.length];
   const stopped = files.filter(({ output }) => ERRORS.test(output) || !COUNTS.pass.test(output));
   return [
-    total === 1 ? '## Unit tests' : `## Unit tests (${String(part)} of ${String(total)})`,
+    '## Unit tests',
     '',
     '| Total | Passed | Failed | Skipped | Files |',
     '| --- | --- | --- | --- | --- |',
@@ -54,6 +49,7 @@ export function summariseUnits(files: readonly UnitFile[], { part, total }: Mach
       'Stopped before finishing',
       stopped.map(({ test }) => test),
     ),
+    ...listUnder('Didn’t run', neverRun),
     '',
   ].join('\n');
 }

@@ -1,11 +1,10 @@
 import { parseArgs } from 'node:util';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { spawn } from 'bun';
 import { z } from 'zod';
 import { describeRun, type TestRun } from '#scripts/validate-change/src/run-collector.ts';
 import { shareOut } from '#scripts/share-tests/src/share-out.ts';
-import { summariseUnits, type UnitFile } from '#scripts/share-tests/src/summarise-units.ts';
 import { readTimes, UNIT_TIMES } from '#scripts/share-tests/src/test-times.ts';
 import { tests } from './unit-files.ts';
 
@@ -36,7 +35,6 @@ if (folder !== undefined) {
   mkdirSync(folder, { recursive: true });
 }
 const runs: TestRun[] = [];
-const finished: UnitFile[] = [];
 const recorder = './scripts/validate-change/src/cli/test-recorder.ts';
 const pattern = values['test-name-pattern'];
 const recording = z.object({
@@ -97,17 +95,20 @@ async function run(test: string) {
     folder === undefined ? undefined : folder + '/' + encodeURIComponent(test) + '.json';
   const start = performance.now();
   const { exitCode, printed } = await finish(launch(test, { options, output }));
-  finished.push({ test, output: printed });
-  if (output === undefined || !existsSync(output)) {
+  if (output === undefined) {
     return;
   }
-  const report = recording.parse(JSON.parse(readFileSync(output, 'utf8')));
-  runs.push(...describeRun({ test, setupFiles, exitCode, output: printed, ...report }));
-  if (exitCode === 0 && values.coverage === true) {
-    writeFileSync(
-      output,
-      JSON.stringify({ test, duration: performance.now() - start, coverage: report.coverage }),
-    );
+  const duration = performance.now() - start;
+  const report = existsSync(output)
+    ? recording.parse(JSON.parse(readFileSync(output, 'utf8')))
+    : undefined;
+  if (report !== undefined) {
+    runs.push(...describeRun({ test, setupFiles, exitCode, output: printed, ...report }));
+  }
+  if (values.coverage === true) {
+    const measured =
+      exitCode === 0 && report !== undefined ? { duration, coverage: report.coverage } : undefined;
+    writeFileSync(output, JSON.stringify({ test, output: printed, measured }));
   }
 }
 const maximum = 4;
@@ -125,10 +126,6 @@ await Promise.all(
 );
 if (values.record !== undefined) {
   writeFileSync(values.record + '/runs.json', JSON.stringify(runs));
-}
-const summaryPage = process.env['GITHUB_STEP_SUMMARY'];
-if (summaryPage !== undefined && values.coverage === true) {
-  appendFileSync(summaryPage, summariseUnits(finished, { part, total }));
 }
 if (values.coverage === true && values.shard === undefined && Number(process.exitCode ?? 0) === 0) {
   await import('./unit-times-reporter.ts');

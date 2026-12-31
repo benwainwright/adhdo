@@ -27,6 +27,13 @@ it(
     const tag = String(latest.headers.get('etag'));
     const unchanged = await send('/api/check-ins/latest', { cookie, tag });
     expect(unchanged.status).toBe(304);
+    const recent = await send('/api/check-ins/recent', { cookie });
+    expect(await recent.json()).toEqual({
+      checkIns: [
+        { ...REST, kind: 'energy', minutes: null },
+        { ...EVENING, kind: 'energy' },
+      ],
+    });
     const refused = await answer({ ...REST, energy: 'lazy' });
     expect(refused.status).toBe(400);
   }),
@@ -43,6 +50,8 @@ it(
     expect(taken.status).toBe(409);
     const latest = await send('/api/check-ins/latest', { cookie: ada });
     expect(await latest.json()).toEqual({ checkIn: null });
+    const recent = await send('/api/check-ins/recent', { cookie: ada });
+    expect(await recent.json()).toEqual({ checkIns: [] });
     const signedOut = await send('/api/check-ins/latest');
     expect(signedOut.status).toBe(401);
   }),

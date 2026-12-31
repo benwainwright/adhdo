@@ -25,6 +25,7 @@ const renderFreeTime = async (calendar: CalendarStatus) => {
   stubApi({
     'GET /api/preferences': [preferences.parse({})],
     'GET /api/calendar': [calendar],
+    'GET /api/check-ins/recent': [{ checkIns: [] }],
   });
   const { result } = renderHook(useFreeTime, { wrapper: PrivateCache });
   expect(result.current.isPending).toBe(true);
@@ -40,7 +41,22 @@ it('fits around what’s in the calendar', async () => {
     isPending: false,
     availability: { kind: 'free', minutes: 90 },
     fullDays: ['2027-01-07'],
-    freeDays: 6,
+    room: {
+      knowledge: 'calendar',
+      things: 4,
+      openDays: [
+        '2027-01-04',
+        '2027-01-05',
+        '2027-01-06',
+        '2027-01-08',
+        '2027-01-09',
+        '2027-01-10',
+      ],
+      longDays: [],
+      tiringDays: [],
+      eveningsOff: 2,
+    },
+    isLongDay: false,
     today: [DINNER],
     thisWeek: [DINNER, TRAINING],
   });
@@ -49,7 +65,7 @@ it('fits around what’s in the calendar', async () => {
 it('shows nothing from a calendar it can’t trust', async () => {
   expect(await renderFreeTime({ kind: 'lapsed', checkedAt: NOW, busy: [DINNER] })).toMatchObject({
     availability: { kind: 'unknown' },
-    freeDays: undefined,
+    room: { knowledge: 'stale', things: 5 },
     today: [],
     thisWeek: [],
   });

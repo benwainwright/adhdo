@@ -70,7 +70,7 @@ it('says what can wait, and asks when the week looks too full', async () => {
 
 it('says when a plan was kept small to fit the calendar', () => {
   render(<WeekPlan data={WEEK} clock={CLOCK} freeDays={0} savePlan={vi.fn()} />);
-  expect(screen.getByText(/^Kept small, to fit the free time/)).toBeVisible();
+  expect(screen.getByText(/^Kept small, to fit the room/)).toBeVisible();
   expect(screen.getByText('Nothing planned. An empty week is fine too.')).toBeVisible();
 });
 

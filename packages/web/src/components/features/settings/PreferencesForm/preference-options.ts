@@ -1,4 +1,4 @@
-import { HIGHEST_PROJECT_LIMIT } from '@starter/core';
+import { HIGHEST_PROJECT_LIMIT, WEEKDAYS } from '@starter/core';
 import type { Option } from '#src/components/core/SelectField.tsx';
 import { NEVER } from './preferences-form-values.ts';
 
@@ -26,6 +26,11 @@ export const DAYS: readonly Option[] = [
 export const PROJECT_LIMITS: readonly Option[] = Array.from(
   { length: HIGHEST_PROJECT_LIMIT },
   (_limit, index) => ({ value: String(index + 1), label: String(index + 1) }),
+);
+
+export const EVENINGS_OFF: readonly Option[] = Array.from(
+  { length: WEEKDAYS.length + 1 },
+  (_evening, count) => ({ value: String(count), label: count === 0 ? 'None' : String(count) }),
 );
 
 export const ABSENCES: readonly Option[] = [

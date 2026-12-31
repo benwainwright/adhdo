@@ -52,6 +52,13 @@ const LISTS = [
     description: 'How much energy the person last said they had, and on which day.',
     path: '/api/check-ins/latest',
   },
+  {
+    name: 'list_energy',
+    title: 'List recent energy check-ins',
+    description:
+      'The last 60 answers about energy, newest first, with the day of each. Useful for noticing which days tend to be tiring.',
+    path: '/api/check-ins/recent',
+  },
 ];
 
 export const READING_TOOLS: readonly Tool[] = LISTS.map(({ path, ...details }) =>

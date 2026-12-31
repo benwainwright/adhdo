@@ -17,9 +17,10 @@ export const CALENDAR_DAYS = 28;
 const DAYS_IN_WEEK = 7;
 const MINUTE_MS = 60_000;
 const LEAST_MINUTES = 30;
+const LONG_DAY_MINUTES = 300;
 const LONGEST_TRUST_MS = 21_600_000;
 
-const isRestDay = ({ restDays }: Preferences, date: string) =>
+export const isRestDay = ({ restDays }: Preferences, date: string) =>
   restDays.some((day) => isWeekday(date, day));
 
 const isWeekend = (date: string) => isWeekday(date, 'saturday') || isWeekday(date, 'sunday');
@@ -82,18 +83,32 @@ export function listFullDays(circumstances: Circumstances): readonly string[] {
   );
 }
 
-export function countFreeDays(circumstances: Circumstances): number | undefined {
+export function listDaysLeft({ now, timeZone }: Clock): readonly string[] {
+  const today = findLocalDate(now, timeZone);
+  const nextWeek = addDays(findPlanWeek(today), DAYS_IN_WEEK);
+  return Array.from({ length: DAYS_IN_WEEK }, (_day, index) => addDays(today, index)).filter(
+    (date) => date < nextWeek,
+  );
+}
+
+export function listOpenDays(circumstances: Circumstances): readonly string[] | undefined {
   const { preferences, calendar, clock } = circumstances;
   if (!isTrusted(calendar, clock.now)) {
     return undefined;
   }
-  const today = findLocalDate(clock.now, clock.timeZone);
-  const nextWeek = addDays(findPlanWeek(today), DAYS_IN_WEEK);
   const busy = listBusySpans(calendar.busy);
-  return Array.from({ length: DAYS_IN_WEEK }, (_day, index) => addDays(today, index)).filter(
+  return listDaysLeft(clock).filter(
     (date) =>
-      date < nextWeek &&
       !isRestDay(preferences, date) &&
       countFreeMinutes(findRemainingWindow(circumstances, date), busy) >= LEAST_MINUTES,
-  ).length;
+  );
+}
+
+export function isLongDay({ calendar, clock }: Circumstances, date: string) {
+  const findMidnight = (day: string) =>
+    findInstant({ date: day, time: '00:00' }, clock.timeZone).getTime();
+  const day = { start: findMidnight(date), end: findMidnight(addDays(date, 1)) };
+  const minutes = (day.end - day.start) / MINUTE_MS;
+  const free = countFreeMinutes(day, listBusySpans(calendar.busy));
+  return isTrusted(calendar, clock.now) && minutes - free >= LONG_DAY_MINUTES;
 }

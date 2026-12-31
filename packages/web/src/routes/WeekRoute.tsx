@@ -10,12 +10,14 @@ interface WeekRouteProperties {
 }
 
 export function WeekRoute({ inboxCount, isReturning }: WeekRouteProperties) {
-  const { freeDays, thisWeek } = useFreeTime();
+  const { isPending, room, thisWeek } = useFreeTime();
+  const { state, retry } = useWeekData();
   return (
     <WeekPage
-      {...useWeekData()}
       {...useWeekActions()}
-      calendar={{ freeDays, commitments: thisWeek }}
+      state={isPending ? { kind: 'loading' } : state}
+      retry={retry}
+      calendar={{ room, commitments: thisWeek }}
       clock={useClock()}
       inboxCount={inboxCount}
       usualMode={isReturning ? 'recovery' : 'steady'}

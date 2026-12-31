@@ -17,6 +17,7 @@ export interface MenuOptions {
   readonly answer: SavedAnswer;
   readonly clock: Clock;
   readonly freeMinutes?: number | undefined;
+  readonly isLongDay?: boolean | undefined;
   readonly session: MenuSession;
   readonly reminded: Reminded;
   readonly actions: TodayActions;
@@ -35,7 +36,8 @@ function chooseSuggestions(options: MenuOptions) {
   const today = findLocalDate(clock.now, clock.timeZone);
   const mode = findCurrentPlan(data.plan ?? null, today)?.mode;
   const memory = session.recall(answer.id);
-  const { hasFinished, ...room } = findRoom({ memory, data, today, mode, minutes });
+  const isWornOut = options.isLongDay === true && energy === 'low';
+  const { hasFinished, ...room } = findRoom({ memory, data, today, mode, minutes, isWornOut });
   const { menu, tooBig } = chooseMenu({
     ...room,
     candidates: listCandidates(data, clock).filter(({ id }) => id !== reminded.id),

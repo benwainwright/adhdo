@@ -4,7 +4,7 @@ import { expect, it, vi } from 'bun:test';
 import { usePlanner } from '#src/components/features/week/WeekPlan/usePlanner.ts';
 import type { WeekData } from '#src/data/week/useWeekData.ts';
 import { CLEANING, CLOCK, LOFT, MEASURE, NOVEL, PASSPORT, SHELVES } from '#stories/sample-data.ts';
-import { PLAN, WEEK } from '#stories/sample-week.ts';
+import { LETTER, PLAN, WEEK } from '#stories/sample-week.ts';
 
 const renderPlanner = ({ plan, data = WEEK }: { plan?: WeeklyPlan; data?: WeekData } = {}) => {
   const save = vi.fn(() => Promise.resolve());
@@ -123,6 +123,13 @@ it('starts from the approved plan when changing it', () => {
     ['Post the letter', 'Done'],
     ['Build shelves', ''],
   ]);
+});
+
+it('shows a project as moving once a step of it is done', () => {
+  const finished = [{ ...LETTER, projectId: SHELVES.id }];
+  const { result } = renderPlanner({ plan: PLAN, data: { ...WEEK, finished } });
+  const shelves = result.current.chosen.find(({ id }) => id === SHELVES.id);
+  expect(shelves?.text).toBe('Moving');
 });
 
 it('stops offering more once the week is full', () => {

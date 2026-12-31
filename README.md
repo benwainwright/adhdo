@@ -22,11 +22,11 @@ For a task, a real deadline is kept apart from when someone hopes to do somethin
 
 Home asks how much energy someone has, then suggests up to three things that fit and says why. More energy brings bigger tasks and the projects that matter most to the front. Once something has been in the inbox for two days, Home mentions it below the suggestions.
 
-The energy question comes first on the page, below only what a reminder has just suggested, and each suggestion shows only “Done” and “Show another”, with putting it off or breaking it into smaller steps under “…”. Resting is a fine answer. Real deadlines that are close always show there, whatever the answer, and a big one asks for a 10-minute first step, which then joins the suggestions. Small tasks move up the longer they wait.
+The energy question comes first on the page, below only what a reminder has just suggested, and each suggestion shows only “Done” and “Show another”, with putting it off or breaking it into smaller steps under “…”. Resting is a fine answer. Real deadlines that are close always show there, whatever the answer, and a big one asks for a 10-minute first step, which then joins the suggestions. Small tasks move up the longer they wait. After a long day in the calendar, low energy brings one suggestion instead of three, and Home says that nothing at all is fine too.
 
 ### Week
 
-Week shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. The plan shrinks when the calendar leaves few free days. An empty week is allowed, and nothing carries over as debt.
+Week shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. The plan is sized to the room in the week, and Week says how it worked that out. Full days don’t count. A day with five hours or more in the calendar counts for half, and so does a weekday when someone has usually said that they’re low on energy. Some evenings are kept free whatever happens: two a week, unless **Settings** says otherwise. An empty week is allowed, and nothing carries over as debt.
 
 The plan is the start of a conversation. From Wednesday, Home and Week ask how the rest of the week feels: carry on, make it smaller, or add one more thing. From Friday they look back at what moved and ask whether anything should carry on, with letting go as the default. The next plan starts from what really happened: it’s gentle after a week that didn’t go to plan, keeps close to what fitted after a slow one, puts anything carried on first, and says when it looks like more than the week has room for.
 

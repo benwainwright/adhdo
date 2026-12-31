@@ -15,6 +15,18 @@ const listTasks = (...ids: string[]): Objective[] => ids.map((id) => ({ kind: 't
 const finish = (id: string, details = {}) =>
   makeTask(id, { status: 'completed', finishedAt: '2027-01-05T10:00:00.000Z', ...details });
 
+it('does not count a step as movement without knowing when it was done', () => {
+  const objectives: Objective[] = [{ kind: 'project', id: 'shelves' }];
+  const record: WeekRecord = {
+    tasks: [],
+    finished: [finish('measure', { projectId: 'shelves', finishedAt: null })],
+    projects: [makeProject('shelves')],
+    responsibilities: [],
+    plan: makePlan({ objectives }),
+  };
+  expect(findWeekCheck(record, '2027-01-06')?.moved).toEqual([]);
+});
+
 const WEEK: WeekRecord = {
   tasks: [makeTask('letter'), makeTask('bank'), makeTask('shed'), makeTask('spare')],
   finished: [finish('bins'), finish('measure', { projectId: 'shelves' })],

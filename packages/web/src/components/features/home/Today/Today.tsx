@@ -39,7 +39,7 @@ function TodayPlan(properties: TodayPlanProperties) {
       )}
       <Welcome data={data} clock={clock} welcome={welcome} save={actions.plans.save} />
       <DeadlineRisks {...data} clock={clock} actions={actions.tasks} />
-      <TodayCalendar availability={availability} commitments={commitments} clock={clock} />
+      <TodayCalendar {...{ availability, commitments, clock }} isLongDay={menu.isLongDay} />
       {answer && answer.energy !== 'rest' && (
         <>
           <WeekCheckIn record={data} clock={clock} update={actions.plans.update} />

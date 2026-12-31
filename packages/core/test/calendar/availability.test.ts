@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  countFreeDays,
   describeAvailability,
   findBusyEnd,
+  findWeekRoom,
   listFullDays,
   preferences,
   type CalendarStatus,
@@ -36,7 +36,9 @@ const LAPSED: CalendarStatus = { kind: 'lapsed', checkedAt: TUESDAY, busy: [] };
 const lookAhead = (choices: Partial<Preferences>, calendar: CalendarStatus) => {
   const clock = { now: new Date(TUESDAY), timeZone: 'Europe/London' };
   const circumstances = { calendar, preferences: preferences.parse(choices), clock };
-  return { full: listFullDays(circumstances), free: countFreeDays(circumstances) };
+  const { knowledge, openDays } = findWeekRoom(circumstances, []);
+  const free = knowledge === 'calendar' ? openDays.length : undefined;
+  return { full: listFullDays(circumstances), free };
 };
 
 describe('the days ahead', () => {

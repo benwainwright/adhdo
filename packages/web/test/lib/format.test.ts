@@ -1,5 +1,11 @@
 import { expect, it } from 'bun:test';
-import { formatDay, formatList, formatLongDay, formatMinutes } from '#src/lib/format.ts';
+import {
+  formatDay,
+  formatList,
+  formatLongDay,
+  formatMinutes,
+  formatWeekday,
+} from '#src/lib/format.ts';
 
 it('writes a list', () => {
   expect(formatList(['Bins', 'Shed', 'Letter'])).toBe('Bins, Shed and Letter');
@@ -8,6 +14,7 @@ it('writes a list', () => {
 it('writes a day', () => {
   expect(formatDay('2027-01-04')).toBe('Mon 4 Jan');
   expect(formatLongDay('2027-01-04')).toBe('Monday 4 January');
+  expect(formatWeekday('2027-01-04')).toBe('Monday');
 });
 
 it.each([

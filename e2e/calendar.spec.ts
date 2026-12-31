@@ -25,9 +25,16 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('button', { name: 'I’d like to do something' })).toBeVisible();
     await expectAccessible(page);
     await visit(page, 'Week');
-    const calendar = page.getByRole('region', { name: 'Your calendar' });
-    await expect(calendar.getByText('Visiting family')).toBeVisible();
+    const room = page.getByRole('region', { name: 'Room this week' });
+    await expect(room.getByText('Visiting family')).toBeVisible();
     await expectAccessible(page);
+    await visit(page, 'Settings');
+    await page.getByLabel('Evenings to keep free each week').selectOption('None');
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+    await visit(page, 'Week');
+    await expect(room.getByText('Visiting family')).toBeVisible();
+    await expect(room.getByText(/kept free for you/)).toHaveCount(0);
     await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Disconnect your calendar' }).click();
     await expect(page.getByRole('dialog', { name: 'Disconnect your calendar?' })).toBeVisible();

@@ -63,6 +63,7 @@ async function changeEverything(callTool: CallTool) {
     await callTool('list_finished_tasks'),
     await callTool('get_weekly_plan'),
     await callTool('get_energy'),
+    await callTool('list_energy'),
   ];
 }
 

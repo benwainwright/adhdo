@@ -33,7 +33,7 @@ function PlannerReasons({ planner }: PlannerChoicesProperties) {
   return (
     <>
       {lastWeek !== '' && <p>{lastWeek}</p>}
-      {isSmallToFit && <p>Kept small, to fit the free time you have up to Sunday.</p>}
+      {isSmallToFit && <p>Kept small, to fit the room you have this week.</p>}
       {chosen.length === 0 && <p>Nothing planned. An empty week is fine too.</p>}
       {isTooMuch && <p>This is more than the week seems to have room for. What could wait?</p>}
       {waitingCount > 0 && <p>{describeWaiting(waitingCount)}</p>}

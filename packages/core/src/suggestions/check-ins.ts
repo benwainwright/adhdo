@@ -15,4 +15,6 @@ export const newCheckIn = z.object({
 export type NewCheckIn = z.infer<typeof newCheckIn>;
 export type Energy = NewCheckIn['energy'];
 
+export const recentCheckIns = z.object({ checkIns: z.array(newCheckIn) });
+
 export const latestCheckIn = z.object({ checkIn: newCheckIn.nullable() });

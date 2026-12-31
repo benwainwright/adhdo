@@ -117,9 +117,12 @@ export {
   ENERGIES,
   latestCheckIn,
   newCheckIn,
+  recentCheckIns,
   type Energy,
   type NewCheckIn,
 } from './suggestions/check-ins.ts';
+
+export { listTiringWeekdays } from './suggestions/energy-pattern.ts';
 
 export {
   findCurrentPlan,
@@ -184,11 +187,13 @@ export {
 
 export {
   CALENDAR_DAYS,
-  countFreeDays,
   describeAvailability,
+  isLongDay,
   listFullDays,
   type Availability,
 } from './calendar/availability.ts';
+
+export { findWeekRoom, type WeekRoom } from './calendar/week-room.ts';
 
 export {
   account,

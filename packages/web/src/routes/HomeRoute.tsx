@@ -27,6 +27,7 @@ export function HomeRoute({ session, welcome, inboxCount }: HomeRouteProperties)
       welcome={welcome}
       availability={freeTime.availability}
       commitments={freeTime.today}
+      isLongDay={freeTime.isLongDay}
       inboxCount={inboxCount}
     />
   );

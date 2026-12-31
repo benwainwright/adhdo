@@ -21,15 +21,18 @@ interface RoomOptions {
   readonly today: string;
   readonly mode: Parameters<typeof findMenuSize>[0];
   readonly minutes: number | null;
+  readonly isWornOut: boolean;
 }
 
-export function findRoom({ memory, data, today, mode, minutes }: RoomOptions) {
+export function findRoom(options: RoomOptions) {
+  const { memory, data, today, mode, minutes, isWornOut } = options;
   const stillToDo = listStillToDo(data, today);
   const finished = memory.finished.filter(({ id }) => !stillToDo.has(id));
   const hasFinished = finished.length > 0;
+  const size = isWornOut ? 1 : findMenuSize(mode);
   return {
     hasFinished,
-    most: hasFinished ? memory.size - finished.length : findMenuSize(mode),
+    most: hasFinished ? memory.size - finished.length : size,
     minutes: minutes === null ? null : Math.max(minutes - addMinutes(finished), 0),
   };
 }

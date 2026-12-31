@@ -6,6 +6,7 @@ import { MOST_ACTIVE_PROJECTS } from './work/projects.ts';
 export const HIGHEST_PROJECT_LIMIT = 9;
 export const LONGEST_ABSENCE = 60;
 const SHORTEST_ABSENCE = 3;
+const USUAL_EVENINGS_OFF = 2;
 
 const weekday = z.enum(WEEKDAYS).nullable();
 
@@ -27,6 +28,7 @@ export const preferences = z.object({
   quietUntil: localTime.default('08:30'),
   deadlinesIgnoreQuiet: z.boolean().default(false),
   restDays: z.array(z.enum(WEEKDAYS)).max(WEEKDAYS.length).default([]),
+  eveningsOff: z.int().min(0).max(WEEKDAYS.length).default(USUAL_EVENINGS_OFF),
   eveningFrom: localTime.default('18:00'),
   weekendFrom: localTime.default('10:00'),
   freeUntil: localTime.default('21:30'),

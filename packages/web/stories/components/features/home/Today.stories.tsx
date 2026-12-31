@@ -46,6 +46,14 @@ export const SomeFreeTime: Story = {
     commitments: [DINNER],
   },
 };
+export const LongDay: Story = {
+  args: {
+    state: { kind: 'ready', data: { ...WORK, checkIn: { ...MEDIUM, energy: 'low' } } },
+    availability: { kind: 'free', minutes: 180 },
+    commitments: [DINNER],
+    isLongDay: true,
+  },
+};
 export const CalendarUnknown: Story = {
   args: { state: { kind: 'ready', data: WORK }, availability: { kind: 'unknown' } },
 };

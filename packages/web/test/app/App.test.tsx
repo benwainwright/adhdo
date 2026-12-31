@@ -19,6 +19,7 @@ const SIGNED_IN = {
   'GET /api/tasks': [{ tasks: [{ ...PASSPORT, consideredAt: new Date().toISOString() }] }],
   'GET /api/tasks/finished': [{ tasks: [] }],
   'GET /api/check-ins/latest': [{ checkIn: null }],
+  'GET /api/check-ins/recent': [{ checkIns: [] }],
   'GET /api/plans/latest': [{ plan: null }],
   'GET /api/projects': [{ projects: [SHELVES] }],
   'GET /api/responsibilities': [{ responsibilities: [CLEANING] }],
@@ -124,6 +125,22 @@ it('approves a plan for the week,with a reminder of what is in the inbox', async
   expect(await screen.findByText(/^One thing is waiting to be sorted/)).toBeVisible();
   await press('Save this plan');
   expect(await screen.findByText(/^That’s your week/)).toBeVisible();
+});
+
+it('waits for the calendar before working out a plan', async () => {
+  const { fetch } = stubApi(SIGNED_IN);
+  const answer = fetch.getMockImplementation();
+  const calendar = Promise.withResolvers<undefined>();
+  fetch.mockImplementation(async (input, init) => {
+    await (input.endsWith('/api/calendar') ? calendar.promise : undefined);
+    return answer?.(input, init) ?? Response.error();
+  });
+  render(<App />);
+  await visit('Week');
+  expect(await screen.findByRole('heading', { name: 'Week' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Save this plan' })).toBeNull();
+  calendar.resolve(undefined);
+  expect(await screen.findByRole('button', { name: 'Save this plan' })).toBeVisible();
 });
 
 it('mentions the inbox on Home once something has waited a while', async () => {

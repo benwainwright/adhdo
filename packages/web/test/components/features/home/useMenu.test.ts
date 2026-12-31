@@ -98,6 +98,22 @@ const renderEvening = (minutes: number | null = 15) => {
   return { result, finish, show, listIds: () => result.current.menu.map(({ id }) => id) };
 };
 
+it.each([
+  { energy: 'low' as const, count: 1 },
+  { energy: 'medium' as const, count: 3 },
+])('suggests $count after a long day with $energy energy', ({ energy, count }) => {
+  const { result } = renderHook(() =>
+    useMenu({
+      ...TODAY,
+      answer: { ...MEDIUM, energy },
+      data: { ...EMPTY_WORK, tasks: EVENING.map((task) => ({ ...task, effort: 'low' })) },
+      session: useMenuSession(),
+      isLongDay: true,
+    }),
+  );
+  expect(result.current.menu).toHaveLength(count);
+});
+
 it('leaves a gap where something was finished, until asked for more', () => {
   const { result, finish, show, listIds } = renderEvening();
   expect(listIds()).toEqual(['bins', 'plants', 'unsized']);

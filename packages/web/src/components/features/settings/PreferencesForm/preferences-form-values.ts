@@ -1,7 +1,7 @@
 import { preferences, type Preferences } from '@starter/core';
 
 type DayName = 'weeklyDay' | 'firstMidweekDay' | 'secondMidweekDay' | 'inboxDay';
-type NumberName = 'activeProjects' | 'daysAway';
+type NumberName = 'activeProjects' | 'daysAway' | 'eveningsOff';
 
 export type PreferenceDetails = Omit<Preferences, 'pausedUntil'>;
 
@@ -16,6 +16,7 @@ export const toPreferenceValues = (start: PreferenceDetails): PreferencesFormVal
   ...start,
   activeProjects: String(start.activeProjects),
   daysAway: String(start.daysAway),
+  eveningsOff: String(start.eveningsOff),
   weeklyDay: start.weeklyDay ?? NEVER,
   firstMidweekDay: start.firstMidweekDay ?? NEVER,
   secondMidweekDay: start.secondMidweekDay ?? NEVER,
@@ -31,6 +32,7 @@ export function parsePreferenceValues(
     ...values,
     activeProjects: Number(values.activeProjects),
     daysAway: Number(values.daysAway),
+    eveningsOff: Number(values.eveningsOff),
     weeklyDay: readDay(values.weeklyDay),
     firstMidweekDay: readDay(values.firstMidweekDay),
     secondMidweekDay: readDay(values.secondMidweekDay),

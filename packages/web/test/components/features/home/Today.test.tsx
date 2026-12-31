@@ -60,6 +60,13 @@ it('asks about energy before anything else, even after a break', () => {
   expect(names.slice(0, 3)).toEqual(['Your energy', 'Welcome back', 'Real deadlines']);
 });
 
+it('says that very little is enough on a long day', () => {
+  const availability = { kind: 'free' as const, minutes: 180 };
+  render(<Today {...TODAY} availability={availability} isLongDay />);
+  const calendar = screen.getByRole('region', { name: 'Your calendar' });
+  expect(calendar).toHaveTextContent(/It’s a long day\. One small thing is plenty/);
+});
+
 it('picks a small week for someone coming back', async () => {
   const save = vi.fn(succeed);
   const state = { kind: 'ready' as const, data: WORK };

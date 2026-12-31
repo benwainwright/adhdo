@@ -10,6 +10,7 @@ export interface TodayCalendarProperties {
   readonly availability: Availability;
   readonly commitments: readonly BusyTime[];
   readonly clock: Clock;
+  readonly isLongDay?: boolean | undefined;
 }
 
 function describeFreeTime(minutes: number) {
@@ -17,7 +18,8 @@ function describeFreeTime(minutes: number) {
   return `Around ${formatMinutes(rounded)} looks free.`;
 }
 
-export function TodayCalendar({ availability, commitments, clock }: TodayCalendarProperties) {
+export function TodayCalendar(properties: TodayCalendarProperties) {
+  const { availability, commitments, clock, isLongDay } = properties;
   if (availability.kind === 'unknown') {
     return (
       <Part isFramed name={NAME}>
@@ -29,6 +31,9 @@ export function TodayCalendar({ availability, commitments, clock }: TodayCalenda
   return isFree || commitments.length > 0 ? (
     <Part isFramed name={NAME}>
       {isFree && <p>{describeFreeTime(availability.minutes)}</p>}
+      {isLongDay === true && (
+        <p>It’s a long day. One small thing is plenty, and nothing at all is fine too.</p>
+      )}
       <Commitments commitments={commitments} clock={clock} />
     </Part>
   ) : null;

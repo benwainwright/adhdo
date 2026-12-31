@@ -1,4 +1,4 @@
-import { latestCheckIn, newCheckIn, type NewCheckIn } from '@starter/core';
+import { latestCheckIn, newCheckIn, recentCheckIns, type NewCheckIn } from '@starter/core';
 import { Hono, type Context } from 'hono';
 import { findOwner, type SessionEnvironment } from '#src/accounts/authentication.ts';
 import { validateJsonBody, type JsonContext } from '#src/app/json-body.ts';
@@ -9,6 +9,12 @@ const findLatestWith = (withData: WithAppData) =>
   withData({ read: ['checkIns'] }, async ({ checkIns }, context: Context<SessionEnvironment>) => {
     const checkIn = await checkIns.findLatest(findOwner(context));
     return context.json(latestCheckIn.parse({ checkIn }), HttpStatus.Ok);
+  });
+
+const listRecentWith = (withData: WithAppData) =>
+  withData({ read: ['checkIns'] }, async ({ checkIns }, context: Context<SessionEnvironment>) => {
+    const recent = await checkIns.listRecent(findOwner(context));
+    return context.json(recentCheckIns.parse({ checkIns: recent }), HttpStatus.Ok);
   });
 
 const createWith = (withData: WithAppData) =>
@@ -25,4 +31,5 @@ const createWith = (withData: WithAppData) =>
 export const createCheckInRoutes = (withData: WithAppData) =>
   new Hono()
     .get('/api/check-ins/latest', findLatestWith(withData))
+    .get('/api/check-ins/recent', listRecentWith(withData))
     .post('/api/check-ins', validateJsonBody(newCheckIn), createWith(withData));

@@ -1,5 +1,6 @@
 import {
   countDeferrals,
+  findObstacle,
   type NewTask,
   type TaskChange,
   type TaskDetails,
@@ -45,10 +46,15 @@ function describeChange(change: TaskChange, { status, deferredUntil }: Row) {
 
 const isFinished = (status: Row['status']) => status === 'completed' || status === 'archived';
 
+const isSameState = (current: Row, next: Pick<Row, 'status' | 'deferredUntil' | 'obstacle'>) =>
+  current.status === next.status &&
+  current.deferredUntil === next.deferredUntil &&
+  current.obstacle === next.obstacle;
+
 function describeUpdate(current: Row, change: TaskChange) {
-  const next = describeChange(change, current);
-  const isSame = current.status === next.status && current.deferredUntil === next.deferredUntil;
-  if (isSame && change.kind !== 'keep') {
+  const obstacle = findObstacle(current.obstacle, change);
+  const next = { ...describeChange(change, current), obstacle };
+  if (isSameState(current, next) && change.kind !== 'keep') {
     return;
   }
   const now = new Date();
@@ -112,7 +118,7 @@ export class TasksRepository extends Repository<typeof tasks> {
     return this.database.transaction(async (transaction) => {
       const [parent] = await transaction
         .update(this.table)
-        .set({ consideredAt: new Date(start), timesDeferred: 0 })
+        .set({ consideredAt: new Date(start), timesDeferred: 0, obstacle: null })
         .where(owned)
         .returning();
       if (!parent) {
@@ -154,6 +160,7 @@ export class TasksRepository extends Repository<typeof tasks> {
         ownerId,
         kind: change.kind,
         deferredUntil: update.deferredUntil,
+        obstacle: update.obstacle,
       });
       return toTask({ ...current, ...update });
     });

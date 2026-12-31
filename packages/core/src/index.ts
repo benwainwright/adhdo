@@ -26,6 +26,7 @@ export { DAYS_AWAY, engagement, isReturning, type Engagement } from './engagemen
 
 export {
   EFFORTS,
+  FIRST_STEP_MINUTES,
   hasMissedDeadline,
   IMPORTANCES,
   LONGEST_ESTIMATE,
@@ -96,6 +97,8 @@ export {
 } from './work/inbox.ts';
 
 export { findDeadlineRisks, findNextStep, isWorthStarting } from './work/deadlines.ts';
+
+export { findObstacle, obstacle, OBSTACLES, type Obstacle } from './work/obstacles.ts';
 
 export { countDeferrals, DEFERRALS_BEFORE_ASKING } from './work/deferrals.ts';
 

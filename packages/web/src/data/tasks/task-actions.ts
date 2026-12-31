@@ -1,10 +1,8 @@
-import type { Task, TaskChange, TaskDetails } from '@starter/core';
+import { FIRST_STEP_MINUTES, type Task, type TaskChange, type TaskDetails } from '@starter/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { client } from '#src/data/client.ts';
 import type { FindId, Outcome, Run } from '#src/data/useCommands.ts';
 import { describeDone, findReverse, updateTask } from './task-changes.ts';
-
-const FIRST_STEP_MINUTES = 10;
 
 interface StepDetails {
   readonly title: string;
@@ -19,7 +17,7 @@ const createUpdate = (run: Run) => {
     run({
       send: () => client.api.tasks[':id'].changes.$post({ param: { id: task.id }, json: change }),
       done: describeDone(task, change),
-      ...(change.kind !== 'keep' && { undo: () => void update(task, findReverse(task)) }),
+      ...(change.kind !== 'keep' && { undo: () => void update(task, findReverse(task, change)) }),
       expect: (cache) => {
         updateOpen(cache, (other) => (other.id === task.id ? updateTask(other, change) : [other]));
       },

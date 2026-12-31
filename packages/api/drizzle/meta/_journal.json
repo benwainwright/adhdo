@@ -120,6 +120,13 @@
       "when": 1798702277792,
       "tag": "0016_drop_unused_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798703295868,
+      "tag": "0017_obstacles_and_week_check_ins",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,10 @@ export const FEATURE_AREAS: FeatureArea[] = [
   { name: 'projects', phrases: ['project'] },
   { name: 'responsibilities', phrases: ['responsibility', 'completion'] },
   { name: 'inbox', phrases: ['inbox', 'capture', 'note'] },
-  { name: 'tasks', phrases: ['task', 'deadline', 'defer', 'backlog', 'stuck', 'second look'] },
+  {
+    name: 'tasks',
+    phrases: ['task', 'deadline', 'defer', 'obstacle', 'backlog', 'stuck', 'second look'],
+  },
   {
     name: 'users',
     phrases: ['user', 'people', 'auth', 'password', 'login', 'account', 'session', 'sign in'],

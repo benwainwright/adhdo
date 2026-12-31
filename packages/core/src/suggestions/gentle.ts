@@ -7,5 +7,8 @@ const LITTLE = { energy: 'low', minutes: null } as const;
 
 export const findGentleSuggestion = (workload: Workload, clock: Clock): Suggestion | undefined =>
   listCandidates(workload, clock).find(
-    (candidate) => candidate.source.kind !== 'project' && isWithinCapacity(candidate, LITTLE),
+    (candidate) =>
+      candidate.source.kind !== 'project' &&
+      candidate.reason !== 'needs-start' &&
+      isWithinCapacity(candidate, LITTLE),
   );

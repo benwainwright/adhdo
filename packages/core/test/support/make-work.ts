@@ -24,6 +24,7 @@ export const makeTask = (id: string, details: Partial<Task> = {}): Task => ({
   status: 'available',
   deferredUntil: null,
   timesDeferred: 0,
+  obstacle: null,
   originalText: null,
   createdAt: CREATED,
   consideredAt: CREATED,

@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { findInstant, findLocalDate, localDate, localTime, type Clock } from '#src/dates.ts';
+import { obstacle } from './obstacles.ts';
 
 export const LONGEST_TITLE = 200;
 export const LONGEST_NOTES = 5000;
 export const LONGEST_ESTIMATE = 1440;
+export const FIRST_STEP_MINUTES = 10;
 
 export const EFFORTS = ['unknown', 'low', 'medium', 'high'] as const;
 export const IMPORTANCES = ['low', 'normal', 'high'] as const;
@@ -57,6 +59,7 @@ export const task = taskFields.extend({
   status: z.enum(TASK_STATUSES),
   deferredUntil: localDate.nullable(),
   timesDeferred: z.int().min(0),
+  obstacle: obstacle.nullable(),
   originalText: z.string().nullable(),
   createdAt: z.iso.datetime(),
   consideredAt: z.iso.datetime(),
@@ -66,13 +69,15 @@ export type Task = z.infer<typeof task>;
 
 export const taskList = z.object({ tasks: z.array(task) });
 
+const learned = obstacle.nullable().optional();
+
 export const taskChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('complete') }),
   z.object({ kind: z.literal('archive') }),
   z.object({ kind: z.literal('wait') }),
-  z.object({ kind: z.literal('reopen') }),
-  z.object({ kind: z.literal('keep') }),
-  z.object({ kind: z.literal('defer'), until: localDate.nullable() }),
+  z.object({ kind: z.literal('reopen'), obstacle: learned }),
+  z.object({ kind: z.literal('keep'), obstacle: learned }),
+  z.object({ kind: z.literal('defer'), until: localDate.nullable(), obstacle: learned }),
 ]);
 export type TaskChange = z.infer<typeof taskChange>;
 

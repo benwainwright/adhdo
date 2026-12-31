@@ -36,6 +36,43 @@ it(
 );
 
 it(
+  'remembers what got in the way, until it is broken down or stops mattering',
+  withAccounts(async ({ cookieFor, database, send }) => {
+    const cookie = await cookieFor(ADMIN);
+    const post = async (path: string, body: unknown) => {
+      const response = await send(`/api/tasks${path}`, { method: 'POST', cookie, body });
+      return task.parse(await response.json());
+    };
+    const change = (body: unknown) => post(`/${MEASURE.id}/changes`, body);
+    const added = await post('', { ...MEASURE, projectId: null });
+    expect(added.obstacle).toBeNull();
+    const until = '2027-02-01';
+    const tired = await change({ kind: 'defer', until, obstacle: 'tiring' });
+    expect(tired.obstacle).toBe('tiring');
+    const corrected = await change({ kind: 'defer', until, obstacle: 'dreaded' });
+    expect(corrected.obstacle).toBe('dreaded');
+    expect(await change({ kind: 'reopen' })).toMatchObject({ obstacle: 'dreaded' });
+    expect(await change({ kind: 'keep', obstacle: 'no-time' })).toMatchObject({
+      obstacle: 'no-time',
+      timesDeferred: 0,
+    });
+    const steps = [{ id: SHELVES.id, title: 'Find the tape measure' }];
+    expect(await post(`/${MEASURE.id}/steps`, { steps })).toMatchObject({ obstacle: null });
+    await change({ kind: 'keep', obstacle: 'unclear' });
+    expect(await change({ kind: 'keep' })).toMatchObject({ obstacle: null });
+    const events = await database.select().from(taskEvents);
+    expect(events.map(({ obstacle }) => obstacle)).toEqual([
+      'tiring',
+      'dreaded',
+      'dreaded',
+      'no-time',
+      'unclear',
+      null,
+    ]);
+  }),
+);
+
+it(
   'knows when a project last moved',
   withAccounts(async ({ cookieFor, database, send }) => {
     const cookie = await cookieFor(ADMIN);

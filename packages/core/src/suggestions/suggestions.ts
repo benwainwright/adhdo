@@ -24,7 +24,11 @@ export type Reason =
   | 'ready'
   | 'interval'
   | 'new'
-  | 'next-step';
+  | 'next-step'
+  | 'needs-start'
+  | 'tiring'
+  | 'no-time'
+  | 'dreaded';
 
 export type SuggestionSource =
   | { readonly kind: 'task'; readonly task: Task }
@@ -43,6 +47,7 @@ export interface Suggestion {
 export interface Candidate extends Suggestion {
   readonly group: 'single' | 'project' | 'upkeep';
   readonly bundle: string;
+  readonly roomMinutes: number;
   readonly score: number;
 }
 

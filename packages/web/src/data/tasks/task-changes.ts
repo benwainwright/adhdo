@@ -1,7 +1,28 @@
-import { countDeferrals, type Task, type TaskChange } from '@starter/core';
+import {
+  countDeferrals,
+  findObstacle,
+  type Obstacle,
+  type Task,
+  type TaskChange,
+} from '@starter/core';
 import { formatDay } from '#src/lib/format.ts';
 
-export function describeDone({ status }: Task, change: TaskChange) {
+const KEPT = 'Good to know. It’s back among your suggestions.';
+
+const LEARNED = new Map<Obstacle, string>([
+  ['tiring', 'Good to know. It’ll come up when you have more energy.'],
+  ['no-time', 'Good to know. It’ll come up when you have a good while free.'],
+  ['dreaded', 'That’s common. It’ll come up on its own, when you have some energy for it.'],
+]);
+
+function describeKept({ status }: Task, obstacle: Obstacle | null) {
+  if (status === 'waiting') {
+    return 'No rush. It’ll come up again in a couple of weeks.';
+  }
+  return (obstacle === null ? undefined : LEARNED.get(obstacle)) ?? KEPT;
+}
+
+export function describeDone(task: Task, change: TaskChange) {
   switch (change.kind) {
     case 'complete': {
       return 'Done. Nice one.';
@@ -16,9 +37,7 @@ export function describeDone({ status }: Task, change: TaskChange) {
       return 'Back in your tasks.';
     }
     case 'keep': {
-      return status === 'waiting'
-        ? 'No rush. It’ll come up again in a couple of weeks.'
-        : 'Good to know. It’s back among your suggestions.';
+      return describeKept(task, change.obstacle ?? null);
     }
     case 'defer': {
       return change.until === null
@@ -28,7 +47,8 @@ export function describeDone({ status }: Task, change: TaskChange) {
   }
 }
 
-export function findReverse({ status, deferredUntil }: Task): TaskChange {
+export function findReverse(task: Task, change: TaskChange): TaskChange {
+  const { status, deferredUntil, obstacle } = task;
   if (status === 'completed') {
     return { kind: 'complete' };
   }
@@ -38,7 +58,10 @@ export function findReverse({ status, deferredUntil }: Task): TaskChange {
   if (status === 'waiting') {
     return { kind: 'wait' };
   }
-  return deferredUntil === null ? { kind: 'reopen' } : { kind: 'defer', until: deferredUntil };
+  const forget = 'obstacle' in change && { obstacle };
+  return deferredUntil === null
+    ? { kind: 'reopen', ...forget }
+    : { kind: 'defer', until: deferredUntil, ...forget };
 }
 
 export function updateTask(task: Task, change: TaskChange): Task[] {
@@ -48,6 +71,7 @@ export function updateTask(task: Task, change: TaskChange): Task[] {
   const considered = {
     ...task,
     timesDeferred: countDeferrals(task, change),
+    obstacle: findObstacle(task.obstacle, change),
     consideredAt: new Date().toISOString(),
   };
   if (change.kind === 'keep') {

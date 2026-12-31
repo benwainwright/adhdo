@@ -14,6 +14,10 @@ const REASON_TEXT = new Map<Reason, string>([
   ['interval', 'Worth doing again about now'],
   ['new', 'Worth doing at some point'],
   ['next-step', 'What’s the next small step?'],
+  ['needs-start', 'This felt too much whole, so just find a first step'],
+  ['tiring', 'This takes it out of you, and you have some energy now'],
+  ['no-time', 'This needs a good while, and you have one now'],
+  ['dreaded', 'You’ve been dreading this. It’s the only one like it here'],
 ]);
 
 const describeReason = ({ reason, source }: Suggestion, clock: Clock) =>

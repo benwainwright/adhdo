@@ -44,6 +44,12 @@ const CASES: { task: Task; change: TaskChange; notice: RegExp; reverse: TaskChan
     reverse: { kind: 'reopen' },
   },
   {
+    task: PASSPORT,
+    change: { kind: 'defer', until: '2027-01-11', obstacle: 'tiring' },
+    notice: /back on Mon 11 Jan/,
+    reverse: { kind: 'reopen', obstacle: null },
+  },
+  {
     task: GARDEN,
     change: { kind: 'defer', until: null },
     notice: /^Back/,
@@ -85,6 +91,19 @@ it('keeps a task that still matters, with nothing to undo', async () => {
   expect(readSent(api, 'POST')).toEqual([{ kind: 'keep' }]);
   expect(result.current.notice.text).toMatch(/\S/);
   expect(result.current.notice.undo).toBeUndefined();
+});
+
+it.each([
+  { obstacle: 'tiring', text: /more energy/ },
+  { obstacle: 'no-time', text: /good while free/ },
+  { obstacle: 'dreaded', text: /on its own/ },
+  { obstacle: 'unclear', text: /back among your suggestions/ },
+] as const)('says when something will come up that is $obstacle', async ({ obstacle, text }) => {
+  const { result } = await renderTasks({
+    [`POST /api/tasks/${PASSPORT.id}/changes`]: [PASSPORT],
+  });
+  await act(() => result.current.actions.update(PASSPORT, { kind: 'keep', obstacle }));
+  expect(result.current.notice.text).toMatch(text);
 });
 
 it('goes on waiting without calling it a suggestion', async () => {

@@ -12,7 +12,7 @@ interface SuggestionCardProperties extends Omit<SuggestionControls, 'about'> {
 }
 
 export function SuggestionCard({ suggestion, clock, ...controls }: SuggestionCardProperties) {
-  const { title, source } = suggestion;
+  const { title, source, reason } = suggestion;
   const about = (
     <>
       <h3>{title}</h3>
@@ -21,7 +21,8 @@ export function SuggestionCard({ suggestion, clock, ...controls }: SuggestionCar
   );
   switch (source.kind) {
     case 'task': {
-      return <TaskSuggestion {...controls} about={about} task={source.task} />;
+      const start = { task: source.task, needsStart: reason === 'needs-start' };
+      return <TaskSuggestion {...controls} {...start} about={about} />;
     }
     case 'responsibility': {
       const { responsibility } = source;

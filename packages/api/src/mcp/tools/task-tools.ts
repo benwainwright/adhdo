@@ -30,7 +30,7 @@ export const TASK_TOOLS: readonly Tool[] = [
     name: 'change_task',
     title: 'Finish, defer or let go of a task',
     description:
-      'complete it, archive it (let it go), mark it as wait (waiting on someone), reopen it, defer it until a date (or null for someday), or keep it when asked whether it still matters.',
+      'complete it, archive it (let it go), mark it as wait (waiting on someone), reopen it, defer it until a date (or null for someday), or keep it when asked whether it still matters. When someone says what got in the way, add it as the obstacle (too-big, unclear, tiring, no-time or dreaded), which decides when the task is suggested next.',
     input: z.object({ id, change: taskChange }),
     toRequest: ({ change, ...given }) => ({
       method: 'POST',

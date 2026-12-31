@@ -4,6 +4,7 @@ import { isMissingStep, type Project } from '#src/work/projects.ts';
 import { findNextDate, isOpportunity, type Responsibility } from '#src/work/responsibilities.ts';
 import { isPutOffTask } from '#src/work/stuck.ts';
 import type { Task } from '#src/work/tasks.ts';
+import { findDemands, isNeedingStart, listObstacleFactors } from './demands.ts';
 import { describeSituation, isPlanned, isReady, type Situation } from './situation.ts';
 import { summariseFactors, type Candidate, type Factor, type Workload } from './suggestions.ts';
 
@@ -76,22 +77,26 @@ function listFactors(task: Task, situation: Situation): Factor[] {
   return [
     ...earned.filter(([isEarned]) => isEarned).map(([, factor]) => factor),
     ...listProjectFactors(projects.find(({ id }) => id === task.projectId)),
+    ...listObstacleFactors(task),
     { reason: 'age', points: findAgePoints(task, clock) },
   ];
 }
 
+const findBundle = ({ id, projectId, parentId, obstacle }: Task) =>
+  obstacle === 'dreaded' ? obstacle : (projectId ?? parentId ?? id);
+
 const describeTaskCandidate = (task: Task, situation: Situation): Candidate => ({
   id: task.id,
   title: task.title,
-  effort: task.effort,
-  estimateMinutes: task.estimateMinutes,
+  ...findDemands(task),
   source: { kind: 'task', task },
   group: task.projectId === null && task.parentId === null ? 'single' : 'project',
-  bundle: task.projectId ?? task.parentId ?? task.id,
+  bundle: findBundle(task),
   ...summariseFactors(
     { reason: 'ready', points: task.importance === 'low' ? NICE_TO_DO_POINTS : 0 },
     listFactors(task, situation),
   ),
+  ...(isNeedingStart(task) && { reason: 'needs-start' }),
 });
 
 function findNeglect(responsibility: Responsibility, today: string): Factor {
@@ -113,6 +118,7 @@ function describeResponsibilityCandidate(
     title,
     effort,
     estimateMinutes,
+    roomMinutes: estimateMinutes ?? 0,
     source: { kind: 'responsibility', responsibility },
     group: 'upkeep',
     bundle: id,
@@ -128,6 +134,7 @@ const describeProjectCandidate = (project: Project, situation: Situation): Candi
   title: project.title,
   effort: 'low',
   estimateMinutes: NEXT_STEP_MINUTES,
+  roomMinutes: NEXT_STEP_MINUTES,
   source: { kind: 'project', project },
   group: 'project',
   bundle: project.id,

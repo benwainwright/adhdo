@@ -1,4 +1,4 @@
-import type { Task, TaskChange, TaskDetails } from '@starter/core';
+import type { Obstacle, Task, TaskChange, TaskDetails } from '@starter/core';
 import { useKnownProjects } from '#src/data/projects/known-projects.ts';
 import type { Outcome } from '#src/data/useCommands.ts';
 import { usePanels } from '#src/hooks/usePanels.ts';
@@ -36,8 +36,8 @@ export function useTaskCard(task: Task, actions: TaskActions) {
     finish: () => {
       run({ kind: 'complete' });
     },
-    delay: (until: string) => {
-      run({ kind: 'defer', until });
+    delay: (until: string, obstacle?: Obstacle | null) => {
+      run({ kind: 'defer', until, ...(obstacle !== undefined && { obstacle }) });
     },
     save: (details: TaskDetails) => leaveOnceSaved(actions.save(task, details)),
     split: (titles: readonly string[]) => leaveOnceSaved(actions.split(task, titles)),

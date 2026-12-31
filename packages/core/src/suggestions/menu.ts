@@ -23,11 +23,11 @@ const findLimit = ({ energy, minutes, freeMinutes = Infinity }: Capacity) =>
   Math.min(minutes ?? (energy === 'low' ? LOW_ENERGY_MINUTES : Infinity), freeMinutes);
 
 export const isWithinCapacity = (
-  { effort, estimateMinutes }: Pick<Candidate, 'effort' | 'estimateMinutes'>,
+  { effort, roomMinutes }: Pick<Candidate, 'effort' | 'roomMinutes'>,
   capacity: Capacity,
 ) =>
   LEVELS.indexOf(effort) <= ENERGY_LEVELS.indexOf(capacity.energy) &&
-  (estimateMinutes ?? 0) <= findLimit(capacity);
+  roomMinutes <= findLimit(capacity);
 
 const findMenuScore = ({ score, effort }: Candidate) => score + (EFFORT_POINTS.get(effort) ?? 0);
 

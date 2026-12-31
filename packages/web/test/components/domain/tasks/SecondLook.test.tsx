@@ -61,9 +61,20 @@ it('asks what is in the way of something put off, and helps with each answer', a
   fireEvent.change(first, { target: { value: 'Find the ladder' } });
   await press('Save step');
   expect(tasks.start).toHaveBeenLastCalledWith(LOFT, 'Find the ladder');
-  await press('Wrong time: Clear the loft');
+  await press('Do later: Clear the loft');
+  const reason = screen.getByLabelText('What’s getting in the way? (optional)');
+  fireEvent.change(reason, { target: { value: 'unclear' } });
   await press('Tomorrow');
-  expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'defer', until: '2027-01-05' });
+  const delay = { kind: 'defer', until: '2027-01-05', obstacle: 'unclear' };
+  expect(tasks.update).toHaveBeenLastCalledWith(LOFT, delay);
+  for (const [label, obstacle] of [
+    ['Takes too much energy', 'tiring'],
+    ['Needs more time', 'no-time'],
+    ['Dreading it', 'dreaded'],
+  ]) {
+    await press(`${String(label)}: Clear the loft`);
+    expect(tasks.update).toHaveBeenLastCalledWith(LOFT, { kind: 'keep', obstacle });
+  }
   for (const [label, kind] of [
     ['Waiting on someone', 'wait'],
     ['Keep it', 'keep'],

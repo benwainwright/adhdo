@@ -30,6 +30,7 @@ export const PASSPORT: Task = {
   status: 'available',
   deferredUntil: null,
   timesDeferred: 0,
+  obstacle: null,
   originalText: null,
   createdAt: '2026-12-30T12:00:00.000Z',
   consideredAt: '2026-12-30T12:00:00.000Z',

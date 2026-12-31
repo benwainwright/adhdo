@@ -28,7 +28,7 @@ The energy question comes first on the page, below only what a reminder has just
 
 Week shows what moved in the last week and proposes a small plan for the next one, which only counts once someone has changed it to suit them and approved it. The plan shrinks when the calendar leaves few free days. An empty week is allowed, and nothing carries over as debt.
 
-A task that keeps being put off leaves the suggestions and is asked about instead: whether it’s too big, hard to start, waiting on someone or badly timed, with a way forward for each. A task left for six weeks, or a project that hasn’t moved for a month, gets one gentle question: does it still matter? Weekly planning also asks about anything left waiting for two weeks or paused for four, and every plan starts with the real deadlines of that week.
+A task that keeps being put off leaves the suggestions and is asked about instead: whether it’s too big, hard to start, tiring, long, dreaded or waiting on someone. The second time something is put off, there’s an optional question about what’s in the way. The answer changes what happens next: something too big or unclear comes back as a request for a first step, something tiring waits for more energy, something long waits for a free hour, and dreaded things only ever come up one at a time. A task left for six weeks, or a project that hasn’t moved for a month, gets one gentle question: does it still matter? Weekly planning also asks about anything left waiting for two weeks or paused for four, and every plan starts with the real deadlines of that week.
 
 Someone who comes back after a week or more away is welcomed and offered a small week, with nothing to catch up on.
 

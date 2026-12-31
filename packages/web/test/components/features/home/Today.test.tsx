@@ -124,6 +124,15 @@ it('acts on a suggested task', async () => {
   expect(tasks.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
 });
 
+it('asks only for a first step towards what felt too big', async () => {
+  const big = { ...PASSPORT, effort: 'high' as const, obstacle: 'too-big' as const };
+  const { tasks } = renderToday({ tasks: [big], checkIn: { ...MEDIUM, energy: 'low' } });
+  await press('Add a first step: Renew passport');
+  fill('What’s a 10-minute first step?', 'Find the old one');
+  await press('Save step');
+  expect(tasks.start).toHaveBeenCalledWith(big, 'Find the old one');
+});
+
 it('acts on a suggested responsibility', async () => {
   const { responsibilities } = renderToday({ responsibilities: [CLEANING] });
   await press('More: Clean the bathroom');

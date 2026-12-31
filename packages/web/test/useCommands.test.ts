@@ -41,12 +41,12 @@ it.each([
 it('reuses an ID until the same thing has been saved', async () => {
   const { result } = renderCommands();
   const sent: string[] = [];
-  const save = (title: string, ok: boolean) =>
+  const save = (title: string, isAnswered: boolean) =>
     act(() =>
       result.current.run({
         send: (findId) => {
           sent.push(findId({ title }));
-          return Promise.resolve({ ok });
+          return Promise.resolve({ ok: isAnswered });
         },
         done: 'Saved.',
       }),

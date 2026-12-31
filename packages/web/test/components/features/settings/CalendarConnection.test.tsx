@@ -36,6 +36,8 @@ it.each([
   const disconnect = renderCalendar({ checkedAt });
   expect(screen.getByText(text)).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Disconnect your calendar' }));
+  expect(disconnect).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
   expect(disconnect).toHaveBeenCalled();
 });
 

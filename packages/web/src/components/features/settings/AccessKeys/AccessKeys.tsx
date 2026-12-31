@@ -1,5 +1,5 @@
 import type { AccessKey } from '@starter/core';
-import { Button } from '#src/components/core/Button.tsx';
+import { ConfirmButton } from '#src/components/core/ConfirmButton/ConfirmButton.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { Panel } from '#src/components/core/Panel/Panel.tsx';
@@ -26,11 +26,12 @@ function KeyList({ keys, remove }: KeyListProperties) {
             <strong>{key.name}</strong>
             <p>{describeKey(key)}</p>
           </div>
-          <Button
+          <ConfirmButton
             look="bare"
             label="Remove"
             description={`Remove the key for ${key.name}`}
-            onPress={() => {
+            consequence="Anything that uses it will stop working straight away. You can’t undo this."
+            onConfirm={() => {
               remove(key);
             }}
           />

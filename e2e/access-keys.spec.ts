@@ -32,6 +32,10 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('button', { name: 'Delete: book dentist' })).toBeVisible();
     await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Remove the key for My phone' }).click();
+    const question = page.getByRole('dialog', { name: 'Remove the key for My phone?' });
+    await expect(question).toBeVisible();
+    await expectAccessible(page);
+    await question.getByRole('button', { name: 'Remove' }).click();
     await expect(page.getByText(/^Removed the key for My phone/)).toBeVisible();
     const refused = await request.post('/api/inbox', { headers, data: { text: 'too late' } });
     expect(refused.status()).toBe(401);

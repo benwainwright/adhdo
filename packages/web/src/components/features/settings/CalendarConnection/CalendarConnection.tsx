@@ -1,5 +1,5 @@
 import type { CalendarStatus, Clock } from '@starter/core';
-import { Button } from '#src/components/core/Button.tsx';
+import { ConfirmButton } from '#src/components/core/ConfirmButton/ConfirmButton.tsx';
 import { LoadStatus, type Loadable } from '#src/components/core/LoadStatus.tsx';
 import { Notice, type NoticeProperties } from '#src/components/core/Notice/Notice.tsx';
 import { Panel } from '#src/components/core/Panel/Panel.tsx';
@@ -35,11 +35,12 @@ function Connection({ calendar, clock, disconnect }: ConnectionProperties) {
       )}
       {canDisconnect && (
         <div>
-          <Button
+          <ConfirmButton
             look="quiet"
             label="Disconnect"
             description="Disconnect your calendar"
-            onPress={disconnect}
+            consequence="ADHDo will forget what’s in it. You can connect it again whenever you like."
+            onConfirm={disconnect}
           />
         </div>
       )}

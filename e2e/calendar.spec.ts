@@ -30,6 +30,9 @@ for (const width of [390, 1280]) {
     await expectAccessible(page);
     await visit(page, 'Settings');
     await page.getByRole('button', { name: 'Disconnect your calendar' }).click();
+    await expect(page.getByRole('dialog', { name: 'Disconnect your calendar?' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Disconnect', exact: true }).click();
     await expect(page.getByText(/^Disconnected\./)).toBeVisible();
     await visit(page, 'Home');
     await expect(page.getByRole('button', { name: 'Medium', exact: true })).toBeVisible();

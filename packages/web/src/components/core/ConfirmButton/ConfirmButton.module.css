@@ -1,0 +1,14 @@
+.question {
+  margin: 0;
+  font-weight: 600;
+}
+
+.consequence {
+  margin: 0;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -20,6 +20,11 @@ it('says what each key can do and when it was used, and removes one', async () =
   ).toBeVisible();
   expect(screen.getByText(/^Can see your tasks, projects and plan/)).toBeVisible();
   await press('Remove the key for My phone');
+  expect(screen.getByText(/^Anything that uses it will stop working/)).toBeVisible();
+  await press('Cancel');
+  expect(remove).not.toHaveBeenCalled();
+  await press('Remove the key for My phone');
+  await press('Remove');
   expect(remove).toHaveBeenCalledWith(PHONE_KEY);
 });
 

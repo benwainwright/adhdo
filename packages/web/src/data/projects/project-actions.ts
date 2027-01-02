@@ -75,4 +75,10 @@ export const createProjectActions = (run: Run) => ({
         updateCached(cache, { ...project, ...details });
       },
     }),
+  add: (details: ProjectDetails) =>
+    run({
+      send: (findId) =>
+        client.api.projects.$post({ json: { ...details, id: findId({ project: details }) } }),
+      done: 'Added. What’s the first small step?',
+    }),
 });

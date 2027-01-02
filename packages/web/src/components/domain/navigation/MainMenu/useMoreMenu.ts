@@ -27,6 +27,6 @@ export function useMoreMenu(paths: readonly string[]) {
     };
   }, []);
 
-  const hasCurrent = paths.includes(pathname);
+  const hasCurrent = paths.some((path) => `${pathname}/`.startsWith(`${path}/`));
   return { menu, isOpen, hasCurrent, toggle: switchTo(!isOpen), leave: switchTo(false) };
 }

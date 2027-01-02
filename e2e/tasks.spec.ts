@@ -13,7 +13,10 @@ for (const width of [390, 1280]) {
     await page.getByRole('link', { name: 'Tasks', exact: true }).click();
     await page.getByRole('button', { name: 'New task' }).click();
     await page.getByLabel('Title').fill('File tax return');
-    await page.getByText('More details (optional)').click();
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'Advanced' }).click();
+    await expect(page.getByRole('heading', { name: 'New task', level: 1 })).toBeVisible();
+    await expect(page.getByLabel('Title')).toHaveValue('File tax return');
     await page.getByLabel('Deadline date').fill('2020-01-31');
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Save task' }).click();
@@ -21,7 +24,7 @@ for (const width of [390, 1280]) {
 
     await page.getByRole('button', { name: 'New task' }).click();
     await page.getByLabel('Title').fill('Renew passport');
-    await page.getByText('More details (optional)').click();
+    await page.getByRole('link', { name: 'Advanced' }).click();
     await page.getByLabel('Until').fill('2020-01-31');
     await page.getByRole('button', { name: 'Save task' }).click();
     const passport = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
@@ -32,6 +35,15 @@ for (const width of [390, 1280]) {
       'opacity',
       '0',
     );
+    await chooseFromMenu(page, 'Renew passport', 'Edit');
+    await page.getByRole('link', { name: 'Advanced' }).click();
+    await expect(page.getByRole('heading', { name: 'Edit task', level: 1 })).toBeVisible();
+    await expect(page.getByLabel('Until')).toHaveValue('2020-01-31');
+    await page.getByLabel('Minutes it might take').fill('20');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
+    await expect(passport).toContainText('20 min');
+
     const actions = await openMenu(page, 'Renew passport');
     await expectAccessible(page);
     await actions.getByRole('menuitem', { name: 'Do later' }).click();

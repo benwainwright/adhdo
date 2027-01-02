@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Mode } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
+import { MemoryRouter } from 'react-router';
 import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
 import { CLEANING, CLOCK, MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
@@ -48,7 +49,9 @@ it('acts on a planned task that’s still to do', async () => {
   const update = vi.fn(() => Promise.resolve('saved' as const));
   const taskActions = { ...TODAY.actions.tasks, save, update };
   const data = { ...WEEK, plan: PLAN };
-  render(<WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} taskActions={taskActions} />);
+  render(<WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} taskActions={taskActions} />, {
+    wrapper: MemoryRouter,
+  });
   expect(screen.queryByRole('button', { name: /Post the letter$/ })).toBeNull();
   await press('Done: Renew passport');
   expect(update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });

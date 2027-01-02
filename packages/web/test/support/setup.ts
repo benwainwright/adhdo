@@ -19,7 +19,10 @@ function createResizeObserver(): ResizeObserver {
   return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
 }
 
-Object.defineProperty(globalThis, 'ResizeObserver', { value: createResizeObserver });
+Object.defineProperties(globalThis, {
+  ResizeObserver: { value: createResizeObserver },
+  scrollTo: { value: vi.fn(), configurable: true, writable: true },
+});
 
 expect.extend(matchers);
 afterEach(() => {

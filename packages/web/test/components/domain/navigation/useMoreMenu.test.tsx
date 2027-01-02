@@ -56,5 +56,6 @@ it('closes when something outside it is pressed', () => {
 
 it('knows when the current page is behind it', () => {
   expect(renderMenu('/projects').result.current.hasCurrent).toBe(true);
+  expect(renderMenu('/projects/new').result.current.hasCurrent).toBe(true);
   expect(renderMenu('/tasks').result.current.hasCurrent).toBe(false);
 });

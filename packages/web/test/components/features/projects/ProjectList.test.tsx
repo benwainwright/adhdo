@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
+import { MemoryRouter } from 'react-router';
 import { ProjectList } from '#src/components/features/projects/ProjectList/ProjectList.tsx';
 import { CLOCK, MEASURE, SHELVES, SPANISH } from '#stories/sample-data.ts';
 import { chooseFromMenu } from '#test/support/choose-from-menu.ts';
@@ -19,7 +20,7 @@ const renderList = (project = SHELVES) => {
   const add = vi.fn(succeed);
   const state = { kind: 'ready', data: { projects: [project], tasks: [MEASURE] } } as const;
   const shared = { clock: CLOCK, notice: { text: '' }, mostActive: 3, retry: vi.fn() };
-  render(<ProjectList {...shared} {...{ state, actions, add }} />);
+  render(<ProjectList {...shared} {...{ state, actions, add }} />, { wrapper: MemoryRouter });
   return { actions, add };
 };
 
@@ -27,18 +28,17 @@ const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
 };
 
-const fill = (label: string, value: string) => {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const fillTitle = (value: string) => {
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value } });
 };
 
 it('adds a project', async () => {
   const { add } = renderList();
   await press('New project');
-  fill('Title', 'Plan a trip');
-  fill('What it will look like when it’s done (optional)', 'Tickets booked');
-  fill('How much it matters', 'high');
+  fillTitle('Plan a trip');
+  expect(screen.getByRole('link', { name: 'Advanced' })).toHaveAttribute('href', '/projects/new');
   await press('Save project');
-  const details = { title: 'Plan a trip', outcome: 'Tickets booked', importance: 'high' };
+  const details = { title: 'Plan a trip', outcome: '', importance: 'normal' };
   expect(add).toHaveBeenCalledWith(details);
 });
 
@@ -47,7 +47,7 @@ it('adds a step to the project it is under, and finishes one', async () => {
   await press('Done: Measure the alcove');
   expect(actions.steps.update).toHaveBeenCalledWith(MEASURE, { kind: 'complete' });
   await press('Add a step: Build shelves');
-  fill('Title', 'Buy brackets');
+  fillTitle('Buy brackets');
   await press('Save step');
   expect(actions.steps.add).toHaveBeenCalledWith(
     expect.objectContaining({ title: 'Buy brackets', projectId: SHELVES.id }),
@@ -72,7 +72,7 @@ it('puts off a step', async () => {
 it('edits a step', async () => {
   const { actions } = renderList();
   await chooseFromMenu('Measure the alcove', 'Edit');
-  fill('Title', 'Measure both alcoves');
+  fillTitle('Measure both alcoves');
   await press('Save step');
   expect(actions.steps.save).toHaveBeenCalledWith(
     MEASURE,
@@ -104,7 +104,9 @@ it.each([
 it('edits a project', async () => {
   const { actions } = renderList();
   await chooseFromMenu('Build shelves', 'Edit');
-  fill('Title', 'Build more shelves');
+  const advanced = screen.getByRole('link', { name: 'Advanced' });
+  expect(advanced).toHaveAttribute('href', `/projects/${SHELVES.id}`);
+  fillTitle('Build more shelves');
   await press('Save');
   expect(actions.save).toHaveBeenCalledWith(
     SHELVES,

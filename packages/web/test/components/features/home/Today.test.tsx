@@ -31,7 +31,7 @@ const renderToday = (data: Partial<TodayData>) => {
   const { projects, plans } = TODAY.actions;
   const actions = { tasks, projects, plans, responsibilities, answer: vi.fn(succeed) };
   const state = { kind: 'ready' as const, data: { ...NOTHING, ...data } };
-  render(<Today {...TODAY} state={state} session={session} actions={actions} />);
+  render(<Today {...TODAY} {...{ state, session, actions }} />, { wrapper: MemoryRouter });
   return { ...actions, session };
 };
 

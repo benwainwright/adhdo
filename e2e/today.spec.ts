@@ -19,7 +19,7 @@ const addTask = async (page: Page, { title, ...details }: Example) => {
   const { energy = 'unknown', importance = 'normal', deadline = '', minutes = '' } = details;
   await page.getByRole('button', { name: 'New task' }).click();
   await page.getByLabel('Title').fill(title);
-  await page.getByText('More details (optional)').click();
+  await page.getByRole('link', { name: 'Advanced' }).click();
   await page.getByLabel('Minutes it might take').fill(minutes);
   await page.getByLabel('Energy it needs').selectOption(energy);
   await page.getByLabel('How much it matters').selectOption(importance);

@@ -179,7 +179,7 @@ it('turns something from the inbox into a task', async () => {
   render(<App />);
   await visit('Inbox');
   await chooseFromMenu('book dentist', 'Make it a task with details');
-  const form = screen.getByRole('form', { name: 'Make a task from book dentist' });
+  const form = screen.getByRole('form', { name: 'New task' });
   expect(within(form).getByLabelText('Title')).toHaveValue('book dentist');
   api.answer('GET /api/inbox', [{ items: [] }]);
   await press('Save task');
@@ -204,6 +204,53 @@ it.each([
   }
   await press(`Save ${kind}`);
   expect(await screen.findByText(notice)).toBeVisible();
+});
+
+it.each([
+  { list: 'Tasks', add: 'New task', save: 'Save task', request: 'POST /api/tasks' },
+  { list: 'Projects', add: 'New project', save: 'Save project', request: 'POST /api/projects' },
+])('carries a title to the page for a $add', async ({ list, add, save, request }) => {
+  const { fetch } = stubApi({ ...SIGNED_IN, [request]: [{}, 201] });
+  render(<App />);
+  await visit(list);
+  await press(add);
+  await userEvent.type(screen.getByLabelText('Title'), 'Plan a trip');
+  await visit('Advanced');
+  expect(screen.getByRole('heading', { name: add })).toBeVisible();
+  expect(screen.getByLabelText('Title')).toHaveValue('Plan a trip');
+  await userEvent.selectOptions(screen.getByLabelText('How much it matters'), 'high');
+  await press(save);
+  expect(await screen.findByRole('heading', { name: list })).toBeVisible();
+  const sent = fetch.mock.calls.find(([, init]) => init?.method === 'POST')?.[1]?.body;
+  const details = { title: 'Plan a trip', importance: 'high' };
+  expect(await new Response(sent).json()).toMatchObject(details);
+});
+
+it.each([
+  { list: 'Tasks', item: PASSPORT, heading: 'Edit task' },
+  { list: 'Projects', item: SHELVES, heading: 'Edit project' },
+])('changes everything about one of $list on a page of its own', async (example) => {
+  const { list, item, heading } = example;
+  const path = `/${list.toLowerCase()}/${item.id}`;
+  stubApi({ ...SIGNED_IN, [`PUT /api${path}`]: [{}] });
+  render(<App />);
+  await visit(list);
+  await chooseFromMenu(item.title, 'Edit');
+  await visit('Advanced');
+  expect(location.pathname).toBe(path);
+  expect(screen.getByRole('heading', { name: heading })).toBeVisible();
+  await press('Save');
+  expect(await screen.findByText('Saved.')).toBeVisible();
+  expect(await screen.findByRole('heading', { name: list })).toBeVisible();
+});
+
+it.each(['tasks', 'projects'])('says when something has gone from %s', async (list) => {
+  history.replaceState(null, '', `/${list}/${DENTIST.id}`);
+  stubApi(SIGNED_IN);
+  render(<App />);
+  expect(await screen.findByText(/isn’t here any more\.$/)).toBeVisible();
+  await press('Back');
+  expect(location.pathname).toBe(`/${list}`);
 });
 
 it('shows projects and responsibilities, and recovers when they can’t be loaded', async () => {

@@ -22,6 +22,13 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('Now a project.')).toBeVisible();
 
     await visit(page, 'Projects');
+    await chooseFromMenu(page, 'build shelves', 'Edit');
+    await page.getByRole('link', { name: 'Advanced' }).click();
+    await expect(page.getByRole('heading', { name: 'Edit project', level: 1 })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel(/^What it will look like/).fill('Books off the floor');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Books off the floor')).toBeVisible();
     await expect(page.getByText('What’s the next small step?')).toBeVisible();
     await page.getByRole('button', { name: 'Add a step: build shelves' }).click();
     await page.getByLabel('Title').fill('Measure the alcove');

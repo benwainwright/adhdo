@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Workload } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
+import { MemoryRouter } from 'react-router';
 import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
 import { CLOCK, LOFT, NOVEL, PLUMBER, SPANISH } from '#stories/sample-data.ts';
 import { TODAY } from '#stories/sample-today.ts';
@@ -20,7 +21,9 @@ const renderLook = (data: Partial<Workload>) => {
   };
   const projects = { update: vi.fn(succeed) };
   const options = { clock: CLOCK, most: 1, actions: { tasks, projects } };
-  const view = render(<SecondLook {...options} data={{ ...NOTHING, ...data }} />);
+  const view = render(<SecondLook {...options} data={{ ...NOTHING, ...data }} />, {
+    wrapper: MemoryRouter,
+  });
   const showNext = (next: Partial<Workload>) => {
     view.rerender(<SecondLook {...options} data={{ ...NOTHING, ...next }} />);
   };
@@ -43,7 +46,9 @@ it.each([
   async ({ task }) => {
     const actions = { ...TODAY.actions, tasks: { ...TODAY.actions.tasks, save: vi.fn(succeed) } };
     const data = { ...NOTHING, tasks: [task] };
-    render(<SecondLook {...{ data, actions }} clock={CLOCK} most={1} includesAside />);
+    render(<SecondLook {...{ data, actions }} clock={CLOCK} most={1} includesAside />, {
+      wrapper: MemoryRouter,
+    });
     await openMenu(task.title);
     for (const label of [
       'Done',

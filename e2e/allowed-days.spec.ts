@@ -18,7 +18,7 @@ function findNextSaturday() {
 const startTask = async (page: Page, title: string) => {
   await page.getByRole('button', { name: 'New task' }).click();
   await page.getByLabel('Title').fill(title);
-  await page.getByText('More details (optional)').click();
+  await page.getByRole('link', { name: 'Advanced' }).click();
 };
 
 const saveTask = async (page: Page, title: string) => {

@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
+import { MemoryRouter } from 'react-router';
 import { TaskCard } from '#src/components/domain/tasks/TaskCard/TaskCard.tsx';
-import { CLOCK, GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
+import { CLOCK, GARDEN, PASSPORT, PLUMBER, TAX } from '#stories/sample-data.ts';
 import { chooseFromMenu } from '#test/support/choose-from-menu.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
@@ -14,7 +16,9 @@ const renderCard = (task = PASSPORT) => {
     split: vi.fn(succeed),
     start: vi.fn(succeed),
   };
-  render(<TaskCard task={task} parent={GARDEN} clock={CLOCK} actions={actions} />);
+  render(<TaskCard task={task} parent={GARDEN} clock={CLOCK} actions={actions} />, {
+    wrapper: MemoryRouter,
+  });
   return actions;
 };
 
@@ -66,39 +70,14 @@ it('breaks a task down', async () => {
   expect(split).toHaveBeenCalledWith(PASSPORT, ['Find the form', 'Print it']);
 });
 
-it('edits every detail', async () => {
-  const { save } = renderCard();
-  await chooseFromMenu('Renew passport', 'Edit');
-  const values = {
-    Title: 'Renew both passports',
-    Notes: 'Photos are in the drawer',
-    'Minutes it might take': '45',
-    'Energy it needs': 'medium',
-    'How much it matters': 'high',
-    'Deadline date': '2027-02-01',
-    'Deadline time': '17:00',
-    'Not before': '2027-01-05',
-    Until: '2027-01-09',
-    'Suggest it on': 'chosen',
-  };
-  for (const [label, value] of Object.entries(values)) {
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  }
-  for (const name of ['Thursday', 'Monday', 'Friday', 'Friday']) {
-    await userEvent.click(screen.getByRole('checkbox', { name }));
-  }
+it('edits the title, and links to everything else', async () => {
+  const { save } = renderCard(TAX);
+  await chooseFromMenu(TAX.title, 'Edit');
+  expect(screen.queryByLabelText('Deadline date')).toBeNull();
+  const advanced = screen.getByRole('link', { name: 'Advanced' });
+  expect(advanced).toHaveAttribute('href', `/tasks/${TAX.id}`);
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'File both returns' } });
   await press('Save');
-  expect(save).toHaveBeenCalledWith(PASSPORT, {
-    title: 'Renew both passports',
-    notes: 'Photos are in the drawer',
-    projectId: null,
-    estimateMinutes: 45,
-    effort: 'medium',
-    importance: 'high',
-    dueDate: '2027-02-01',
-    dueTime: '17:00',
-    hopedFrom: '2027-01-05',
-    hopedUntil: '2027-01-09',
-    allowedDays: ['monday', 'thursday'],
-  });
+  const details = taskDetails.parse({ ...TAX, title: 'File both returns' });
+  expect(save).toHaveBeenCalledWith(TAX, details);
 });

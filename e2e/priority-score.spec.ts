@@ -15,7 +15,7 @@ for (const width of [390, 1280]) {
     await visit(page, 'Tasks');
     await page.getByRole('button', { name: 'New task' }).click();
     await page.getByLabel('Title').fill(TITLE);
-    await page.getByText('More details (optional)').click();
+    await page.getByRole('link', { name: 'Advanced' }).click();
     await page.getByLabel('How much it matters').selectOption('Matters a lot');
     await page.getByRole('button', { name: 'Save task' }).click();
 

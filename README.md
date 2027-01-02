@@ -22,6 +22,8 @@ For a task, a real deadline is kept apart from when someone hopes to do somethin
 
 Home asks how much energy someone has, then suggests up to three things that fit and says why. More energy brings bigger tasks and the projects that matter most to the front. Once something has been in the inbox for two days, Home mentions it below the suggestions.
 
+The list only gets shorter as the day goes on. Anything finished today takes one off it, wherever it was finished, and changing the energy answer doesn’t fill it up again. “Suggest more” is the only thing that makes it longer: it adds two, and the list counts down from there.
+
 The energy question comes first on the page, below only what a reminder has just suggested, and each suggestion shows only “Done” and “Show another”, with putting it off or breaking it into smaller steps under “…”. Resting is a fine answer. Real deadlines that are close always show there, whatever the answer, and a big one asks for a 10-minute first step, which then joins the suggestions. Small tasks move up the longer they wait. After a long day in the calendar, low energy brings one suggestion instead of three, and Home says that nothing at all is fine too.
 
 ### Week

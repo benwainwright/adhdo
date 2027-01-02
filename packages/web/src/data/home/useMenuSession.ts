@@ -5,27 +5,27 @@ import {
   saveMenuMemory,
   type FinishedItem,
   type MenuMemory,
+  type MenuMoment,
 } from './menu-memory.ts';
 
-const findMemory = (memory: MenuMemory, checkInId: string) =>
-  memory.checkInId === checkInId ? memory : { ...NOTHING_REMEMBERED, checkInId };
+type Shown = Pick<MenuMemory, 'ids'> & { readonly total: number };
 
-function rememberShown(
-  memory: MenuMemory,
-  { checkInId, ids }: Pick<MenuMemory, 'checkInId' | 'ids'>,
-) {
-  const isSame = memory.checkInId === checkInId && memory.ids.join(' ') === ids.join(' ');
-  return isSame ? memory : { ...findMemory(memory, checkInId), ids };
+function findMemory(memory: MenuMemory, { on, checkInId }: MenuMoment): MenuMemory {
+  const { total, askedFor } = memory.on === on ? memory : NOTHING_REMEMBERED;
+  return memory.on === on && memory.checkInId === checkInId
+    ? memory
+    : { ...NOTHING_REMEMBERED, on, checkInId, total, askedFor };
 }
 
-function addFinished(memory: MenuMemory, item: FinishedItem) {
-  const { ids, size, finished } = memory;
-  return {
-    ...memory,
-    size: finished.length === 0 ? ids.length : size,
-    finished: [...finished.filter(({ id }) => id !== item.id), item],
-  };
+function rememberShown(memory: MenuMemory, { ids, total }: Shown) {
+  const isSame = memory.total === total && memory.ids.join(' ') === ids.join(' ');
+  return isSame ? memory : { ...memory, ids, total };
 }
+
+const addFinished = (memory: MenuMemory, item: FinishedItem) => ({
+  ...memory,
+  finished: [...memory.finished.filter(({ id }) => id !== item.id), item],
+});
 
 export function useMenuSession() {
   const [memory, setMemory] = useState(readMenuMemory);
@@ -37,15 +37,19 @@ export function useMenuSession() {
 
   return {
     rejected,
-    recall: (checkInId: string) => findMemory(memory, checkInId),
-    remember: (checkInId: string, ids: readonly string[]) => {
-      setMemory((current) => rememberShown(current, { checkInId, ids }));
+    recall: (moment: MenuMoment) => findMemory(memory, moment),
+    remember: (moment: MenuMoment, shown: Shown) => {
+      setMemory((current) => rememberShown(findMemory(current, moment), shown));
     },
-    finish: (checkInId: string, item: FinishedItem) => {
-      setMemory((current) => addFinished(findMemory(current, checkInId), item));
+    finish: (moment: MenuMoment, item: FinishedItem) => {
+      setMemory((current) => addFinished(findMemory(current, moment), item));
     },
-    refresh: (checkInId: string) => {
-      setMemory((current) => ({ ...findMemory(current, checkInId), finished: [] }));
+    addMore: (moment: MenuMoment, total: number) => {
+      setMemory((current) => ({
+        ...findMemory(current, moment),
+        total,
+        askedFor: moment.checkInId,
+      }));
     },
     reject: (id: string) => {
       setRejected((current) => [...current, id]);

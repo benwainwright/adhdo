@@ -28,7 +28,7 @@ export const TODAY = {
     rejected: [],
     remember: fn(),
     finish: fn(),
-    refresh: fn(),
+    addMore: fn(),
     reject: fn(),
   },
   reminded: { id: null, close: fn() },

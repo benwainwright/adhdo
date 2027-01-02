@@ -218,7 +218,7 @@ it('acts on a suggested responsibility', async () => {
 
 const renderReminded = (checkIn: TodayData['checkIn']) => {
   const reminded = { id: PASSPORT.id, close: vi.fn() };
-  const session = { ...TODAY.session, reject: vi.fn() };
+  const session = { ...TODAY.session, reject: vi.fn(), finish: vi.fn() };
   const state = { kind: 'ready' as const, data: { ...NOTHING, tasks: [PASSPORT], checkIn } };
   render(<Today {...TODAY} {...{ state, session, reminded }} />);
   return { reminded, session };
@@ -234,11 +234,16 @@ it('opens on what a reminder suggested, and mentions it only there', async () =>
   expect(reminded.close).toHaveBeenCalledTimes(1);
   await press('Done: Renew passport');
   expect(reminded.close).toHaveBeenCalledTimes(2);
+  const moment = { on: MEDIUM.on, checkInId: MEDIUM.id };
+  expect(session.finish).toHaveBeenCalledWith(moment, { id: PASSPORT.id, minutes: 0 });
 });
 
-it('shows what a reminder suggested before asking about energy, but not to someone resting', () => {
-  renderReminded(null);
+it('shows what a reminder suggested before asking about energy, but not to someone resting', async () => {
+  const { reminded, session } = renderReminded(null);
   expect(screen.getByText('Renew passport')).toBeVisible();
+  await press('Done: Renew passport');
+  expect(reminded.close).toHaveBeenCalledTimes(1);
+  expect(session.finish).not.toHaveBeenCalled();
   cleanup();
   renderReminded({ ...MEDIUM, energy: 'rest' });
   expect(screen.queryByText('Renew passport')).toBeNull();
@@ -246,18 +251,21 @@ it('shows what a reminder suggested before asking about energy, but not to someo
 
 it('stops at what was finished until asked for more', async () => {
   const memory = {
+    on: MEDIUM.on,
+    total: 1,
+    askedFor: null,
     checkInId: MEDIUM.id,
     ids: [],
-    size: 1,
     finished: [{ id: 'bins', minutes: 10 }],
   };
-  const session = { ...TODAY.session, recall: () => memory, refresh: vi.fn() };
+  const session = { ...TODAY.session, recall: () => memory, addMore: vi.fn() };
   const state = { kind: 'ready' as const, data: { ...NOTHING, tasks: [PASSPORT] } };
   render(<Today {...TODAY} state={state} session={session} />);
   expect(screen.getByText('That’s all of these done. Stop here, or ask for more.')).toBeVisible();
   expect(screen.queryByText('Renew passport')).toBeNull();
   await press('Suggest more');
-  expect(session.refresh).toHaveBeenCalledWith(MEDIUM.id);
+  const moment = { on: MEDIUM.on, checkInId: MEDIUM.id };
+  expect(session.addMore).toHaveBeenCalledWith(moment, 3);
 });
 
 it('asks for a project’s next step', async () => {

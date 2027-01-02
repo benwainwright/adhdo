@@ -77,6 +77,7 @@ interface MenuOptions extends Capacity {
   readonly shown: readonly string[];
   readonly rejected: readonly string[];
   readonly most?: number;
+  readonly minutesTogether?: number | null | undefined;
 }
 
 export function chooseMenu({
@@ -84,15 +85,19 @@ export function chooseMenu({
   shown,
   rejected,
   most = LONGEST_MENU,
+  minutesTogether,
   ...capacity
 }: MenuOptions) {
   const offered = candidates.filter(({ id }) => !rejected.includes(id));
   const fitting = offered.filter((candidate) => isWithinCapacity(candidate, capacity));
   const kept = shown.flatMap((id) => fitting.filter((candidate) => candidate.id === id));
-  const minutes = findTimeTogether(capacity);
+  const minutes = findTimeTogether(
+    minutesTogether === undefined ? capacity : { ...capacity, minutes: minutesTogether },
+  );
   const choices = { ranked: sortByEnergyUse(fitting), most, minutes };
+  const start = keepWithin(kept, minutes).slice(0, most);
   return {
-    menu: capacity.energy === 'rest' ? [] : buildMenu(keepWithin(kept, minutes), choices),
+    menu: capacity.energy === 'rest' ? [] : buildMenu(start, choices),
     tooBig: offered.find(
       (candidate) => candidate.source.kind === 'task' && !isWithinCapacity(candidate, capacity),
     ),

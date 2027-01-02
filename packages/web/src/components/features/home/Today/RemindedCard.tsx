@@ -19,9 +19,15 @@ export function RemindedCard(properties: RemindedCardProperties) {
     session.reject(suggestion.id);
     reminded.close();
   };
+  const keepPlace = () => {
+    if (answer !== undefined) {
+      session.finish({ on: today, checkInId: answer.id }, { id: suggestion.id, minutes: 0 });
+    }
+    reminded.close();
+  };
   return (
     <Part name="From your reminder">
-      <SuggestionCard {...{ suggestion, clock, today, actions, skip }} keepPlace={reminded.close} />
+      <SuggestionCard {...{ suggestion, clock, today, actions, skip, keepPlace }} />
     </Part>
   );
 }

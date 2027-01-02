@@ -65,9 +65,11 @@ export const AllDone: Story = {
     session: {
       ...TODAY.session,
       recall: () => ({
+        on: MEDIUM.on,
+        total: 1,
+        askedFor: null,
         checkInId: MEDIUM.id,
         ids: [],
-        size: 1,
         finished: [{ id: 'finished', minutes: 10 }],
       }),
     },

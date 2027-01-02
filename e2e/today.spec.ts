@@ -61,6 +61,8 @@ test('suggests nothing new after something is finished until asked', async ({ pa
   await addTask(page, { title: 'Ring the bank', importance: 'high' });
   await addTask(page, { title: 'Post the letter', importance: 'high' });
   await addTask(page, { title: 'Sort the shed', importance: 'low' });
+  await addTask(page, { title: 'Wash the car', importance: 'low' });
+  await addTask(page, { title: 'Oil the gate', importance: 'low' });
 
   await visit(page, 'Home');
   await page.getByRole('button', { name: 'Low', exact: true }).click();
@@ -75,9 +77,19 @@ test('suggests nothing new after something is finished until asked', async ({ pa
   await expect(suggestions).toHaveCount(2);
   await expect(suggestions.filter({ hasText: 'Sort the shed' })).toHaveCount(0);
 
+  await page.getByRole('button', { name: 'Change: your energy' }).click();
+  await page.getByRole('button', { name: 'Medium', exact: true }).click();
+  await expect(page.getByText('Medium energy today.')).toBeVisible();
+  await expect(suggestions).toHaveCount(2);
+
   await page.getByRole('button', { name: 'Suggest more' }).click();
+  await expect(suggestions).toHaveCount(4);
+
+  await visit(page, 'Tasks');
+  await page.getByRole('button', { name: 'Done: Ring the bank' }).click();
+  await expect(page.getByText('Done. Nice one.')).toBeVisible();
+  await visit(page, 'Home');
   await expect(suggestions).toHaveCount(3);
-  await expect(suggestions.filter({ hasText: 'Sort the shed' })).toHaveCount(1);
   await stopMeasuring(page);
 });
 

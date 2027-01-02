@@ -13,6 +13,8 @@ const NOTHING: Workload = { tasks: [], projects: [], responsibilities: [] };
 interface Choices extends Partial<Capacity> {
   readonly shown?: readonly string[];
   readonly rejected?: readonly string[];
+  readonly most?: number;
+  readonly minutesTogether?: number | null;
 }
 
 function choose(workload: Partial<Workload>, choices: Choices = {}) {
@@ -74,6 +76,18 @@ it.each([
   { choices: { energy: 'low' }, menu: ['bins', 'sofa', 'plants'] },
 ] as const)('fits everything on the menu into the time together: $choices', ({ choices, menu }) => {
   expect(choose({ tasks: EVENING }, choices).menu).toEqual([...menu]);
+});
+
+it('can go past the time together, but not with any one thing', () => {
+  const tasks = [...EVENING, makeTask('long', { effort: 'low', estimateMinutes: 45 })];
+  const choices = { minutes: 15, minutesTogether: null, most: 4 };
+  expect(choose({ tasks }, choices).menu).toEqual(['bins', 'sofa', 'plants']);
+});
+
+it('drops what is on screen once there is less room', () => {
+  const shown = ['three', 'two', 'one'];
+  expect(choose({ tasks: CHORES }, { shown, most: 2 }).menu).toEqual(['three', 'two']);
+  expect(choose({ tasks: CHORES }, { shown, most: 0 }).menu).toEqual([]);
 });
 
 it('still offers something with no estimate when the time is spoken for', () => {

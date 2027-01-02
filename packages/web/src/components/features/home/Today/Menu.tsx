@@ -1,4 +1,3 @@
-import { LONGEST_MENU } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
@@ -32,7 +31,7 @@ export function Menu(options: MenuOptions) {
         {isOutOfIdeas && <p>Nothing here fits right now, and that’s fine.</p>}
         {isAllDone && <p>That’s all of these done. Stop here, or ask for more.</p>}
         {tooBig && <TooBig key={tooBig.id} task={tooBig} today={today} actions={actions} />}
-        <ShortList name={NAME} items={menu} limit={LONGEST_MENU}>
+        <ShortList name={NAME} items={menu} limit={menu.length}>
           {(suggestion) => (
             <SuggestionCard
               {...{ suggestion, clock, today, actions }}

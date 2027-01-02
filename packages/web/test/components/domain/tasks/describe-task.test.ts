@@ -1,5 +1,6 @@
 import { expect, it } from 'bun:test';
 import { describeDeadline, describeTask } from '#src/components/domain/tasks/describe-task.ts';
+import { WEEKEND, WORKING_DAYS } from '#src/lib/weekdays.ts';
 import { CLOCK, GARDEN, PASSPORT, TAX } from '#stories/sample-data.ts';
 
 it.each([
@@ -12,14 +13,21 @@ it.each([
 
 const PLAIN = { ...PASSPORT, estimateMinutes: null, effort: 'unknown' } as const;
 
-it.each([
+it.each<{ task: Parameters<typeof describeTask>[0]; text: string }>([
   { task: PLAIN, text: '' },
   { task: PASSPORT, text: 'about 20 min, low energy' },
   { task: { ...PLAIN, deferredUntil: GARDEN.deferredUntil }, text: 'resting until Mon 1 Mar' },
   { task: { ...PLAIN, deferredUntil: '2027-01-04' }, text: '' },
   { task: { ...PLAIN, hopedUntil: '2027-01-03' }, text: '' },
   { task: { ...PLAIN, hopedUntil: '2027-01-08' }, text: 'hoping for around Fri 8 Jan' },
-  { task: { ...PLAIN, hopedFrom: '2027-01-08' }, text: 'hoping for around Fri 8 Jan' },
+  { task: { ...PLAIN, hopedFrom: '2027-01-08' }, text: 'not before Fri 8 Jan' },
+  { task: { ...PLAIN, hopedFrom: '2027-01-04' }, text: '' },
+  { task: { ...PLAIN, allowedDays: [...WORKING_DAYS] }, text: 'weekdays only' },
+  { task: { ...PLAIN, allowedDays: [...WEEKEND] }, text: 'weekends only' },
+  {
+    task: { ...PLAIN, allowedDays: ['sunday', 'monday'] },
+    text: 'only on Monday and Sunday',
+  },
   {
     task: { ...PLAIN, hopedFrom: '2027-01-08', hopedUntil: '2027-01-08' },
     text: 'hoping for Fri 8 Jan',

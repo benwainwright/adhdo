@@ -4,6 +4,7 @@ import { TextArea } from '#src/components/core/TextArea.tsx';
 import { EffortFields } from '#src/components/domain/tasks/EffortFields.tsx';
 import { ProjectField } from '#src/components/domain/tasks/ProjectField/ProjectField.tsx';
 import { IMPORTANCE_OPTIONS } from '#src/components/domain/tasks/task-options.ts';
+import { DayFields } from './DayFields.tsx';
 import styles from './TaskForm.module.css';
 import { DeadlineFields, HopeFields, type TaskFieldsProperties } from './TaskTiming.tsx';
 
@@ -31,6 +32,7 @@ export function TaskExtras({ values, setValue }: TaskFieldsProperties) {
       </div>
       <DeadlineFields values={values} setValue={setValue} />
       <HopeFields values={values} setValue={setValue} />
+      <DayFields values={values} setValue={setValue} />
     </div>
   );
 }

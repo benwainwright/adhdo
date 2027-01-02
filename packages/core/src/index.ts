@@ -98,6 +98,8 @@ export {
 
 export { findDeadlineRisks, findNextStep, isWorthStarting } from './work/deadlines.ts';
 
+export { findDayOpened, isOpenBetween } from './work/allowed-days.ts';
+
 export { findObstacle, obstacle, OBSTACLES, type Obstacle } from './work/obstacles.ts';
 
 export { countDeferrals, DEFERRALS_BEFORE_ASKING } from './work/deferrals.ts';

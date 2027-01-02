@@ -67,7 +67,9 @@ describe('what can be suggested', () => {
 describe('why it is suggested', () => {
   it.each([
     { details: { hopedUntil: '2027-01-04' }, reason: 'hoped' },
-    { details: { hopedFrom: '2027-01-03' }, reason: 'hoped' },
+    { details: { hopedFrom: '2027-01-03' }, reason: 'opened' },
+    { details: { hopedFrom: '2026-12-20', hopedUntil: '2027-01-08' }, reason: 'hoped' },
+    { details: { hopedFrom: '2026-12-20' }, reason: 'ready' },
     { details: { hopedUntil: '2027-01-03' }, reason: 'ready' },
     { details: { dueDate: '2027-01-20' }, reason: 'deadline' },
     { details: { dueDate: '2027-03-20' }, reason: 'ready' },

@@ -15,6 +15,7 @@ export type Reason =
   | 'planned'
   | 'carried'
   | 'hoped'
+  | 'opened'
   | 'deadline'
   | 'deadline-step'
   | 'matters'

@@ -12,7 +12,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
   { name: 'inbox', phrases: ['inbox', 'capture', 'note'] },
   {
     name: 'tasks',
-    phrases: ['task', 'deadline', 'defer', 'obstacle', 'backlog', 'stuck', 'second look'],
+    phrases: [
+      'task',
+      'deadline',
+      'defer',
+      'obstacle',
+      'backlog',
+      'stuck',
+      'second look',
+      'allowed days',
+    ],
   },
   {
     name: 'users',

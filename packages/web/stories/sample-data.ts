@@ -24,6 +24,7 @@ export const PASSPORT: Task = {
   dueTime: null,
   hopedFrom: null,
   hopedUntil: null,
+  allowedDays: [],
   estimateMinutes: 20,
   effort: 'low',
   importance: 'normal',

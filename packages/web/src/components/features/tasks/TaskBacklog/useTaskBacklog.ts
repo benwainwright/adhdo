@@ -1,4 +1,10 @@
-import { findLocalDate, type Clock, type Task, type TaskDetails } from '@starter/core';
+import {
+  findLocalDate,
+  isOpenBetween,
+  type Clock,
+  type Task,
+  type TaskDetails,
+} from '@starter/core';
 import { useKnownProjects } from '#src/data/projects/known-projects.ts';
 import type { Outcome } from '#src/data/useCommands.ts';
 import { useAdding } from '#src/hooks/useAdding.ts';
@@ -18,14 +24,15 @@ export function useTaskBacklog({ tasks, clock, add }: TaskBacklogOptions) {
   const { findProject } = useKnownProjects();
   const today = findLocalDate(clock.now, clock.timeZone);
 
-  const findGroup = ({ projectId, status, deferredUntil }: Task) => {
-    if (findProject(projectId)?.status === 'paused') {
+  const findGroup = (task: Task) => {
+    if (findProject(task.projectId)?.status === 'paused') {
       return PAUSED;
     }
-    if (status === 'waiting') {
+    if (task.status === 'waiting') {
       return WAITING;
     }
-    return deferredUntil !== null && deferredUntil > today ? RESTING : READY;
+    const isDeferred = task.deferredUntil !== null && task.deferredUntil > today;
+    return isDeferred || !isOpenBetween(task, { first: today, last: today }) ? RESTING : READY;
   };
 
   const groups = [READY, WAITING, RESTING, PAUSED]

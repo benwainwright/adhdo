@@ -38,10 +38,13 @@ export function HopeFields({ values, setValue }: TaskFieldsProperties) {
   return (
     <fieldset className={styles['group']}>
       <legend>When you’d like to do it</legend>
-      <p className={styles['hint']}>A hope, not a deadline. Nothing happens if it passes.</p>
+      <p className={styles['hint']}>
+        It won’t be suggested before the first date, and comes up sooner once that arrives. Nothing
+        happens if the last one passes.
+      </p>
       <div className={styles['pair']}>
         <TextField
-          label="From"
+          label="Not before"
           type="date"
           value={values.hopedFrom}
           onChange={(hopedFrom) => {

@@ -1,14 +1,23 @@
 import { countDaysBetween, type Clock } from '#src/dates.ts';
+import { findDayOpened } from '#src/work/allowed-days.ts';
 import { findDeadlineRisks } from '#src/work/deadlines.ts';
 import { isMissingStep, type Project } from '#src/work/projects.ts';
 import { findNextDate, isOpportunity, type Responsibility } from '#src/work/responsibilities.ts';
 import { isPutOffTask } from '#src/work/stuck.ts';
 import type { Task } from '#src/work/tasks.ts';
 import { findDemands, isNeedingStart, listObstacleFactors } from './demands.ts';
-import { describeSituation, isPlanned, isReady, type Situation } from './situation.ts';
+import {
+  describePlanSituation,
+  describeSituation,
+  isPlanned,
+  isReady,
+  type Situation,
+} from './situation.ts';
 import { summariseFactors, type Candidate, type Factor, type Workload } from './suggestions.ts';
 
 const PLANNED_POINTS = 5;
+const OPENED_POINTS = 4;
+const DAYS_TO_SETTLE = 7;
 const HOPED_POINTS = 3;
 const DEADLINE_POINTS = 2.5;
 const MATTERS_POINTS = 2;
@@ -27,8 +36,14 @@ const DAYS_IN_SIGHT = 30;
 const MOST_NEGLECT = 2;
 const NEXT_STEP_MINUTES = 5;
 
-const isHopedFor = ({ hopedFrom, hopedUntil }: Task, today: string) =>
-  (hopedFrom !== null || hopedUntil !== null) && (hopedUntil === null || hopedUntil >= today);
+const isHopedFor = ({ hopedUntil }: Task, today: string) =>
+  hopedUntil !== null && hopedUntil >= today;
+
+function findOpenedPoints(task: Task, today: string) {
+  const opened = findDayOpened(task);
+  const days = opened === null ? DAYS_TO_SETTLE : Math.max(0, countDaysBetween(opened, today));
+  return Math.max(0, 1 - days / DAYS_TO_SETTLE) * OPENED_POINTS;
+}
 
 const isInSight = ({ dueDate }: Task, today: string) =>
   dueDate !== null && countDaysBetween(today, dueDate) <= DAYS_IN_SIGHT;
@@ -78,6 +93,7 @@ function listFactors(task: Task, situation: Situation): Factor[] {
     ...earned.filter(([isEarned]) => isEarned).map(([, factor]) => factor),
     ...listProjectFactors(projects.find(({ id }) => id === task.projectId)),
     ...listObstacleFactors(task),
+    { reason: 'opened', points: findOpenedPoints(task, today) },
     { reason: 'age', points: findAgePoints(task, clock) },
   ];
 }
@@ -145,9 +161,8 @@ const describeProjectCandidate = (project: Project, situation: Situation): Candi
   ]).score,
 });
 
-export function listPlanCandidates(workload: Workload, clock: Clock) {
-  const { tasks, projects, responsibilities } = workload;
-  const situation = describeSituation(workload, clock);
+function listReadyCandidates(situation: Situation) {
+  const { tasks, projects, responsibilities } = situation;
   return [
     ...tasks
       .filter((task) => isReady(task, situation) && !isPutOffTask(task, situation))
@@ -161,7 +176,11 @@ export function listPlanCandidates(workload: Workload, clock: Clock) {
   ].toSorted((first, second) => second.score - first.score);
 }
 
+export const listPlanCandidates = (workload: Workload, clock: Clock) =>
+  listReadyCandidates(describePlanSituation(workload, clock));
+
 export function listCandidates(workload: Workload, clock: Clock) {
   const atRisk = new Set(findDeadlineRisks(workload, clock).map(({ id }) => id));
-  return listPlanCandidates(workload, clock).filter(({ id }) => !atRisk.has(id));
+  const candidates = listReadyCandidates(describeSituation(workload, clock));
+  return candidates.filter(({ id }) => !atRisk.has(id));
 }

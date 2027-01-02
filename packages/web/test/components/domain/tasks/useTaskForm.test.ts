@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { taskDetails } from '@starter/core';
 import { expect, it, vi } from 'bun:test';
 import { useTaskForm } from '#src/components/domain/tasks/TaskForm/useTaskForm.ts';
+import { WORKING_DAYS } from '#src/lib/weekdays.ts';
 
 const renderForm = () => {
   const save = vi.fn(() => Promise.resolve());
@@ -24,6 +25,20 @@ it.each([
   await act(() => result.current.submit());
   expect(result.current.problem).toMatch(problem);
   expect(save).not.toHaveBeenCalled();
+});
+
+it('keeps the days a task is allowed on, and can go back to any day', async () => {
+  const save = vi.fn(() => Promise.resolve());
+  const start = { title: 'Ring the bank', allowedDays: [...WORKING_DAYS] };
+  const { result } = renderHook(() => useTaskForm({ start, save }));
+  expect(result.current.values.dayChoice).toBe('weekdays');
+  await act(() => result.current.submit());
+  expect(save).toHaveBeenLastCalledWith(taskDetails.parse(start));
+  act(() => {
+    result.current.setValue({ dayChoice: 'any' });
+  });
+  await act(() => result.current.submit());
+  expect(save).toHaveBeenLastCalledWith(taskDetails.parse({ title: 'Ring the bank' }));
 });
 
 it('saves a task with nothing but a title', async () => {

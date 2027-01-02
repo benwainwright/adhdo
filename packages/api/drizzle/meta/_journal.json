@@ -127,6 +127,13 @@
       "when": 1798703295868,
       "tag": "0017_obstacles_and_week_check_ins",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798882715443,
+      "tag": "0018_task_allowed_days",
+      "breakpoints": true
     }
   ]
 }

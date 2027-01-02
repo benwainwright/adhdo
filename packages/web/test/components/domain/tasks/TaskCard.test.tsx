@@ -68,11 +68,15 @@ it('edits every detail', async () => {
     'How much it matters': 'high',
     'Deadline date': '2027-02-01',
     'Deadline time': '17:00',
-    From: '2027-01-05',
+    'Not before': '2027-01-05',
     Until: '2027-01-09',
+    'Suggest it on': 'chosen',
   };
   for (const [label, value] of Object.entries(values)) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+  for (const name of ['Thursday', 'Monday', 'Friday', 'Friday']) {
+    await userEvent.click(screen.getByRole('checkbox', { name }));
   }
   await press('Save');
   expect(save).toHaveBeenCalledWith(PASSPORT, {
@@ -86,5 +90,6 @@ it('edits every detail', async () => {
     dueTime: '17:00',
     hopedFrom: '2027-01-05',
     hopedUntil: '2027-01-09',
+    allowedDays: ['monday', 'thursday'],
   });
 });

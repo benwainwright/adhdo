@@ -18,6 +18,7 @@ export const makeTask = (id: string, details: Partial<Task> = {}): Task => ({
   dueTime: null,
   hopedFrom: null,
   hopedUntil: null,
+  allowedDays: [],
   estimateMinutes: null,
   effort: 'unknown',
   importance: 'normal',

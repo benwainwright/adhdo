@@ -9,6 +9,7 @@ import {
   RESPONSIBILITY_STATUSES,
   TASK_STATUSES,
   type Objective,
+  type Weekday,
 } from '@starter/core';
 import { sql } from 'drizzle-orm';
 import {
@@ -157,6 +158,7 @@ export const tasks = pgTable(
     dueTime: text('due_time'),
     hopedFrom: date('hoped_from'),
     hopedUntil: date('hoped_until'),
+    allowedDays: jsonb('allowed_days').$type<Weekday[]>().default([]).notNull(),
     estimateMinutes: integer('estimate_minutes'),
     effort: text('effort', { enum: EFFORTS }).notNull(),
     importance: text('importance', { enum: IMPORTANCES }).notNull(),

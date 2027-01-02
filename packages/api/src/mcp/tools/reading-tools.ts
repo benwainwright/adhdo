@@ -18,7 +18,7 @@ const LISTS = [
     name: 'list_tasks',
     title: 'List open tasks',
     description:
-      'Every open task. dueDate is a real, external deadline. hopedFrom and hopedUntil are only a wish, and are never late. deferredUntil hides a task from suggestions until then.',
+      'Every open task. dueDate is a real, external deadline. hopedFrom and hopedUntil are only a wish, and are never late. A task isn’t suggested before hopedFrom, or on days missing from allowedDays unless that is empty. deferredUntil hides a task from suggestions until then.',
     path: '/api/tasks',
   },
   {

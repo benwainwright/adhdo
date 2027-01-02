@@ -82,7 +82,12 @@ it(
     const path = `/api/tasks/${DENTIST.id}`;
     await send('/api/tasks', { method: 'POST', cookie, body: DENTIST });
     await send(CHANGES, { method: 'POST', cookie, body: { kind: 'wait' } });
-    const body = { title: 'Ring the dentist', estimateMinutes: 10, effort: 'low' };
+    const body = {
+      title: 'Ring the dentist',
+      estimateMinutes: 10,
+      effort: 'low',
+      allowedDays: ['monday', 'friday'],
+    };
     const edited = await send(path, { method: 'PUT', cookie, body });
     expect(await edited.json()).toMatchObject({ ...body, status: 'waiting' });
     const refused = await send(path, { method: 'PUT', cookie, body: { ...body, title: '' } });

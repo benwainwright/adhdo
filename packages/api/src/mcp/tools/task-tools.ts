@@ -11,7 +11,7 @@ export const TASK_TOOLS: readonly Tool[] = [
     name: 'create_task',
     title: 'Add a task',
     description:
-      'Add a task. dueDate is only for a real deadline that someone else set. Use hopedFrom and hopedUntil for when the person would like to do it.',
+      'Add a task. dueDate is only for a real deadline that someone else set. Use hopedFrom and hopedUntil for when the person would like to do it: it isn’t suggested before hopedFrom, and comes up sooner once that day arrives. Use allowedDays when it only suits some days of the week, such as weekdays. Leave it empty for any day.',
     input: z.object({ task: taskDetails }),
     toRequest: ({ task }) => ({
       method: 'POST',

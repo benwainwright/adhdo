@@ -13,6 +13,7 @@ it('needs nothing but a title, and never makes up a deadline', () => {
     dueTime: null,
     hopedFrom: null,
     hopedUntil: null,
+    allowedDays: [],
     estimateMinutes: null,
     effort: 'unknown',
     importance: 'normal',

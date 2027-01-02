@@ -18,3 +18,6 @@ type Story = StoryObj<typeof meta>;
 
 export const New: Story = {};
 export const Editing: Story = { args: { name: 'Edit File tax return', start: TAX } };
+export const ChosenDays: Story = {
+  args: { name: 'Edit File tax return', start: { ...TAX, allowedDays: ['monday', 'thursday'] } },
+};

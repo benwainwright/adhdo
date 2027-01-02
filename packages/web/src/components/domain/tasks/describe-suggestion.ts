@@ -5,6 +5,7 @@ const REASON_TEXT = new Map<Reason, string>([
   ['planned', 'You chose this for this week'],
   ['carried', 'You wanted to carry this on'],
   ['hoped', 'You were hoping to do this around now'],
+  ['opened', 'You were leaving this until about now'],
   ['deadline-step', 'A step towards a real deadline'],
   ['matters', 'This matters a lot to you'],
   ['step', 'A small step in something bigger'],

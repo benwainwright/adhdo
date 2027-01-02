@@ -1,5 +1,6 @@
 import { findLocalDate, hasMissedDeadline, type Clock, type Task } from '@starter/core';
 import { formatDay, formatMinutes } from '#src/lib/format.ts';
+import { describeAllowedDays } from './day-choices.ts';
 
 const EFFORT_TEXT = new Map([
   ['low', 'low energy'],
@@ -18,13 +19,18 @@ export function describeDeadline({ dueDate, dueTime }: Deadline, clock: Clock) {
 }
 
 function describeHope({ hopedFrom, hopedUntil }: Task, today: string) {
-  const last = hopedUntil ?? hopedFrom;
-  if (last === null || last < today) {
+  if (hopedUntil === null) {
+    return hopedFrom !== null && hopedFrom > today ? `not before ${formatDay(hopedFrom)}` : '';
+  }
+  if (hopedUntil < today) {
     return '';
   }
-  return hopedFrom === null || hopedFrom === last
-    ? `hoping for ${hopedUntil === null || hopedFrom === null ? 'around ' : ''}${formatDay(last)}`
-    : `hoping for ${formatDay(hopedFrom)} to ${formatDay(last)}`;
+  if (hopedFrom === null) {
+    return `hoping for around ${formatDay(hopedUntil)}`;
+  }
+  return hopedFrom === hopedUntil
+    ? `hoping for ${formatDay(hopedUntil)}`
+    : `hoping for ${formatDay(hopedFrom)} to ${formatDay(hopedUntil)}`;
 }
 
 export function describeEffort({
@@ -42,5 +48,6 @@ export function describeTask(task: Task, { now, timeZone }: Clock) {
     deferredUntil !== null && deferredUntil > today
       ? `resting until ${formatDay(deferredUntil)}`
       : '';
-  return [rest, describeHope(task, today), describeEffort(task)].filter(Boolean).join(' · ');
+  const days = describeAllowedDays(task.allowedDays);
+  return [rest, describeHope(task, today), days, describeEffort(task)].filter(Boolean).join(' · ');
 }

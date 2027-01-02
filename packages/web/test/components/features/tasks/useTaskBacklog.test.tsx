@@ -24,13 +24,15 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
 it('keeps waiting, resting and paused tasks apart from the rest', () => {
   const back = { ...GARDEN, id: '1', deferredUntil: '2027-01-04' };
   const lesson = { ...PASSPORT, id: '2', projectId: SPANISH.id };
-  const tasks = [PASSPORT, lesson, PLUMBER, GARDEN, back, MEASURE];
+  const bank = { ...PASSPORT, id: '3', allowedDays: ['friday' as const] };
+  const later = { ...PASSPORT, id: '4', hopedFrom: '2027-01-05' };
+  const tasks = [PASSPORT, lesson, PLUMBER, GARDEN, back, MEASURE, bank, later];
   const options = { tasks, clock: CLOCK, add };
   const { result } = renderHook(() => useTaskBacklog(options), { wrapper });
   expect(result.current.groups).toEqual([
     { name: 'Ready when you are', tasks: [PASSPORT, back, MEASURE] },
     { name: 'Waiting on someone', tasks: [PLUMBER] },
-    { name: 'Resting', tasks: [GARDEN] },
+    { name: 'Resting', tasks: [GARDEN, bank, later] },
     { name: 'In a paused project', tasks: [lesson] },
   ]);
 });

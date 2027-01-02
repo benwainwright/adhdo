@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { findInstant, findLocalDate, localDate, localTime, type Clock } from '#src/dates.ts';
+import {
+  findInstant,
+  findLocalDate,
+  localDate,
+  localTime,
+  WEEKDAYS,
+  type Clock,
+} from '#src/dates.ts';
 import { obstacle } from './obstacles.ts';
 
 export const LONGEST_TITLE = 200;
@@ -25,6 +32,7 @@ const taskFields = z.object({
   dueTime: localTime.nullable().default(null),
   hopedFrom: localDate.nullable().default(null),
   hopedUntil: localDate.nullable().default(null),
+  allowedDays: z.array(z.enum(WEEKDAYS)).max(WEEKDAYS.length).default([]),
   estimateMinutes,
   effort,
   importance,

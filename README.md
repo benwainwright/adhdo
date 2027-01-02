@@ -12,7 +12,7 @@ Later, each item can become a task, a project or a responsibility, be kept as a 
 
 ### Tasks, projects and responsibilities
 
-For a task, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone.
+For a task, a real deadline is kept apart from when someone hopes to do something, and a hope that passes is never shown as late. A task can be kept back until a date, then comes up sooner for the week after it arrives. It can also be kept to some days of the week, such as weekdays. Weekly planning includes it if any day left in the week suits it, and a real deadline that’s close shows whatever the day. Tasks can be done, put off, marked as waiting on someone or let go, and each of those can be undone.
 
 **Projects** hold steps, ask for the next small one when there is none, and can be paused without losing anything.
 

@@ -1,4 +1,5 @@
-import { taskDetails, type Task, type TaskDetails } from '@starter/core';
+import { taskDetails, type Task, type TaskDetails, type Weekday } from '@starter/core';
+import { findDayChoice, listAllowedDays } from '#src/components/domain/tasks/day-choices.ts';
 
 export interface TaskFormValues {
   readonly title: string;
@@ -8,6 +9,8 @@ export interface TaskFormValues {
   readonly dueTime: string;
   readonly hopedFrom: string;
   readonly hopedUntil: string;
+  readonly dayChoice: string;
+  readonly chosenDays: readonly Weekday[];
   readonly estimate: string;
   readonly effort: string;
   readonly importance: string;
@@ -15,11 +18,13 @@ export interface TaskFormValues {
 
 const toNullable = (value: string) => (value === '' ? null : value);
 
-const toTimingValues = (task: Partial<Task>) => ({
+const toTimingValues = ({ allowedDays = [], ...task }: Partial<Task>) => ({
   dueDate: task.dueDate ?? '',
   dueTime: task.dueTime ?? '',
   hopedFrom: task.hopedFrom ?? '',
   hopedUntil: task.hopedUntil ?? '',
+  dayChoice: findDayChoice(allowedDays),
+  chosenDays: allowedDays,
 });
 
 export const toTaskValues = (task: Partial<Task>): TaskFormValues => ({
@@ -32,16 +37,24 @@ export const toTaskValues = (task: Partial<Task>): TaskFormValues => ({
   importance: task.importance ?? 'normal',
 });
 
+const parseTiming = (values: TaskFormValues) => ({
+  dueDate: toNullable(values.dueDate),
+  dueTime: toNullable(values.dueTime),
+  hopedFrom: toNullable(values.hopedFrom),
+  hopedUntil: toNullable(values.hopedUntil),
+  allowedDays: listAllowedDays(values.dayChoice, values.chosenDays),
+});
+
 export function parseTaskValues(values: TaskFormValues): TaskDetails | undefined {
-  const { estimate, projectId, dueDate, dueTime, hopedFrom, hopedUntil, ...rest } = values;
+  const { title, notes, projectId, estimate, effort, importance } = values;
   const details = taskDetails.safeParse({
-    ...rest,
+    ...parseTiming(values),
+    title,
+    notes,
     projectId: toNullable(projectId),
-    dueDate: toNullable(dueDate),
-    dueTime: toNullable(dueTime),
-    hopedFrom: toNullable(hopedFrom),
-    hopedUntil: toNullable(hopedUntil),
     estimateMinutes: estimate === '' ? null : Number(estimate),
+    effort,
+    importance,
   });
   return details.success ? details.data : undefined;
 }

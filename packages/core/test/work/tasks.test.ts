@@ -17,6 +17,7 @@ it('needs nothing but a title, and never makes up a deadline', () => {
     estimateMinutes: null,
     effort: 'unknown',
     importance: 'normal',
+    dependsOn: [],
   });
 });
 

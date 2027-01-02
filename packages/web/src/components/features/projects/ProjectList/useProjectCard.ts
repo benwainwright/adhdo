@@ -1,5 +1,6 @@
 import {
   findSteps,
+  isBlocked,
   isMissingStep,
   type Project,
   type ProjectChange,
@@ -7,9 +8,12 @@ import {
   type Task,
   type TaskDetails,
 } from '@starter/core';
+import { describeWait } from '#src/components/domain/tasks/describe-dependencies.ts';
 import type { SecondLookActions } from '#src/components/domain/tasks/SecondLook/second-look-actions.ts';
 import type { Outcome } from '#src/data/useCommands.ts';
 import { usePanels } from '#src/hooks/usePanels.ts';
+
+const FEW = 3;
 
 type Saved = Promise<Outcome>;
 
@@ -32,11 +36,16 @@ export function useProjectCard({ project, tasks, actions }: ProjectCardOptions) 
       leave();
     }
   };
+  const steps = findSteps(project, tasks);
+  const ready = steps.filter((step) => !isBlocked(step, tasks));
+  const blocked = steps.filter((step) => isBlocked(step, tasks));
   return {
     panel,
     leave,
     switchTo,
-    steps: findSteps(project, tasks),
+    steps: [...ready, ...blocked],
+    limit: Math.min(ready.length, FEW),
+    describeStep: (step: Task) => describeWait(step, tasks),
     isMissingStep: isMissingStep(project, tasks),
     run: (kind: ProjectChange['kind']) => () => {
       leave();

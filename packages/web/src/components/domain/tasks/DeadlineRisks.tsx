@@ -7,6 +7,7 @@ import {
 } from '@starter/core';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
+import { describeNeed } from './describe-dependencies.ts';
 import { TaskCard } from './TaskCard/TaskCard.tsx';
 import type { TaskActions } from './TaskCard/useTaskCard.ts';
 
@@ -28,6 +29,7 @@ export function DeadlineRisks({ tasks, fullDays, clock, actions }: DeadlineRisks
         {(task) => (
           <TaskCard
             {...{ task, clock, actions }}
+            link={describeNeed(task, { tasks, clock })}
             nextStep={findNextStep(task, tasks)}
             needsStart={isWorthStarting(task, tasks)}
           />

@@ -32,6 +32,7 @@ export {
   LONGEST_ESTIMATE,
   LONGEST_NOTES,
   LONGEST_TITLE,
+  MOST_DEPENDENCIES,
   MOST_STEPS,
   newTask,
   task,
@@ -97,6 +98,14 @@ export {
 } from './work/inbox.ts';
 
 export { findDeadlineRisks, findNextStep, isWorthStarting } from './work/deadlines.ts';
+
+export {
+  findHeldDeadline,
+  isBlocked,
+  isCircular,
+  listBlockers,
+  type Dependent,
+} from './work/dependencies.ts';
 
 export { findDayOpened, isOpenBetween } from './work/allowed-days.ts';
 

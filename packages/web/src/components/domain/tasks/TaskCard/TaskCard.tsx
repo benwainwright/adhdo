@@ -10,6 +10,7 @@ export interface TaskCardProperties {
   readonly parent?: Task | undefined;
   readonly nextStep?: Task | undefined;
   readonly needsStart?: boolean;
+  readonly link?: string;
   readonly clock: Clock;
   readonly actions: TaskActions;
 }
@@ -25,10 +26,10 @@ function StartButton({ title, panel, switchTo }: StartProperties & { readonly ti
 export function TaskCard({ task, clock, actions, ...details }: TaskCardProperties) {
   const card = useTaskCard(task, actions);
   const { title, notes } = task;
-  const { parent, nextStep, needsStart = false } = details;
+  const { parent, nextStep, needsStart = false, link = '' } = details;
   const goal = parent ? `A step towards “${parent.title}”` : '';
   const next = nextStep ? `Next step: ${nextStep.title}` : '';
-  const items = [goal, card.projectText, describeTask(task, clock), next];
+  const items = [link, goal, card.projectText, describeTask(task, clock), next];
   const start = needsStart && (
     <StartButton title={title} panel={card.panel} switchTo={card.switchTo} />
   );

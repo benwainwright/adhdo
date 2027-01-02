@@ -2,13 +2,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
 import { TaskPage } from '#src/pages/TaskPage.tsx';
-import { PASSPORT } from '#stories/sample-data.ts';
+import { PASSPORT, TAX } from '#stories/sample-data.ts';
 
 const renderPage = (data: typeof PASSPORT | undefined) => {
   const save = vi.fn(() => Promise.resolve());
   const close = vi.fn();
   const state = { kind: 'ready', data } as const;
-  const page = { heading: 'Edit task', saveLabel: 'Save', retry: vi.fn() };
+  const tasks = [PASSPORT, TAX];
+  const page = { heading: 'Edit task', saveLabel: 'Save', retry: vi.fn(), tasks };
   render(<TaskPage {...page} {...{ state, save, close }} />);
   return { save, close };
 };
@@ -30,6 +31,7 @@ it('edits every detail', async () => {
     'Not before': '2027-01-05',
     Until: '2027-01-09',
     'Suggest it on': 'chosen',
+    'Only after': TAX.id,
   };
   for (const [label, value] of Object.entries(values)) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -50,6 +52,7 @@ it('edits every detail', async () => {
     hopedFrom: '2027-01-05',
     hopedUntil: '2027-01-09',
     allowedDays: ['monday', 'thursday'],
+    dependsOn: [TAX.id],
   });
 });
 

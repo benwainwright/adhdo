@@ -1,6 +1,9 @@
 import type { Loadable } from '#src/components/core/LoadStatus.tsx';
 import type { Outcome } from '#src/data/useCommands.ts';
 
+export const listLoaded = <Item>(state: Loadable<readonly Item[]>): readonly Item[] =>
+  state.kind === 'ready' ? state.data : [];
+
 export const saveIfFound = async <Item>(
   found: Item | undefined,
   save: (item: Item) => Promise<Outcome>,

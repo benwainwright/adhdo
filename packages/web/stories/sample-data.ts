@@ -28,6 +28,7 @@ export const PASSPORT: Task = {
   estimateMinutes: 20,
   effort: 'low',
   importance: 'normal',
+  dependsOn: [],
   status: 'available',
   deferredUntil: null,
   timesDeferred: 0,

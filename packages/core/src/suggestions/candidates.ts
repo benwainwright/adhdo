@@ -1,6 +1,7 @@
 import { countDaysBetween, type Clock } from '#src/dates.ts';
 import { findDayOpened } from '#src/work/allowed-days.ts';
 import { findDeadlineRisks } from '#src/work/deadlines.ts';
+import { findHeldDeadline } from '#src/work/dependencies.ts';
 import { isMissingStep, type Project } from '#src/work/projects.ts';
 import { findNextDate, isOpportunity, type Responsibility } from '#src/work/responsibilities.ts';
 import { isPutOffTask } from '#src/work/stuck.ts';
@@ -60,8 +61,10 @@ function findAgePoints(task: Task, { now }: Clock) {
   return (Math.min(days, DAYS_TO_FULL_AGE) / DAYS_TO_FULL_AGE) * most;
 }
 
-const isStepToDeadline = ({ parentId }: Task, { tasks, today }: Situation) =>
-  tasks.some((task) => task.id === parentId && isInSight(task, today));
+const isStepToDeadline = ({ id, parentId }: Task, { tasks, today }: Situation) =>
+  [tasks.find((task) => task.id === parentId), findHeldDeadline({ id }, tasks)].some(
+    (task) => task !== undefined && isInSight(task, today),
+  );
 
 function listProjectFactors(project: Pick<Project, 'importance'> | undefined): Factor[] {
   switch (project?.importance) {

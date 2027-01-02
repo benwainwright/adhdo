@@ -1,6 +1,7 @@
 import { countDaysBetween, findLocalDate, type Clock } from '#src/dates.ts';
 import type { Workload } from '#src/suggestions/suggestions.ts';
-import type { Task } from './tasks.ts';
+import { isBlocked, listStartingPoints } from './dependencies.ts';
+import { isOpenTask, type Task } from './tasks.ts';
 
 const QUICK_MINUTES = 30;
 const LONG_MINUTES = 120;
@@ -18,11 +19,10 @@ export function findNoticeDays({
   return estimateMinutes !== null && estimateMinutes <= QUICK_MINUTES ? QUICK_NOTICE : USUAL_NOTICE;
 }
 
-export const isOpenTask = ({ status }: Pick<Task, 'status'>) =>
-  status === 'available' || status === 'waiting';
-
-export const findNextStep = ({ id }: Pick<Task, 'id'>, tasks: readonly Task[]) =>
-  tasks.find((task) => task.parentId === id && isOpenTask(task));
+export function findNextStep({ id }: Pick<Task, 'id'>, tasks: readonly Task[]) {
+  const steps = tasks.filter((task) => task.parentId === id && isOpenTask(task));
+  return steps.find((step) => !isBlocked(step, tasks)) ?? steps[0];
+}
 
 export const isWorthStarting = (task: Task, tasks: readonly Task[]) =>
   task.status === 'available' &&
@@ -51,7 +51,12 @@ export function listDeadlines(
     .toSorted((first, second) => first.daysLeft - second.daysLeft);
 }
 
-export const findDeadlineRisks = (workload: Pick<Workload, 'tasks' | 'fullDays'>, clock: Clock) =>
-  listDeadlines(workload, clock)
+export function findDeadlineRisks(
+  workload: Pick<Workload, 'tasks' | 'fullDays'>,
+  clock: Clock,
+): readonly Task[] {
+  const risks = listDeadlines(workload, clock)
     .filter(({ task, usableDaysLeft }) => usableDaysLeft <= findNoticeDays(task))
-    .map(({ task }) => task);
+    .flatMap(({ task }) => listStartingPoints(task, workload.tasks));
+  return [...new Set(risks)];
+}

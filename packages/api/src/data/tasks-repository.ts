@@ -1,6 +1,8 @@
 import {
   countDeferrals,
   findObstacle,
+  isCircular,
+  type Dependent,
   type NewTask,
   type TaskChange,
   type TaskDetails,
@@ -106,6 +108,24 @@ export class TasksRepository extends Repository<typeof tasks> {
       .orderBy(desc(this.table.finishedAt), desc(this.table.id))
       .limit(MOST_FINISHED);
     return rows.map((row) => toTask(row));
+  }
+
+  public async findDependencyProblem(ownerId: string, { id, dependsOn }: Dependent) {
+    if (dependsOn.length === 0) {
+      return;
+    }
+    const { table } = this;
+    const owned = await this.database
+      .select({ id: table.id, parentId: table.parentId, dependsOn: table.dependsOn })
+      .from(table)
+      .where(eq(table.ownerId, ownerId));
+    const known = new Set(owned.map((each) => each.id));
+    if (dependsOn.some((each) => !known.has(each))) {
+      return 'No such task to wait for';
+    }
+    return isCircular({ id, dependsOn }, owned)
+      ? 'These tasks would wait for each other'
+      : undefined;
   }
 
   public async saveTaskOnce(ownerId: string, details: NewTask) {

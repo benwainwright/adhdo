@@ -14,11 +14,12 @@ import styles from './ProjectList.module.css';
 
 interface ProjectStepProperties {
   readonly step: Task;
+  readonly link: string;
   readonly clock: Clock;
   readonly actions: TaskActions;
 }
 
-export function ProjectStep({ step, clock, actions }: ProjectStepProperties) {
+export function ProjectStep({ step, link, clock, actions }: ProjectStepProperties) {
   const card = useTaskCard(step, actions);
   const { title } = step;
   if (card.panel === 'edit') {
@@ -33,7 +34,7 @@ export function ProjectStep({ step, clock, actions }: ProjectStepProperties) {
           <DoneButton subject={title} onPress={card.finish} />
           <div className={styles['text']}>
             <p>{title}</p>
-            <Meta mark={describeDeadline(step, clock)} items={[describeTask(step, clock)]} />
+            <Meta mark={describeDeadline(step, clock)} items={[link, describeTask(step, clock)]} />
           </div>
           {more}
           {card.panel !== 'none' && (

@@ -5,10 +5,11 @@ import { EffortFields } from '#src/components/domain/tasks/EffortFields.tsx';
 import { ProjectField } from '#src/components/domain/tasks/ProjectField/ProjectField.tsx';
 import { IMPORTANCE_OPTIONS } from '#src/components/domain/tasks/task-options.ts';
 import { DayFields } from './DayFields.tsx';
+import { DependencyFields, type DependencyFieldsProperties } from './DependencyFields.tsx';
 import styles from './TaskForm.module.css';
-import { DeadlineFields, HopeFields, type TaskFieldsProperties } from './TaskTiming.tsx';
+import { DeadlineFields, HopeFields } from './TaskTiming.tsx';
 
-export function TaskExtras({ values, setValue }: TaskFieldsProperties) {
+export function TaskExtras({ values, setValue, ...known }: DependencyFieldsProperties) {
   const makeSetter = (name: 'notes' | 'projectId' | 'importance') => (value: string) => {
     setValue({ [name]: value });
   };
@@ -33,6 +34,7 @@ export function TaskExtras({ values, setValue }: TaskFieldsProperties) {
       <DeadlineFields values={values} setValue={setValue} />
       <HopeFields values={values} setValue={setValue} />
       <DayFields values={values} setValue={setValue} />
+      <DependencyFields {...known} values={values} setValue={setValue} />
     </div>
   );
 }

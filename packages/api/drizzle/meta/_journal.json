@@ -134,6 +134,13 @@
       "when": 1798882715443,
       "tag": "0018_task_allowed_days",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798903926795,
+      "tag": "0019_task_depends_on",
+      "breakpoints": true
     }
   ]
 }

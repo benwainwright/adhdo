@@ -1,8 +1,8 @@
 import { findLocalDate, type Clock } from '#src/dates.ts';
 import { findCurrentPlan, findPlanWeek, findSunday } from '#src/planning/plans.ts';
 import { isOpenBetween } from '#src/work/allowed-days.ts';
-import { isOpenTask } from '#src/work/deadlines.ts';
-import type { Task } from '#src/work/tasks.ts';
+import { isBlocked } from '#src/work/dependencies.ts';
+import { isOpenTask, type Task } from '#src/work/tasks.ts';
 import type { Workload } from './suggestions.ts';
 
 export interface Situation extends Workload {
@@ -33,6 +33,7 @@ export type Hold =
   | 'deadline-risk'
   | 'waiting'
   | 'finished'
+  | 'blocked'
   | 'deferred'
   | 'not-yet'
   | 'parent'
@@ -40,9 +41,12 @@ export type Hold =
   | 'steps'
   | 'put-off';
 
-function findOwnHold(task: Task, { today, lastDay }: Situation): Hold | null {
+function findOwnHold(task: Task, { today, lastDay, tasks }: Situation): Hold | null {
   if (task.status !== 'available') {
     return task.status === 'waiting' ? 'waiting' : 'finished';
+  }
+  if (isBlocked(task, tasks)) {
+    return 'blocked';
   }
   if (task.deferredUntil !== null && task.deferredUntil > today) {
     return 'deferred';

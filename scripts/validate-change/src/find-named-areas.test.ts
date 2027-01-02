@@ -13,6 +13,7 @@ test.each([
   ['packages/api/src/settings/welcome.ts', ['welcome', 'settings']],
   ['packages/api/src/check-ins/check-in-routes.ts', ['home']],
   ['packages/core/src/suggestions.ts', ['home']],
+  ['packages/core/src/work/dependencies.ts', ['tasks']],
   ['packages/web/src/ui.tsx', []],
   ['scripts/validate-change/src/import-graph.ts', []],
 ])('finds the features %s is named after', (path, names) => {

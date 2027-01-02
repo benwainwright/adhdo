@@ -20,7 +20,7 @@ export interface TaskBacklogProperties {
 
 export function TaskBacklog({ state, notice, clock, actions, add, retry }: TaskBacklogProperties) {
   const tasks = state.kind === 'ready' ? state.data : [];
-  const { groups, findParent, ...adding } = useTaskBacklog({ tasks, clock, add });
+  const { groups, describe, ...adding } = useTaskBacklog({ tasks, clock, add });
   return (
     <>
       <NewTask {...adding} />
@@ -33,7 +33,7 @@ export function TaskBacklog({ state, notice, clock, actions, add, retry }: TaskB
         <BacklogGroup
           key={group.name}
           group={group}
-          findParent={findParent}
+          describe={describe}
           clock={clock}
           actions={actions}
         />

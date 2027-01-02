@@ -24,6 +24,8 @@ export const effort = z.enum(EFFORTS).default('unknown');
 export const importance = z.enum(IMPORTANCES).default('normal');
 export const estimateMinutes = z.int().min(1).max(LONGEST_ESTIMATE).nullable().default(null);
 
+export const MOST_DEPENDENCIES = 20;
+
 const taskFields = z.object({
   title,
   notes,
@@ -36,6 +38,7 @@ const taskFields = z.object({
   estimateMinutes,
   effort,
   importance,
+  dependsOn: z.array(z.uuid()).max(MOST_DEPENDENCIES).default([]),
 });
 
 type Timing = Pick<z.infer<typeof taskFields>, 'dueDate' | 'dueTime' | 'hopedFrom' | 'hopedUntil'>;
@@ -74,6 +77,9 @@ export const task = taskFields.extend({
   finishedAt: z.iso.datetime().nullable(),
 });
 export type Task = z.infer<typeof task>;
+
+export const isOpenTask = ({ status }: Pick<Task, 'status'>) =>
+  status === 'available' || status === 'waiting';
 
 export const taskList = z.object({ tasks: z.array(task) });
 

@@ -159,6 +159,7 @@ export const tasks = pgTable(
     hopedFrom: date('hoped_from'),
     hopedUntil: date('hoped_until'),
     allowedDays: jsonb('allowed_days').$type<Weekday[]>().default([]).notNull(),
+    dependsOn: jsonb('depends_on').$type<string[]>().default([]).notNull(),
     estimateMinutes: integer('estimate_minutes'),
     effort: text('effort', { enum: EFFORTS }).notNull(),
     importance: text('importance', { enum: IMPORTANCES }).notNull(),

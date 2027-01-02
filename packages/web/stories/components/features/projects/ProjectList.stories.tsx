@@ -5,6 +5,7 @@ import { CLOCK, MEASURE, SHELVES, SPANISH } from '#stories/sample-data.ts';
 
 const save = () => Promise.resolve('saved' as const);
 const MANY = ['1', '2', '3', '4'].map((id) => ({ ...SHELVES, id, title: `Project ${id}` }));
+const DRILL = { ...MEASURE, id: 'drill', title: 'Drill the holes', dependsOn: [MEASURE.id] };
 
 const meta = {
   component: ProjectList,
@@ -28,6 +29,9 @@ type Story = StoryObj<typeof meta>;
 export const Ready: Story = {};
 export const MissingStep: Story = {
   args: { state: { kind: 'ready', data: { projects: [SHELVES], tasks: [] } } },
+};
+export const StepAfterAnother: Story = {
+  args: { state: { kind: 'ready', data: { projects: [SHELVES], tasks: [MEASURE, DRILL] } } },
 };
 export const ManyActive: Story = {
   args: { state: { kind: 'ready', data: { projects: MANY, tasks: [] } } },

@@ -24,6 +24,14 @@ it('asks for a small first step towards a deadline', async () => {
   expect(start).toHaveBeenCalledWith(BIG, 'Find the letter');
 });
 
+it('shows what has to be done before the deadline’s own task', () => {
+  const held = { ...BIG, dependsOn: [PASSPORT.id] };
+  renderRisks([held, PASSPORT]);
+  expect(screen.getByRole('heading', { name: PASSPORT.title })).toBeVisible();
+  expect(screen.getByText(/Needed for “File tax return”/)).toBeVisible();
+  expect(screen.queryByRole('heading', { name: BIG.title })).toBeNull();
+});
+
 it('shows the next step once there is one', () => {
   renderRisks([BIG, { ...PASSPORT, title: 'Find the letter', parentId: BIG.id }]);
   expect(screen.getByText(/Next step: Find the letter/)).toBeVisible();

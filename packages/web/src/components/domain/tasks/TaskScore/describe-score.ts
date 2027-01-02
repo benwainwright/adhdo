@@ -24,6 +24,7 @@ const HOLD_TEXT = new Map<Hold, string>([
   ['deadline-risk', 'it’s with your real deadlines instead.'],
   ['waiting', 'it’s waiting on someone.'],
   ['finished', 'it’s finished.'],
+  ['blocked', 'something else has to be done first.'],
   ['deferred', 'you put it off until later.'],
   ['not-yet', 'today isn’t one of its days.'],
   ['parent', 'the task it belongs to is resting.'],

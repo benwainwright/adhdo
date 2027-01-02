@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'bun:test';
-import { findStart, saveIfFound } from '#src/routes/find-start.ts';
+import { findStart, listLoaded, saveIfFound } from '#src/routes/find-start.ts';
 import { PASSPORT, TAX } from '#stories/sample-data.ts';
 
 const READY = { kind: 'ready', data: [PASSPORT, TAX] } as const;
@@ -13,6 +13,11 @@ it('starts from what is saved, with any title typed since', () => {
     found: TAX,
     start: { kind: 'ready', data: { ...TAX, title: 'File it' } },
   });
+});
+
+it('lists nothing until it is loaded', () => {
+  expect(listLoaded(READY)).toEqual([PASSPORT, TAX]);
+  expect(listLoaded({ kind: 'loading' })).toEqual([]);
 });
 
 it('saves only what is still there', async () => {

@@ -7,20 +7,32 @@ import { MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 
 const succeed = (): Promise<Outcome> => Promise.resolve('saved');
 
-const renderCard = () => {
+const renderCard = (tasks = [PASSPORT, MEASURE]) => {
   const save = vi.fn(succeed);
   const actions = {
     update: vi.fn(succeed),
     save,
     steps: { add: vi.fn(succeed), update: succeed, save: succeed, split: succeed, start: succeed },
   };
-  const properties = { project: SHELVES, tasks: [PASSPORT, MEASURE], actions };
+  const properties = { project: SHELVES, tasks, actions };
   return { actions, ...renderHook(() => useProjectCard(properties)) };
 };
 
 it('shows only the project’s own steps', () => {
   const { result } = renderCard();
   expect(result.current).toMatchObject({ steps: [MEASURE], isMissingStep: false });
+});
+
+it('keeps steps that come after something else out of the way', () => {
+  const drill = { ...MEASURE, id: '1', title: 'Drill', dependsOn: [MEASURE.id] };
+  const { result } = renderCard([drill, MEASURE]);
+  expect(result.current).toMatchObject({ steps: [MEASURE, drill], limit: 1 });
+  expect(result.current.describeStep(drill)).toBe('After “Measure the alcove”');
+});
+
+it('shows a few steps at first', () => {
+  const steps = ['1', '2', '3', '4'].map((id) => ({ ...MEASURE, id }));
+  expect(renderCard(steps).result.current.limit).toBe(3);
 });
 
 it('closes its panel once a change is made', () => {

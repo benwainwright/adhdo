@@ -17,6 +17,7 @@ export function ShortList<Item extends { readonly id: string }>({
   children,
 }: ShortListProperties<Item>) {
   const { shown, hiddenCount, showAll } = useShortList(items, limit);
+  const label = `Show ${String(hiddenCount)}${shown.length === 0 ? '' : ' more'}`;
   return (
     <>
       <ul className={styles['items']} aria-label={name}>
@@ -26,12 +27,7 @@ export function ShortList<Item extends { readonly id: string }>({
       </ul>
       {hiddenCount > 0 && (
         <div className={styles['more']}>
-          <Button
-            look="quiet"
-            label={`Show ${String(hiddenCount)} more`}
-            description={`Show ${String(hiddenCount)} more: ${name}`}
-            onPress={showAll}
-          />
+          <Button look="quiet" label={label} description={`${label}: ${name}`} onPress={showAll} />
         </div>
       )}
     </>

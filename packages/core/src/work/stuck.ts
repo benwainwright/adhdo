@@ -7,6 +7,7 @@ import {
 } from '#src/suggestions/situation.ts';
 import type { Workload } from '#src/suggestions/suggestions.ts';
 import { DEFERRALS_BEFORE_ASKING } from './deferrals.ts';
+import { isBlocked } from './dependencies.ts';
 import type { Project } from './projects.ts';
 import type { Task } from './tasks.ts';
 
@@ -53,10 +54,11 @@ const isStuckProject = ({ id, status, movedAt }: Project, { planned, today }: Si
   !planned.has(id) &&
   countDaysBetween(findDay(movedAt), today) >= PROJECT_DAYS_BEFORE_ASKING;
 
-function isWaitingTask(task: Task, { projects, today }: Situation) {
+function isWaitingTask(task: Task, { projects, tasks, today }: Situation) {
   const project = projects.find(({ id }) => id === task.projectId);
   return (
     task.status === 'waiting' &&
+    !isBlocked(task, tasks) &&
     (project === undefined || project.status === 'active') &&
     countDaysBetween(findLastConsidered(task), today) >= WAITING_DAYS_BEFORE_ASKING
   );

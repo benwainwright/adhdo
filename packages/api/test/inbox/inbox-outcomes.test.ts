@@ -44,6 +44,18 @@ it(
 );
 
 it(
+  'leaves an item alone when its task would come after an unknown one',
+  withAccounts(async ({ cookieFor, send }) => {
+    const cookie = await cookieFor(ADMIN);
+    await send('/api/inbox', { method: 'POST', cookie, body: ITEM });
+    const body = { kind: 'task', task: { ...TASK, dependsOn: [crypto.randomUUID()] } };
+    const refused = await send(OUTCOME, { method: 'PUT', cookie, body });
+    expect(refused.status).toBe(400);
+    expect(await readItems(await send('/api/inbox', { cookie }))).toMatchObject([ITEM]);
+  }),
+);
+
+it(
   'changes only the owner’s items',
   withAccounts(async ({ approveAda, cookieFor, send }) => {
     await approveAda();

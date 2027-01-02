@@ -22,6 +22,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {};
 export const NeedsAStart: Story = { args: { tasks: [TALK] } };
+export const AfterAnother: Story = {
+  args: { tasks: [{ ...TALK, dependsOn: [PASSPORT.id] }, PASSPORT] },
+};
 export const Started: Story = {
   args: { tasks: [TALK, { ...PASSPORT, title: 'Pick a subject', parentId: TALK.id }] },
 };

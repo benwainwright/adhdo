@@ -42,6 +42,15 @@ it('says why a task isn’t being suggested', () => {
   });
 });
 
+it('says when something else has to be done first', () => {
+  const task = { ...PLUMBER, status: 'available' as const, dependsOn: [PASSPORT.id] };
+  expect(renderScore({ task }).state).toMatchObject({
+    data: {
+      hold: 'It isn’t being suggested at the moment, as something else has to be done first.',
+    },
+  });
+});
+
 it('passes on that the rest is loading or couldn’t be loaded', () => {
   expect(renderScore({ source: { state: { kind: 'failed' }, retry } })).toEqual({
     state: { kind: 'failed' },

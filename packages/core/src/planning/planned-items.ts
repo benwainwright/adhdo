@@ -1,6 +1,7 @@
 import { addDays } from '#src/dates.ts';
 import type { Workload } from '#src/suggestions/suggestions.ts';
-import type { Task } from '#src/work/tasks.ts';
+import { isBlocked } from '#src/work/dependencies.ts';
+import { isOpenTask, type Task } from '#src/work/tasks.ts';
 import type { Objective, WeeklyPlan } from './plans.ts';
 
 export interface PlannedItem extends Objective {
@@ -17,7 +18,7 @@ function findPlannedItem(
 ) {
   switch (kind) {
     case 'task': {
-      return tasks.find((each) => each.id === id);
+      return tasks.find((each) => each.id === id && !(isOpenTask(each) && isBlocked(each, tasks)));
     }
     case 'project': {
       return projects.find((each) => each.id === id);

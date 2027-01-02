@@ -26,15 +26,27 @@ it('keeps waiting, resting and paused tasks apart from the rest', () => {
   const lesson = { ...PASSPORT, id: '2', projectId: SPANISH.id };
   const bank = { ...PASSPORT, id: '3', allowedDays: ['friday' as const] };
   const later = { ...PASSPORT, id: '4', hopedFrom: '2027-01-05' };
-  const tasks = [PASSPORT, lesson, PLUMBER, GARDEN, back, MEASURE, bank, later];
+  const next = { ...PASSPORT, id: '5', dependsOn: [PASSPORT.id] };
+  const tasks = [PASSPORT, lesson, PLUMBER, GARDEN, back, MEASURE, bank, later, next];
   const options = { tasks, clock: CLOCK, add };
   const { result } = renderHook(() => useTaskBacklog(options), { wrapper });
   expect(result.current.groups).toEqual([
-    { name: 'Ready when you are', tasks: [PASSPORT, back, MEASURE] },
-    { name: 'Waiting on someone', tasks: [PLUMBER] },
-    { name: 'Resting', tasks: [GARDEN, bank, later] },
-    { name: 'In a paused project', tasks: [lesson] },
+    { name: 'Ready when you are', limit: 10, tasks: [PASSPORT, back, MEASURE] },
+    { name: 'Waiting on someone', limit: 10, tasks: [PLUMBER] },
+    { name: 'Resting', limit: 10, tasks: [GARDEN, bank, later] },
+    { name: 'After something else', limit: 0, tasks: [next] },
+    { name: 'In a paused project', limit: 10, tasks: [lesson] },
   ]);
+});
+
+it('says what a task is part of and what it comes after', () => {
+  const step = { ...PASSPORT, id: '6', parentId: GARDEN.id, dependsOn: [PLUMBER.id] };
+  const options = { tasks: [GARDEN, PLUMBER, step], clock: CLOCK, add };
+  const { result } = renderHook(() => useTaskBacklog(options));
+  expect(result.current.describe(step)).toEqual({
+    parent: GARDEN,
+    link: `After “${PLUMBER.title}”`,
+  });
 });
 
 it('keeps the new task open until it is saved or cancelled', async () => {

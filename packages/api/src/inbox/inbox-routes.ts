@@ -14,6 +14,7 @@ import { validateJsonBody, type JsonContext } from '#src/app/json-body.ts';
 import { readPathId } from '#src/app/path-id.ts';
 import type { WithAppData } from '#src/data/app-data.ts';
 import { HttpStatus } from '#src/http-status.ts';
+import { findTaskProblem } from '#src/tasks/find-task-problem.ts';
 
 const captureOnce = capture.extend({ id: z.uuid().default(() => randomUUID()) });
 
@@ -34,17 +35,18 @@ const saveWith = (withData: WithAppData) =>
     },
   );
 
-const findProjectId = (outcome: InboxOutcome) =>
-  outcome.kind === 'task' ? outcome.task.projectId : null;
-
 const updateOutcomeWith = (withData: WithAppData) =>
   withData(
-    { write: ['inbox', 'tasks', 'responsibilities'], readWrite: ['projects'] },
-    async ({ inbox, projects }, context: JsonContext<InboxOutcome, SessionEnvironment>) => {
+    { write: ['inbox', 'responsibilities'], readWrite: ['projects', 'tasks'] },
+    async ({ inbox, ...sources }, context: JsonContext<InboxOutcome, SessionEnvironment>) => {
       const outcome = context.req.valid('json');
       const owner = findOwner(context);
-      if (!(await projects.isAllowed(owner, findProjectId(outcome)))) {
-        return context.json({ error: 'No such project' }, HttpStatus.BadRequest);
+      const problem =
+        outcome.kind === 'task'
+          ? await findTaskProblem({ owner, ...sources }, outcome.task)
+          : undefined;
+      if (problem !== undefined) {
+        return context.json({ error: problem }, HttpStatus.BadRequest);
       }
       const result = await inbox.updateOutcome(owner, { id: readPathId(context), outcome });
       if (result === 'missing') {

@@ -16,6 +16,7 @@ import { validateJsonBody, type JsonContext } from '#src/app/json-body.ts';
 import { readPathId } from '#src/app/path-id.ts';
 import type { WithAppData } from '#src/data/app-data.ts';
 import { HttpStatus } from '#src/http-status.ts';
+import { findTaskProblem } from './find-task-problem.ts';
 
 type OwnedContext = Context<SessionEnvironment>;
 
@@ -33,13 +34,15 @@ const listFinishedWith = (withData: WithAppData) =>
 
 const createWith = (withData: WithAppData) =>
   withData(
-    { write: ['tasks'], read: ['projects'] },
+    { readWrite: ['tasks'], read: ['projects'] },
     async ({ tasks, projects }, context: JsonContext<NewTask, SessionEnvironment>) => {
       const details = context.req.valid('json');
-      if (!(await projects.isAllowed(findOwner(context), details.projectId))) {
-        return context.json({ error: 'No such project' }, HttpStatus.BadRequest);
+      const owner = findOwner(context);
+      const problem = await findTaskProblem({ owner, tasks, projects }, details);
+      if (problem !== undefined) {
+        return context.json({ error: problem }, HttpStatus.BadRequest);
       }
-      const saved = await tasks.saveTaskOnce(findOwner(context), details);
+      const saved = await tasks.saveTaskOnce(owner, details);
       return saved
         ? context.json(task.parse(saved), HttpStatus.Created)
         : context.json({ error: 'That ID is taken' }, HttpStatus.Conflict);
@@ -53,13 +56,15 @@ const answerWith = (context: Context, saved: unknown) =>
 
 const updateDetailsWith = (withData: WithAppData) =>
   withData(
-    { write: ['tasks'], read: ['projects'] },
+    { readWrite: ['tasks'], read: ['projects'] },
     async ({ tasks, projects }, context: JsonContext<TaskDetails, SessionEnvironment>) => {
       const details = { ...context.req.valid('json'), id: readPathId(context) };
-      if (!(await projects.isAllowed(findOwner(context), details.projectId))) {
-        return context.json({ error: 'No such project' }, HttpStatus.BadRequest);
+      const owner = findOwner(context);
+      const problem = await findTaskProblem({ owner, tasks, projects }, details);
+      if (problem !== undefined) {
+        return context.json({ error: problem }, HttpStatus.BadRequest);
       }
-      return answerWith(context, await tasks.updateDetails(findOwner(context), details));
+      return answerWith(context, await tasks.updateDetails(owner, details));
     },
   );
 

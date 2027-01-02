@@ -96,6 +96,41 @@ it(
 );
 
 it(
+  'puts a task after another, but never in a circle',
+  withAccounts(async ({ cookieFor, send }) => {
+    const cookie = await cookieFor(ADMIN);
+    const save = (body: unknown) => send('/api/tasks', { method: 'POST', cookie, body });
+    await save(DENTIST);
+    const after = await save({ ...TAX, dependsOn: [DENTIST.id] });
+    expect(after.status).toBe(201);
+    expect(await after.json()).toMatchObject({ dependsOn: [DENTIST.id] });
+    await send(CHANGES, { method: 'POST', cookie, body: { kind: 'complete' } });
+    const edit = (id: string, dependsOn: readonly string[]) =>
+      send(`/api/tasks/${id}`, { method: 'PUT', cookie, body: { title: 'Edited', dependsOn } });
+    const kept = await edit(TAX.id, [DENTIST.id]);
+    expect(await kept.json()).toMatchObject({ dependsOn: [DENTIST.id] });
+    const circular = await edit(DENTIST.id, [TAX.id]);
+    expect(circular.status).toBe(400);
+    expect(await circular.json()).toEqual({ error: 'These tasks would wait for each other' });
+  }),
+);
+
+it(
+  'refuses to put a task after one that isn’t this person’s',
+  withAccounts(async ({ approveAda, cookieFor, send }) => {
+    await approveAda();
+    const cookie = await cookieFor(ADMIN);
+    const ada = await cookieFor(ADA);
+    await send('/api/tasks', { method: 'POST', cookie, body: DENTIST });
+    const body = { ...TAX, dependsOn: [DENTIST.id] };
+    const refused = await send('/api/tasks', { method: 'POST', cookie: ada, body });
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({ error: 'No such task to wait for' });
+    expect(await readTasks(await send('/api/tasks', { cookie: ada }))).toEqual([]);
+  }),
+);
+
+it(
   'keeps each person’s tasks to themselves',
   withAccounts(async ({ approveAda, cookieFor, send }) => {
     await approveAda();

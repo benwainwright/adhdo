@@ -8,10 +8,11 @@ import { TaskDetailsForm } from '#src/components/domain/tasks/TaskForm/TaskDetai
 interface TaskPageProperties extends DetailsSource<Partial<Task>> {
   readonly saveLabel: string;
   readonly save: (details: TaskDetails) => Promise<unknown>;
+  readonly tasks: readonly Task[];
 }
 
-export function TaskPage({ saveLabel, save, ...source }: TaskPageProperties) {
-  const form = { name: source.heading, close: source.close, saveLabel, save };
+export function TaskPage({ saveLabel, save, tasks, ...source }: TaskPageProperties) {
+  const form = { name: source.heading, close: source.close, saveLabel, save, tasks };
   return (
     <DetailsFrame what="task" source={source}>
       {(start) => <TaskDetailsForm {...form} start={start} />}

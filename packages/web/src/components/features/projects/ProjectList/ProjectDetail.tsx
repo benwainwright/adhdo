@@ -14,7 +14,7 @@ interface ProjectDetailProperties {
 
 export function ProjectDetail({ project, clock, card, stepActions }: ProjectDetailProperties) {
   const { id, title } = project;
-  const steps = { name: `Steps for ${title}`, steps: card.steps, clock, actions: stepActions };
+  const steps = { name: `Steps for ${title}`, card, clock, actions: stepActions };
   const stepForm = { name: `New step for ${title}`, saveLabel: 'Save step' };
   return (
     <>

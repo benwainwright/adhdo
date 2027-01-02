@@ -14,6 +14,7 @@ export interface TaskFormValues {
   readonly estimate: string;
   readonly effort: string;
   readonly importance: string;
+  readonly dependsOn: readonly string[];
 }
 
 const toNullable = (value: string) => (value === '' ? null : value);
@@ -35,6 +36,7 @@ export const toTaskValues = (task: Partial<Task>): TaskFormValues => ({
   estimate: String(task.estimateMinutes ?? ''),
   effort: task.effort ?? 'unknown',
   importance: task.importance ?? 'normal',
+  dependsOn: task.dependsOn ?? [],
 });
 
 const parseTiming = (values: TaskFormValues) => ({
@@ -46,7 +48,7 @@ const parseTiming = (values: TaskFormValues) => ({
 });
 
 export function parseTaskValues(values: TaskFormValues): TaskDetails | undefined {
-  const { title, notes, projectId, estimate, effort, importance } = values;
+  const { title, notes, projectId, estimate, effort, importance, dependsOn } = values;
   const details = taskDetails.safeParse({
     ...parseTiming(values),
     title,
@@ -55,6 +57,7 @@ export function parseTaskValues(values: TaskFormValues): TaskDetails | undefined
     estimateMinutes: estimate === '' ? null : Number(estimate),
     effort,
     importance,
+    dependsOn,
   });
   return details.success ? details.data : undefined;
 }

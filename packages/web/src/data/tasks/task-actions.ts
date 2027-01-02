@@ -27,8 +27,7 @@ const expectFinished = (cache: QueryClient, { task, kind }: FinishedChange) => {
   const finishedAt = new Date().toISOString();
   if (kind === 'complete') {
     addFinished(cache, { ...task, status: 'completed', finishedAt });
-  }
-  if (kind === 'archive') {
+  } else if (kind === 'archive') {
     addFinished(cache, { ...task, status: 'archived', finishedAt });
   }
 };

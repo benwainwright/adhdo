@@ -1,5 +1,5 @@
 import { listRecentlyFinished, type Clock, type Task, type Workload } from '@starter/core';
-import { DatedRow } from '#src/components/core/DatedRow/DatedRow.tsx';
+import { FinishedRow } from '#src/components/core/FinishedRow/FinishedRow.tsx';
 import { Part } from '#src/components/core/Part/Part.tsx';
 import { ShortList } from '#src/components/core/ShortList/ShortList.tsx';
 import { formatDay } from '#src/lib/format.ts';
@@ -18,7 +18,7 @@ export function WeekReview({ data, clock }: WeekReviewProperties) {
     <Part isFramed name={NAME}>
       {finished.length === 0 && <p>It was a quiet one. That’s all right, this week is new.</p>}
       <ShortList name={NAME} items={finished} limit={FEW}>
-        {({ title, on }) => <DatedRow when={formatDay(on)} text={title} />}
+        {({ title, on }) => <FinishedRow text={title} when={formatDay(on)} />}
       </ShortList>
     </Part>
   );

@@ -231,7 +231,7 @@ jobs:
           url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --skip-domain --token="$VERCEL_API_TOKEN")
           echo "url=$url" | tee -a "$GITHUB_OUTPUT"
 
-  # Once everything has passed, puts the uploaded build live.
+  # Once everything has passed, migrates the production database and puts the uploaded build live.
   deploy:
     name: Deploy to Vercel
     needs: [upload, lint, unit-tests, coverage, e2e]
@@ -254,7 +254,12 @@ jobs:
           merge-multiple: true
       - name: Check that every end-to-end test file ran
         run: diff <(ls e2e/*.spec.ts | sort) <(sort -u e2e-files/*.txt)
+      - uses: ./.github/actions/install-packages
       - uses: ./.github/actions/link-vercel
+      # Runs before the new version goes live, so that its tables and columns are there.
+      # If it fails, the version before stays live.
+      - name: Migrate the production database
+        run: npx --yes "$VERCEL_CLI" env run -e production --token="$VERCEL_API_TOKEN" -- npm run db:migrate -w @starter/api
       - name: vercel promote
         run: npx --yes "$VERCEL_CLI" promote "$UPLOADED" --yes --token="$VERCEL_API_TOKEN"
         env:

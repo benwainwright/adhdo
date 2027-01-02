@@ -360,6 +360,10 @@ Do not automatically fix or format unrelated files.
 
 - `npm run db:generate` - generate database migrations.
 
+CI applies new migrations to production just before it promotes a release. The version
+already live must keep working with the migrated database, so remove a column or table only
+in a release after the one that stops using it.
+
 ### CI
 
 - `gh run list --branch main --limit 5` - discover recent CI runs.

@@ -1,40 +1,33 @@
-import { findSkipDate, type Responsibility } from '@starter/core';
+import { ActionMenu } from '#src/components/core/ActionMenu/ActionMenu.tsx';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { Card } from '#src/components/core/Card/Card.tsx';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
-import { usePanels } from '#src/hooks/usePanels.ts';
-import { QuietCard } from './QuietCard.tsx';
-import type { SuggestionControls } from './today-actions.ts';
+import {
+  useResponsibilitySuggestion,
+  type ResponsibilitySuggestionOptions,
+} from './useResponsibilitySuggestion.ts';
 
-interface ResponsibilitySuggestionProperties extends SuggestionControls {
-  readonly responsibility: Responsibility;
-}
-
-export function ResponsibilitySuggestion(properties: ResponsibilitySuggestionProperties) {
-  const { responsibility, about, today, actions, skip, keepPlace } = properties;
-  const { panel, leave, switchTo } = usePanels<'defer' | 'more'>();
+export function ResponsibilitySuggestion(options: ResponsibilitySuggestionOptions) {
+  const suggestion = useResponsibilitySuggestion(options);
+  const { responsibility, about, today, skip } = options;
   const { title } = responsibility;
-  const finish = () => {
-    keepPlace();
-    void actions.responsibilities.complete(responsibility, today);
-  };
-  const delay = (until: string) => {
-    leave();
-    void actions.responsibilities.update(responsibility, { kind: 'defer', until });
-  };
-  const skipThisTime = () => {
-    delay(findSkipDate(responsibility, today));
-  };
-  const more = [
-    { label: 'Do later', onPress: switchTo('defer') },
-    { label: 'Skip this time', onPress: skipThisTime },
-  ];
-  const quiet = { title, about, finish, skip, isOpen: panel === 'more' };
-  return (
-    <QuietCard {...quiet} switchMore={switchTo('more')}>
-      {panel === 'more' && (
-        <ButtonRow look="quiet" name={`More for ${title}`} subject={title} actions={more} />
+  const { delay, leave } = suggestion;
+  const other = [{ label: 'Show another', onPress: skip }];
+  const below = (
+    <>
+      <ButtonRow look="quiet" name={`Instead of ${title}`} subject={title} actions={other} />
+      {suggestion.isPuttingOff && (
+        <DeferChoices {...{ title, today }} defer={delay} close={leave} />
       )}
-      {panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
-    </QuietCard>
+    </>
+  );
+  return (
+    <ActionMenu subject={title} actions={suggestion.menu}>
+      {(more) => (
+        <Card name={title} finish={suggestion.finish} aside={more} below={below}>
+          {about}
+        </Card>
+      )}
+    </ActionMenu>
   );
 }

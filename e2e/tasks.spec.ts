@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseFromMenu, openMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -27,10 +28,17 @@ for (const width of [390, 1280]) {
     await expect(passport).toBeVisible();
     await expect(passport.getByText(/deadline|overdue|hoping/iu)).toBeHidden();
 
-    await page.getByRole('button', { name: 'More: Renew passport' }).click();
+    await expect(page.getByRole('button', { name: 'More: Renew passport' })).toHaveCSS(
+      'opacity',
+      '0',
+    );
+    const actions = await openMenu(page, 'Renew passport');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Do later: Renew passport' }).click();
+    await actions.getByRole('menuitem', { name: 'Do later' }).click();
     await expectAccessible(page);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('button', { name: 'In a week' })).toBeHidden();
+    await chooseFromMenu(page, 'Renew passport', 'Do later');
     await page.getByRole('button', { name: 'In a week' }).click();
     await expect(page.getByRole('region', { name: 'Resting' })).toContainText('Renew passport');
 

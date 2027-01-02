@@ -1,7 +1,7 @@
 import type { Responsibility } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferChoices.tsx';
-import { listChoices, listMore, type ResponsibilityCardState } from './list-actions.ts';
+import { listChoices, type ResponsibilityCardState } from './list-actions.ts';
 
 interface ResponsibilityButtonsProperties {
   readonly responsibility: Responsibility;
@@ -21,11 +21,10 @@ export function ResponsibilityButtons({
   };
   return (
     <>
-      {card.panel === 'more' && (
-        <ButtonRow {...row} name={`More for ${title}`} actions={listMore(card)} />
-      )}
       {choices.length > 0 && <ButtonRow {...row} name={`Next for ${title}`} actions={choices} />}
-      {card.panel === 'defer' && <DeferChoices title={title} today={today} defer={delay} />}
+      {card.panel === 'defer' && (
+        <DeferChoices {...{ title, today }} defer={delay} close={card.leave} />
+      )}
     </>
   );
 }

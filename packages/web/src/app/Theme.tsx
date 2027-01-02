@@ -21,6 +21,7 @@ const THEME = {
     borderRadiusLG: 10,
   },
   components: {
+    Dropdown: { paddingBlock: 10, controlPaddingHorizontal: 14 },
     Button: {
       primaryShadow: 'none',
       defaultShadow: 'none',

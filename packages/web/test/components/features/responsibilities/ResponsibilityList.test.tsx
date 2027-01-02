@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
 import { ResponsibilityList } from '#src/components/features/responsibilities/ResponsibilityList/ResponsibilityList.tsx';
 import { CLEANING, CLOCK, PLANTS } from '#stories/sample-data.ts';
+import { chooseFromMenu } from '#test/support/choose-from-menu.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
 
@@ -49,17 +50,22 @@ const PAUSED = { ...CLEANING, status: 'paused' as const };
 const DELETED = { ...CLEANING, status: 'archived' as const };
 
 it.each([
-  { responsibility: CLEANING, labels: ['More', 'Pause'], kind: 'pause' },
-  { responsibility: CLEANING, labels: ['More', 'Delete'], kind: 'archive' },
-  { responsibility: PAUSED, labels: ['Resume'], kind: 'resume' },
-  { responsibility: PAUSED, labels: ['Delete'], kind: 'archive' },
-  { responsibility: DELETED, labels: ['Bring back'], kind: 'resume' },
-])('offers $labels when it is $responsibility.status', async (example) => {
+  { responsibility: CLEANING, label: 'Pause', kind: 'pause' },
+  { responsibility: CLEANING, label: 'Delete', kind: 'archive' },
+  { responsibility: PAUSED, label: 'Delete', kind: 'archive' },
+])('has $label in the menu when it is $responsibility.status', async (example) => {
   const { actions } = renderList(example.responsibility);
-  for (const label of example.labels) {
-    await press(`${label}: Clean the bathroom`);
-  }
+  await chooseFromMenu('Clean the bathroom', example.label);
   expect(actions.update).toHaveBeenCalledWith(example.responsibility, { kind: example.kind });
+});
+
+it.each([
+  { responsibility: PAUSED, label: 'Resume' },
+  { responsibility: DELETED, label: 'Bring back' },
+])('offers $label when it is $responsibility.status', async ({ responsibility, label }) => {
+  const { actions } = renderList(responsibility);
+  await press(`${label}: Clean the bathroom`);
+  expect(actions.update).toHaveBeenCalledWith(responsibility, { kind: 'resume' });
 });
 
 it('puts one off with one more press', async () => {
@@ -78,15 +84,14 @@ it('skips one until it would next come round', async () => {
 it('keeps putting off among the other choices for one that can already wait', async () => {
   const { actions } = renderList(PLANTS);
   expect(screen.queryByRole('button', { name: 'Skip this time: Water the plants' })).toBeNull();
-  await press('More: Water the plants');
-  await press('Do later: Water the plants');
+  await chooseFromMenu('Water the plants', 'Do later');
   await press('In a week');
   expect(actions.update).toHaveBeenCalledWith(PLANTS, { kind: 'defer', until: '2027-01-11' });
 });
 
 it('edits one without asking when it was last done', async () => {
   const { actions } = renderList(PAUSED);
-  await press('Edit: Clean the bathroom');
+  await chooseFromMenu('Clean the bathroom', 'Edit');
   expect(screen.queryByLabelText('When you last did it (optional)')).toBeNull();
   fill('Roughly how many days between times', '10');
   await press('Save');

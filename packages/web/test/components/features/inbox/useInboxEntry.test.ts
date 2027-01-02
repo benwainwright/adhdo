@@ -35,7 +35,7 @@ it.each([
 
 it('sorts an item with one press', () => {
   const { item, sort, skip, result } = renderEntry();
-  const panels = [...result.current.actions, ...result.current.aside].map(({ label, onPress }) => {
+  const panels = result.current.actions.map(({ label, onPress }) => {
     act(() => {
       onPress();
     });
@@ -45,7 +45,6 @@ it('sorts an item with one press', () => {
     ['Keep as a note', 'none'],
     ['Skip for now', 'none'],
     ['Delete', 'none'],
-    ['More', 'more'],
   ]);
   expect(sort.mock.calls).toEqual([
     [item, { kind: 'note' }],
@@ -54,9 +53,9 @@ it('sorts an item with one press', () => {
   expect(skip).toHaveBeenCalledWith(item);
 });
 
-it('offers forms behind one more press', () => {
+it('offers forms from its menu', () => {
   const { result } = renderEntry();
-  const panels = result.current.more.map(({ label, onPress }) => {
+  const panels = result.current.menu.map(({ label, onPress }) => {
     act(() => {
       onPress();
     });

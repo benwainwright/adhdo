@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureThought } from './capture-thought.ts';
+import { chooseFromMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -37,8 +38,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByRole('button', { name: 'Delete: old errand' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'More: old errand' }).click();
-    await page.getByRole('button', { name: 'Make it a task with details: old errand' }).click();
+    await chooseFromMenu(page, 'old errand', 'Make it a task with details');
     await expect(page.getByLabel('Title')).toHaveValue('old errand');
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Cancel' }).click();

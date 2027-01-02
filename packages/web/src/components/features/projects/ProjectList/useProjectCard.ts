@@ -26,7 +26,7 @@ export interface ProjectCardOptions {
 }
 
 export function useProjectCard({ project, tasks, actions }: ProjectCardOptions) {
-  const { panel, leave, switchTo } = usePanels<'step' | 'edit' | 'more'>();
+  const { panel, leave, switchTo } = usePanels<'step' | 'edit'>();
   const leaveOnceSaved = async (saving: Saved) => {
     if ((await saving) === 'saved') {
       leave();

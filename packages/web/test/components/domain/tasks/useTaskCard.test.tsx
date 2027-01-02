@@ -31,11 +31,11 @@ it('opens one panel at a time and closes it again', () => {
   });
   expect(result.current.panel).toBe('defer');
   act(() => {
-    result.current.switchTo('more')();
+    result.current.switchTo('score')();
   });
-  expect(result.current.panel).toBe('more');
+  expect(result.current.panel).toBe('score');
   act(() => {
-    result.current.switchTo('more')();
+    result.current.switchTo('score')();
   });
   expect(result.current.panel).toBe('none');
   act(() => {

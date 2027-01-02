@@ -26,7 +26,7 @@ it('shows only the project’s own steps', () => {
 it('closes its panel once a change is made', () => {
   const { actions, result } = renderCard();
   act(() => {
-    result.current.switchTo('more')();
+    result.current.switchTo('step')();
   });
   act(() => {
     result.current.run('pause')();

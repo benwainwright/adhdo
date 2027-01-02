@@ -1,4 +1,4 @@
-import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { ActionMenu } from '#src/components/core/ActionMenu/ActionMenu.tsx';
 import { Card } from '#src/components/core/Card/Card.tsx';
 import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import {
@@ -6,7 +6,7 @@ import {
   describeRhythm,
 } from '#src/components/domain/responsibilities/describe-responsibility.ts';
 import { ResponsibilityForm } from '#src/components/domain/responsibilities/ResponsibilityForm/ResponsibilityForm.tsx';
-import { listAside } from './list-actions.ts';
+import { listMenu } from './list-actions.ts';
 import { ResponsibilityButtons } from './ResponsibilityButtons.tsx';
 import {
   useResponsibilityCard,
@@ -25,16 +25,16 @@ export function ResponsibilityCard(properties: ResponsibilityCardProperties) {
       </Card>
     );
   }
-  const row = { look: 'bare' as const, name: `Actions for ${title}`, subject: title };
-  const whileActive = status === 'active' && {
-    finish: card.finish,
-    aside: <ButtonRow {...row} actions={listAside(card)} />,
-  };
+  const finish = status === 'active' ? card.finish : undefined;
   const buttons = <ResponsibilityButtons {...{ responsibility, today, card }} />;
   return (
-    <Card name={title} {...whileActive} below={buttons}>
-      <h3>{title}</h3>
-      <Meta items={[describeRhythm(responsibility), describeLastTime(responsibility, today)]} />
-    </Card>
+    <ActionMenu subject={title} actions={listMenu(status, card)}>
+      {(more) => (
+        <Card name={title} finish={finish} aside={more} below={buttons}>
+          <h3>{title}</h3>
+          <Meta items={[describeRhythm(responsibility), describeLastTime(responsibility, today)]} />
+        </Card>
+      )}
+    </ActionMenu>
   );
 }

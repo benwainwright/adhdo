@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'bun:test';
 import { App } from '#src/app/App.tsx';
 import { fetchApi } from '#src/data/client.ts';
 import { BATHROOM, CLEANING, DENTIST, PASSPORT, SHELVES } from '#stories/sample-data.ts';
+import { chooseFromMenu } from '#test/support/choose-from-menu.ts';
 import { ADA, ADMIN, stubApi } from '#test/support/stub-api.ts';
 
 const SIGNED_IN = {
@@ -177,8 +178,7 @@ it('turns something from the inbox into a task', async () => {
   });
   render(<App />);
   await visit('Inbox');
-  await press('More: book dentist');
-  await press('Make it a task with details: book dentist');
+  await chooseFromMenu('book dentist', 'Make it a task with details');
   const form = screen.getByRole('form', { name: 'Make a task from book dentist' });
   expect(within(form).getByLabelText('Title')).toHaveValue('book dentist');
   api.answer('GET /api/inbox', [{ items: [] }]);
@@ -198,8 +198,7 @@ it.each([
   stubApi({ ...SIGNED_IN, [`PUT /api/inbox/${DENTIST.id}/outcome`]: [{ kind }] });
   render(<App />);
   await visit('Inbox');
-  await press('More: book dentist');
-  await press(`Make it a ${kind}: book dentist`);
+  await chooseFromMenu('book dentist', `Make it a ${kind}`);
   for (const [label, value] of Object.entries(extra)) {
     await userEvent.type(screen.getByLabelText(label), value);
   }

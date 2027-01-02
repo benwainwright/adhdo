@@ -12,7 +12,7 @@ export interface TaskActions {
   readonly start: (task: Task, title: string) => Saved;
 }
 
-export type TaskPanelName = 'defer' | 'edit' | 'more' | 'score' | 'split' | 'start';
+export type TaskPanelName = 'defer' | 'edit' | 'score' | 'split' | 'start';
 
 export function useTaskCard(task: Task, actions: TaskActions) {
   const { panel, leave, switchTo } = usePanels<TaskPanelName>();

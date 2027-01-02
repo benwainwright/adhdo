@@ -1,8 +1,9 @@
 import type { Task } from '@starter/core';
 import type { ReactNode } from 'react';
+import { ActionMenu } from '#src/components/core/ActionMenu/ActionMenu.tsx';
 import type { Action } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { Card } from '#src/components/core/Card/Card.tsx';
-import { TaskButtons } from './TaskButtons.tsx';
+import { listTaskActions } from './list-task-actions.ts';
 import { TaskEdit } from './TaskEdit.tsx';
 import { TaskPanel } from './TaskPanel.tsx';
 import type { useTaskCard } from './useTaskCard.ts';
@@ -30,13 +31,16 @@ export function TaskFrame({ task, today, card, choices, ...details }: TaskFrameP
   const below = (
     <>
       {choices}
-      <TaskPanel task={task} today={today} card={card} shown={shown} />
+      <TaskPanel task={task} today={today} card={card} />
     </>
   );
-  const buttons = <TaskButtons title={title} card={card} />;
   return (
-    <Card name={title} finish={finish} aside={buttons} below={below}>
-      {children}
-    </Card>
+    <ActionMenu subject={title} actions={listTaskActions({ task, today, card, shown })}>
+      {(more) => (
+        <Card name={title} finish={finish} aside={more} below={below}>
+          {children}
+        </Card>
+      )}
+    </ActionMenu>
   );
 }

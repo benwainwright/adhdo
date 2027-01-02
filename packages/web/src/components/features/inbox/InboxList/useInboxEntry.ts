@@ -8,7 +8,6 @@ import {
   type TaskDetails,
 } from '@starter/core';
 import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
-import { MORE } from '#src/components/core/ButtonRow/more-look.ts';
 import type { Outcome } from '#src/data/useCommands.ts';
 import { usePanels } from '#src/hooks/usePanels.ts';
 import { TASK_SIZES } from './task-sizes.ts';
@@ -49,7 +48,7 @@ const listSizes = (save: (size: Pick<TaskDetails, 'estimateMinutes' | 'effort'>)
   TASK_SIZES.map(({ label, icon, ...size }) => ({ label, icon, onPress: () => void save(size) }));
 
 export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
-  const { panel, leave, switchTo } = usePanels<'more' | 'task' | 'project' | 'responsibility'>();
+  const { panel, leave, switchTo } = usePanels<'task' | 'project' | 'responsibility'>();
   const makeOutcome = (kind: 'note' | 'discarded') => () => void sort(item, { kind });
   const skipItem = () => {
     leave();
@@ -66,12 +65,9 @@ export function useInboxEntry({ item, sort, skip }: InboxEntryOptions) {
     actions: [
       { label: 'Keep as a note', onPress: makeOutcome('note') },
       { label: 'Skip for now', onPress: skipItem },
+      { ...DELETE, onPress: makeOutcome('discarded') },
     ],
-    aside: [
-      { ...DELETE, hidesLabel: 'always' as const, onPress: makeOutcome('discarded') },
-      { ...MORE, isExpanded: panel === 'more', onPress: switchTo('more') },
-    ],
-    more: [
+    menu: [
       { label: 'Make it a task with details', onPress: switchTo('task') },
       { label: 'Make it a project', onPress: switchTo('project') },
       { label: 'Make it a responsibility', onPress: switchTo('responsibility') },

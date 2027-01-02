@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { chooseFromMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -8,8 +9,7 @@ const TITLE = 'Sort the garage';
 const DAY = 86_400_000;
 
 const openDefer = async (page: Page) => {
-  await page.getByRole('button', { name: `More: ${TITLE}` }).click();
-  await page.getByRole('button', { name: `Do later: ${TITLE}` }).click();
+  await chooseFromMenu(page, TITLE, 'Do later');
 };
 
 for (const width of [390, 1280]) {

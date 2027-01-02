@@ -1,5 +1,6 @@
 import type { Task } from '@starter/core';
-import { TaskButtons } from '#src/components/domain/tasks/TaskCard/TaskButtons.tsx';
+import { ActionMenu } from '#src/components/core/ActionMenu/ActionMenu.tsx';
+import { listTaskActions } from '#src/components/domain/tasks/TaskCard/list-task-actions.ts';
 import { TaskEdit } from '#src/components/domain/tasks/TaskCard/TaskEdit.tsx';
 import { TaskPanel } from '#src/components/domain/tasks/TaskCard/TaskPanel.tsx';
 import {
@@ -24,8 +25,12 @@ export function PlannedTask({ task, entry, today, actions }: PlannedTaskProperti
   const panel =
     card.panel === 'none' ? undefined : <TaskPanel task={task} today={today} card={card} />;
   return (
-    <EntryRow entry={entry} finish={card.finish} below={panel}>
-      <TaskButtons title={task.title} card={card} />
-    </EntryRow>
+    <ActionMenu subject={task.title} actions={listTaskActions({ task, today, card })}>
+      {(more) => (
+        <EntryRow entry={entry} finish={card.finish} below={panel}>
+          {more}
+        </EntryRow>
+      )}
+    </ActionMenu>
   );
 }

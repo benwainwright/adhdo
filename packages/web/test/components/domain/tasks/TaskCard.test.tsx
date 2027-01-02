@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'bun:test';
 import { TaskCard } from '#src/components/domain/tasks/TaskCard/TaskCard.tsx';
 import { CLOCK, GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
+import { chooseFromMenu } from '#test/support/choose-from-menu.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
 
@@ -28,8 +29,10 @@ const press = async (name: string) => {
 
 it('puts a task off until a day that suits', async () => {
   const { update } = renderCard();
-  await press('More: Renew passport');
-  await press('Do later: Renew passport');
+  await chooseFromMenu('Renew passport', 'Do later');
+  await press('Cancel');
+  expect(screen.queryByRole('button', { name: 'In a week' })).toBeNull();
+  await chooseFromMenu('Renew passport', 'Do later');
   await press('In a week');
   expect(update).toHaveBeenCalledWith(PASSPORT, { kind: 'defer', until: '2027-01-11' });
 });
@@ -41,22 +44,22 @@ it.each([
   { task: GARDEN, label: 'Bring back now', change: { kind: 'reopen' } },
 ])('offers "$label" for $task.title', async ({ task, label, change }) => {
   const { update } = renderCard(task);
-  await press(`More: ${task.title}`);
-  await press(`${label}: ${task.title}`);
+  await chooseFromMenu(task.title, label);
   expect(update).toHaveBeenCalledWith(task, change);
 });
 
 it('opens what the priority score is made up of', async () => {
   renderCard();
-  await press('More: Renew passport');
-  await press('Priority score: Renew passport');
-  expect(screen.getByRole('region', { name: 'Priority score for Renew passport' })).toBeVisible();
+  await chooseFromMenu('Renew passport', 'Priority score');
+  const score = screen.getByRole('region', { name: 'Priority score for Renew passport' });
+  expect(score).toBeVisible();
+  await press('Close');
+  expect(score).not.toBeInTheDocument();
 });
 
 it('breaks a task down', async () => {
   const { split } = renderCard();
-  await press('More: Renew passport');
-  await press('Break into steps: Renew passport');
+  await chooseFromMenu('Renew passport', 'Break into steps');
   const steps = screen.getByLabelText('Small steps, one on each line');
   fireEvent.change(steps, { target: { value: 'Find the form\nPrint it' } });
   await press('Save steps');
@@ -65,8 +68,7 @@ it('breaks a task down', async () => {
 
 it('edits every detail', async () => {
   const { save } = renderCard();
-  await press('More: Renew passport');
-  await press('Edit: Renew passport');
+  await chooseFromMenu('Renew passport', 'Edit');
   const values = {
     Title: 'Renew both passports',
     Notes: 'Photos are in the drawer',

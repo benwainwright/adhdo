@@ -5,7 +5,7 @@ import { LOFT, PASSPORT } from '#stories/sample-data.ts';
 
 const meta = {
   component: TaskDefer,
-  args: { task: PASSPORT, today: '2027-01-04', delay: fn() },
+  args: { task: PASSPORT, today: '2027-01-04', delay: fn(), close: fn() },
 } satisfies Meta<typeof TaskDefer>;
 export default meta;
 type Story = StoryObj<typeof meta>;

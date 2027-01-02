@@ -16,7 +16,7 @@ const renderCard = () => {
 it('closes its panel once it is done or changed', () => {
   const { actions, result } = renderCard();
   act(() => {
-    result.current.switchTo('more')();
+    result.current.switchTo('defer')();
   });
   act(() => {
     result.current.finish();

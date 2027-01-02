@@ -27,7 +27,7 @@ export function useResponsibilityCard({
   today,
   actions,
 }: ResponsibilityCardProperties) {
-  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more'>();
+  const { panel, leave, switchTo } = usePanels<'defer' | 'edit'>();
   const run = (change: ResponsibilityChange) => {
     leave();
     void actions.update(responsibility, change);

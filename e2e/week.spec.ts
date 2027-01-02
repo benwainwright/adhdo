@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureThought } from './capture-thought.ts';
+import { openMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -34,10 +35,10 @@ for (const width of [390, 1280]) {
     const week = page.getByRole('region', { name: 'Your week' });
     await expect(week).toContainText('Ring the bank');
     await expect(week).not.toContainText('Post the letter');
-    await page.getByRole('button', { name: 'More: Ring the bank' }).click();
-    await expect(page.getByRole('button', { name: 'Delete: Ring the bank' })).toBeVisible();
+    const actions = await openMenu(page, 'Ring the bank');
+    await expect(actions.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Edit: Ring the bank' }).click();
+    await actions.getByRole('menuitem', { name: 'Edit' }).click();
     await page.getByLabel('Title').fill('Call the bank');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(week).toContainText('Call the bank');

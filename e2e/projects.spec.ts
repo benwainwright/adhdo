@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureThought } from './capture-thought.ts';
+import { chooseFromMenu, openMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -15,8 +16,7 @@ for (const width of [390, 1280]) {
     await signInAsNewPerson(page, request);
     await captureThought(page, 'build shelves');
     await page.getByRole('link', { name: 'Inbox', exact: true }).click();
-    await page.getByRole('button', { name: 'More: build shelves' }).click();
-    await page.getByRole('button', { name: 'Make it a project: build shelves' }).click();
+    await chooseFromMenu(page, 'build shelves', 'Make it a project');
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Save project' }).click();
     await expect(page.getByText('Now a project.')).toBeVisible();
@@ -35,15 +35,14 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Save step' }).click();
     const steps = page.getByRole('list', { name: 'Steps for build shelves' });
     await expect(steps).toContainText('Buy the wrong brackets');
-    await page.getByRole('button', { name: 'More: Buy the wrong brackets' }).click();
+    const actions = await openMenu(page, 'Buy the wrong brackets');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Delete: Buy the wrong brackets' }).click();
+    await actions.getByRole('menuitem', { name: 'Delete' }).click();
     await expect(page.getByText(/^Deleted\./)).toBeVisible();
     await expect(steps).not.toContainText('Buy the wrong brackets');
     await expect(steps).toContainText('Measure the alcove');
 
-    await page.getByRole('button', { name: 'More: build shelves' }).click();
-    await page.getByRole('button', { name: 'Pause: build shelves' }).click();
+    await chooseFromMenu(page, 'build shelves', 'Pause');
     await expect(page.getByRole('region', { name: 'Paused' })).toContainText('build shelves');
     await expectAccessible(page);
     await page.getByRole('link', { name: 'Tasks', exact: true }).click();
@@ -55,13 +54,11 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('region', { name: 'Active' })).toContainText('build shelves');
     await page.getByRole('button', { name: 'Done: Measure the alcove' }).click();
     await expect(page.getByText('What’s the next small step?')).toBeVisible();
-    await page.getByRole('button', { name: 'More: build shelves' }).click();
-    await page.getByRole('button', { name: 'Mark as finished: build shelves' }).click();
+    await chooseFromMenu(page, 'build shelves', 'Mark as finished');
     await expect(page.getByRole('region', { name: 'Finished' })).toContainText('build shelves');
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByRole('region', { name: 'Active' })).toContainText('build shelves');
-    await page.getByRole('button', { name: 'More: build shelves' }).click();
-    await page.getByRole('button', { name: 'Delete: build shelves' }).click();
+    await chooseFromMenu(page, 'build shelves', 'Delete');
     await expect(page.getByRole('region', { name: 'Deleted' })).toContainText('build shelves');
     await page.getByRole('button', { name: 'Bring back: build shelves' }).click();
     await expect(page.getByRole('region', { name: 'Active' })).toContainText('build shelves');

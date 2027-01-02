@@ -7,6 +7,7 @@ import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
 import { CLEANING, CLOCK, MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { TODAY } from '#stories/sample-today.ts';
 import { LETTER, PLAN, WEEK } from '#stories/sample-week.ts';
+import { chooseFromMenu } from '#test/support/choose-from-menu.ts';
 
 const ACTIONS = { taskActions: TODAY.actions.tasks };
 
@@ -51,11 +52,9 @@ it('acts on a planned task that’s still to do', async () => {
   expect(screen.queryByRole('button', { name: /Post the letter$/ })).toBeNull();
   await press('Done: Renew passport');
   expect(update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });
-  await press('More: Renew passport');
-  await press('Delete: Renew passport');
+  await chooseFromMenu('Renew passport', 'Delete');
   expect(update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'archive' });
-  await press('More: Renew passport');
-  await press('Edit: Renew passport');
+  await chooseFromMenu('Renew passport', 'Edit');
   fill('Title', 'Renew both passports');
   await press('Save');
   const changed = expect.objectContaining({ title: 'Renew both passports' }) as unknown;

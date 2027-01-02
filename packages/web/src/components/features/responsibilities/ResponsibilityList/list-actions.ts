@@ -1,26 +1,16 @@
 import type { Responsibility, ResponsibilityChange } from '@starter/core';
 import type { Action } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
-import { MORE } from '#src/components/core/ButtonRow/more-look.ts';
 import type { useResponsibilityCard } from './useResponsibilityCard.ts';
 
 export type ResponsibilityCardState = ReturnType<typeof useResponsibilityCard>;
 
+type Status = Responsibility['status'];
 type Simple = Exclude<ResponsibilityChange['kind'], 'defer'>;
 
 const makeRun = (card: ResponsibilityCardState, kind: Simple) => () => {
   card.run({ kind });
 };
-
-const makeEdit = (card: ResponsibilityCardState): Action => ({
-  label: 'Edit',
-  onPress: card.switchTo('edit'),
-});
-
-const makeDelete = (card: ResponsibilityCardState): Action => ({
-  ...DELETE,
-  onPress: makeRun(card, 'archive'),
-});
 
 const makeDelay = ({ panel, switchTo }: ResponsibilityCardState): Action => ({
   label: 'Do later',
@@ -28,29 +18,30 @@ const makeDelay = ({ panel, switchTo }: ResponsibilityCardState): Action => ({
   onPress: switchTo('defer'),
 });
 
-export const listMore = (card: ResponsibilityCardState): readonly Action[] => [
-  makeEdit(card),
+const listWhileActive = (card: ResponsibilityCardState): readonly Action[] => [
   ...(card.isDue ? [] : [makeDelay(card)]),
   { label: 'Pause', onPress: makeRun(card, 'pause') },
-  makeDelete(card),
 ];
 
-export const listAside = ({ panel, switchTo }: ResponsibilityCardState): readonly Action[] => [
-  { ...MORE, isExpanded: panel === 'more', onPress: switchTo('more') },
-];
+export const listMenu = (status: Status, card: ResponsibilityCardState): readonly Action[] =>
+  status === 'archived'
+    ? []
+    : [
+        { label: 'Edit', onPress: card.switchTo('edit') },
+        ...(status === 'active' ? listWhileActive(card) : []),
+        { ...DELETE, onPress: makeRun(card, 'archive') },
+      ];
 
-const listWhileActive = (card: ResponsibilityCardState) =>
-  card.isDue ? [makeDelay(card), { label: 'Skip this time', onPress: card.skip }] : [];
-
-export function listChoices(
-  status: Responsibility['status'],
-  card: ResponsibilityCardState,
-): readonly Action[] {
-  const onPress = makeRun(card, 'resume');
-  if (status === 'active') {
-    return listWhileActive(card);
+export function listChoices(status: Status, card: ResponsibilityCardState): readonly Action[] {
+  switch (status) {
+    case 'active': {
+      return card.isDue ? [makeDelay(card), { label: 'Skip this time', onPress: card.skip }] : [];
+    }
+    case 'paused': {
+      return [{ label: 'Resume', onPress: makeRun(card, 'resume') }];
+    }
+    case 'archived': {
+      return [{ label: 'Bring back', onPress: makeRun(card, 'resume') }];
+    }
   }
-  return status === 'paused'
-    ? [{ label: 'Resume', onPress }, makeEdit(card), makeDelete(card)]
-    : [{ label: 'Bring back', onPress }];
 }

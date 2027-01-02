@@ -16,10 +16,7 @@ function EntryButtons({ text, entry }: EntryChoiceProperties) {
     <>
       <Meta items={['If it’s a task, how big is it?']} />
       <ButtonRow {...row} look="tile" name={`How big is ${text}?`} actions={entry.sizes} />
-      <ButtonRow {...row} name={`What else to do with ${text}`} actions={entry.actions} />
-      {entry.panel === 'more' && (
-        <ButtonRow {...row} name={`More for ${text}`} actions={entry.more} />
-      )}
+      <ButtonRow {...row} name={`What else to do with ${text}`} actions={entry.actions} />{' '}
     </>
   );
 }
@@ -43,7 +40,6 @@ export function EntryChoice({ text, entry }: EntryChoiceProperties) {
       const form = { ...describeForm('responsibility'), start: starts.responsibility };
       return <ResponsibilityForm {...form} save={entry.saveResponsibility} />;
     }
-    case 'more':
     case 'none': {
       return <EntryButtons text={text} entry={entry} />;
     }

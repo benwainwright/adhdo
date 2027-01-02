@@ -5,6 +5,7 @@ import { expect, it, vi } from 'bun:test';
 import { SecondLook } from '#src/components/domain/tasks/SecondLook/SecondLook.tsx';
 import { CLOCK, LOFT, NOVEL, PLUMBER, SPANISH } from '#stories/sample-data.ts';
 import { TODAY } from '#stories/sample-today.ts';
+import { chooseFromMenu, openMenu } from '#test/support/choose-from-menu.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
 const NOTHING = { tasks: [], projects: [], responsibilities: [] };
@@ -43,7 +44,7 @@ it.each([
     const actions = { ...TODAY.actions, tasks: { ...TODAY.actions.tasks, save: vi.fn(succeed) } };
     const data = { ...NOTHING, tasks: [task] };
     render(<SecondLook {...{ data, actions }} clock={CLOCK} most={1} includesAside />);
-    await press(`More: ${task.title}`);
+    await openMenu(task.title);
     for (const label of [
       'Done',
       'Edit',
@@ -52,9 +53,14 @@ it.each([
       'Priority score',
       'Delete',
     ]) {
-      expect(screen.getByRole('button', { name: `${label}: ${task.title}` })).toBeVisible();
+      const ways = [
+        ...screen.queryAllByRole('button', { name: `${label}: ${task.title}` }),
+        ...screen.queryAllByRole('menuitem', { name: label }),
+      ];
+      expect(ways).toHaveLength(1);
     }
-    await press(`Edit: ${task.title}`);
+    await userEvent.keyboard('{Escape}');
+    await chooseFromMenu(task.title, 'Edit');
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Something else' } });
     await press('Save');
     const changed = expect.objectContaining({ title: 'Something else' }) as unknown;

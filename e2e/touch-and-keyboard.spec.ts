@@ -47,6 +47,21 @@ for (const width of [390, 1280]) {
     await expectAccessible(page);
     await pressWithKeyboard(page, findPlace(page, 'Tasks'));
     await expect(page.getByRole('heading', { name: 'book dentist' })).toBeVisible();
+
+    await page.mouse.move(0, 0);
+    const more = findButton(page, 'More: book dentist');
+    await moveTo(page, more);
+    await expect(more).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Do later' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(findButton(page, 'Tomorrow')).toBeVisible();
   });
 }
 
@@ -73,6 +88,11 @@ test.describe('on a touch screen', () => {
     await page.getByLabel('Title').fill('Build shelves');
     await findButton(page, 'Save project').tap();
     await expect(page.getByRole('heading', { name: 'Build shelves' })).toBeVisible();
+    await findButton(page, 'More: Build shelves').tap();
+    const pause = page.getByRole('menuitem', { name: 'Pause' });
+    await expect(pause).toBeVisible();
     await expectAccessible(page);
+    await pause.tap();
+    await expect(page.getByRole('region', { name: 'Paused' })).toContainText('Build shelves');
   });
 });

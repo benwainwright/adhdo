@@ -4,7 +4,7 @@ import { DeferChoices } from '#src/components/domain/tasks/DeferChoices/DeferCho
 
 const meta = {
   component: DeferChoices,
-  args: { title: 'Renew passport', today: '2027-01-04', defer: fn() },
+  args: { title: 'Renew passport', today: '2027-01-04', defer: fn(), close: fn() },
 } satisfies Meta<typeof DeferChoices>;
 export default meta;
 

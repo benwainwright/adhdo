@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { chooseFromMenu, openMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -104,15 +105,14 @@ for (const width of [390, 1280]) {
     await visit(page, 'Home');
     await page.getByRole('button', { name: 'Medium', exact: true }).click();
     const menu = page.getByRole('region', { name: 'What might fit' });
-    await page.getByRole('button', { name: 'More: Empty the bins' }).click();
-    await page.getByRole('button', { name: 'Edit: Empty the bins' }).click();
+    await chooseFromMenu(page, 'Empty the bins', 'Edit');
     await expectAccessible(page);
     await page.getByLabel('Title').fill('Empty every bin');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(menu).toContainText('Empty every bin');
-    await page.getByRole('button', { name: 'More: Empty every bin' }).click();
+    const actions = await openMenu(page, 'Empty every bin');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Delete: Empty every bin' }).click();
+    await actions.getByRole('menuitem', { name: 'Delete' }).click();
     await expect(page.getByText(/^Deleted\./)).toBeVisible();
     await expect(menu).not.toContainText('Empty every bin');
     await stopMeasuring(page);
@@ -141,12 +141,12 @@ for (const width of [390, 1280]) {
     await expect(menu).not.toContainText('Clear the loft');
     await expectAccessible(page);
 
-    const later = page.getByRole('button', { name: 'Do later: Post the letter' });
+    const later = page.getByRole('menuitem', { name: 'Do later' });
     await expect(later).toBeHidden();
-    await page.getByRole('button', { name: 'More: Post the letter' }).click();
+    await openMenu(page, 'Post the letter');
     await expect(later).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'More: Post the letter' }).click();
+    await page.keyboard.press('Escape');
     await expect(later).toBeHidden();
 
     await page.getByRole('button', { name: 'Change: your energy' }).click();

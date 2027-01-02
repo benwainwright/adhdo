@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseFromMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -19,8 +20,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Save task' }).click();
 
     const openScore = async () => {
-      await page.getByRole('button', { name: `More: ${TITLE}` }).click();
-      await page.getByRole('button', { name: `Priority score: ${TITLE}` }).click();
+      await chooseFromMenu(page, TITLE, 'Priority score');
     };
     const score = page.getByRole('region', { name: `Priority score for ${TITLE}` });
 
@@ -37,8 +37,7 @@ for (const width of [390, 1280]) {
     await expectAccessible(page);
 
     await visit(page, 'Tasks');
-    await page.getByRole('button', { name: `More: ${TITLE}` }).click();
-    await page.getByRole('button', { name: `Waiting on someone: ${TITLE}` }).click();
+    await chooseFromMenu(page, TITLE, 'Waiting on someone');
     await expect(page.getByText('Marked as waiting on someone.')).toBeVisible();
     await openScore();
     await expect(score).toContainText('as it’s waiting on someone');

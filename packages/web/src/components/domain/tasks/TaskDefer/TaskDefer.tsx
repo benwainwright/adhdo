@@ -16,15 +16,16 @@ interface TaskDeferProperties {
   readonly task: Task;
   readonly today: string;
   readonly delay: Delay;
+  readonly close: () => void;
 }
 
-export function TaskDefer({ task, today, delay }: TaskDeferProperties) {
+export function TaskDefer({ task, today, delay, close }: TaskDeferProperties) {
   const answer = useTaskDefer(task, delay);
   const field = { value: answer.reason, onChange: answer.setReason, options: REASONS };
   return (
     <>
       {answer.isAsking && <SelectField {...field} label="What’s getting in the way? (optional)" />}
-      <DeferChoices title={task.title} today={today} defer={answer.defer} />
+      <DeferChoices title={task.title} today={today} defer={answer.defer} close={close} />
     </>
   );
 }

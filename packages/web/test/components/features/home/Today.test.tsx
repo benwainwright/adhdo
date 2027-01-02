@@ -7,6 +7,7 @@ import type { TodayData } from '#src/components/features/home/Today/today-action
 import { DINNER } from '#stories/sample-calendar.ts';
 import { CLEANING, GARDEN, PASSPORT, SHELVES } from '#stories/sample-data.ts';
 import { MEDIUM, TODAY, WORK } from '#stories/sample-today.ts';
+import { chooseFromMenu, openMenu } from '#test/support/choose-from-menu.ts';
 
 const succeed = () => Promise.resolve('saved' as const);
 const NOTHING = {
@@ -144,14 +145,12 @@ it('acts on a suggested task', async () => {
   expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });
   await press('Show another: Renew passport');
   expect(session.reject).toHaveBeenCalledWith(PASSPORT.id);
-  expect(screen.queryByRole('button', { name: 'Do later: Renew passport' })).toBeNull();
-  await press('More: Renew passport');
-  await press('Do later: Renew passport');
+  expect(screen.queryByRole('menuitem', { name: 'Do later' })).toBeNull();
+  await chooseFromMenu('Renew passport', 'Do later');
   await press('Tomorrow');
   const delay = { kind: 'defer', until: '2027-01-05' };
   expect(tasks.update).toHaveBeenLastCalledWith(PASSPORT, delay);
-  await press('More: Renew passport');
-  await press('Break into steps: Renew passport');
+  await chooseFromMenu('Renew passport', 'Break into steps');
   fill('Small steps, one on each line', 'Find the form');
   await press('Save steps');
   expect(tasks.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
@@ -165,14 +164,11 @@ it.each([
   },
 ])('edits, sets aside or deletes $what', async ({ task }) => {
   const { tasks } = renderToday({ tasks: [task] });
-  await press('More: Renew passport');
-  await press('Waiting on someone: Renew passport');
+  await chooseFromMenu('Renew passport', 'Waiting on someone');
   expect(tasks.update).toHaveBeenLastCalledWith(task, { kind: 'wait' });
-  await press('More: Renew passport');
-  await press('Delete: Renew passport');
+  await chooseFromMenu('Renew passport', 'Delete');
   expect(tasks.update).toHaveBeenLastCalledWith(task, { kind: 'archive' });
-  await press('More: Renew passport');
-  await press('Edit: Renew passport');
+  await chooseFromMenu('Renew passport', 'Edit');
   fill('Title', 'Renew both passports');
   await press('Save');
   const changed = expect.objectContaining({ title: 'Renew both passports' }) as unknown;
@@ -181,14 +177,14 @@ it.each([
 
 it('has nothing to bring back once a task’s day has come', async () => {
   renderToday({ tasks: [{ ...PASSPORT, deferredUntil: '2027-01-04' }] });
-  await press('More: Renew passport');
-  expect(screen.queryByRole('button', { name: 'Bring back now: Renew passport' })).toBeNull();
+  await openMenu('Renew passport');
+  expect(screen.getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument();
+  expect(screen.queryByRole('menuitem', { name: 'Bring back now' })).toBeNull();
 });
 
 it('opens what a suggestion’s priority score is made up of', async () => {
   renderToday({ tasks: [PASSPORT] });
-  await press('More: Renew passport');
-  await press('Priority score: Renew passport');
+  await chooseFromMenu('Renew passport', 'Priority score');
   expect(screen.getByRole('region', { name: 'Priority score for Renew passport' })).toBeVisible();
 });
 
@@ -203,13 +199,11 @@ it('asks only for a first step towards what felt too big', async () => {
 
 it('acts on a suggested responsibility', async () => {
   const { responsibilities } = renderToday({ responsibilities: [CLEANING] });
-  await press('More: Clean the bathroom');
-  await press('Do later: Clean the bathroom');
+  await chooseFromMenu('Clean the bathroom', 'Do later');
   await press('Tomorrow');
   const delay = { kind: 'defer', until: '2027-01-05' };
   expect(responsibilities.update).toHaveBeenCalledWith(CLEANING, delay);
-  await press('More: Clean the bathroom');
-  await press('Skip this time: Clean the bathroom');
+  await chooseFromMenu('Clean the bathroom', 'Skip this time');
   const skip = { kind: 'defer', until: '2027-01-11' };
   expect(responsibilities.update).toHaveBeenLastCalledWith(CLEANING, skip);
   await press('Done: Clean the bathroom');

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { chooseFromMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -16,8 +17,7 @@ const addTask = async (page: Page, title: string) => {
 
 const putOff = async (page: Page, title: string) => {
   for (const choice of ['Tomorrow', 'In a week', 'Tomorrow']) {
-    await page.getByRole('button', { name: `More: ${title}` }).click();
-    await page.getByRole('button', { name: `Do later: ${title}` }).click();
+    await chooseFromMenu(page, title, 'Do later');
     await page.getByRole('button', { name: choice }).click();
     await expect(page.getByText(/^No problem\./)).toBeVisible();
   }
@@ -35,15 +35,13 @@ for (const width of [390, 1280]) {
     await signInAsNewPerson(page, request);
     await visit(page, 'Tasks');
     await addTask(page, 'Hear from the builder');
-    await page.getByRole('button', { name: 'More: Hear from the builder' }).click();
-    await page.getByRole('button', { name: 'Waiting on someone: Hear from the builder' }).click();
+    await chooseFromMenu(page, 'Hear from the builder', 'Waiting on someone');
     await expect(page.getByText('Marked as waiting on someone.')).toBeVisible();
     await visit(page, 'Projects');
     await page.getByRole('button', { name: 'New project' }).click();
     await page.getByLabel('Title').fill('Learn Spanish');
     await page.getByRole('button', { name: 'Save project' }).click();
-    await page.getByRole('button', { name: 'More: Learn Spanish' }).click();
-    await page.getByRole('button', { name: 'Pause: Learn Spanish' }).click();
+    await chooseFromMenu(page, 'Learn Spanish', 'Pause');
     await expect(page.getByRole('region', { name: 'Paused' })).toContainText('Learn Spanish');
 
     await page.clock.setFixedTime(Date.now() + LONG_TIME * DAY);

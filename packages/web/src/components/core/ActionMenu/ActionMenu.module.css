@@ -1,0 +1,35 @@
+.area {
+  position: relative;
+  min-width: 0;
+}
+
+.more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.625rem;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .more:is(:focus-visible, :global(.ant-dropdown-open)) {
+    opacity: 1;
+  }
+}

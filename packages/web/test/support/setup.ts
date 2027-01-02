@@ -15,6 +15,12 @@ class DialogStandIn extends HTMLDialogElement {
 const { showModal, close } = Object.getOwnPropertyDescriptors(DialogStandIn.prototype);
 Object.defineProperties(HTMLDialogElement.prototype, { showModal, close });
 
+function createResizeObserver(): ResizeObserver {
+  return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+}
+
+Object.defineProperty(globalThis, 'ResizeObserver', { value: createResizeObserver });
+
 expect.extend(matchers);
 afterEach(() => {
   cleanup();

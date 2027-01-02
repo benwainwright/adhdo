@@ -8,9 +8,10 @@ interface DeferChoicesProperties {
   readonly title: string;
   readonly today: string;
   readonly defer: (until: string) => void;
+  readonly close: () => void;
 }
 
-export function DeferChoices({ title, today, defer }: DeferChoicesProperties) {
+export function DeferChoices({ title, today, defer, close }: DeferChoicesProperties) {
   const { date, setDate, choices, submit } = useDeferChoices(today, defer);
   const actions = choices.map(({ label, until }) => ({
     label,
@@ -24,6 +25,9 @@ export function DeferChoices({ title, today, defer }: DeferChoicesProperties) {
       <div className={styles['day']}>
         <TextField label="Another day" type="date" value={date} onChange={setDate} />
         <Button look="quiet" label="Bring back that day" onPress={submit} />
+      </div>
+      <div>
+        <Button look="bare" label="Cancel" onPress={close} />
       </div>
     </div>
   );

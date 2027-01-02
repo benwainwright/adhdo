@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseFromMenu } from './choose-from-menu.ts';
 import { expectAccessible } from './expect-accessible.ts';
 import { startMeasuring, stopMeasuring } from './measure-coverage.ts';
 import { signInAsNewPerson } from './new-person.ts';
@@ -43,8 +44,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'In a week' }).click();
     await expect(later).toContainText('Next around');
 
-    await page.getByRole('button', { name: 'More: Clean the bathroom' }).click();
-    await page.getByRole('button', { name: 'Pause: Clean the bathroom' }).click();
+    await chooseFromMenu(page, 'Clean the bathroom', 'Pause');
     const paused = page.getByRole('region', { name: 'Paused' });
     await expect(paused).toContainText('Clean the bathroom');
     await expectAccessible(page);

@@ -157,6 +157,13 @@ it('acts on a suggested task', async () => {
   expect(tasks.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
 });
 
+it('opens what a suggestion’s priority score is made up of', async () => {
+  renderToday({ tasks: [PASSPORT] });
+  await press('More: Renew passport');
+  await press('Priority score: Renew passport');
+  expect(screen.getByRole('region', { name: 'Priority score for Renew passport' })).toBeVisible();
+});
+
 it('asks only for a first step towards what felt too big', async () => {
   const big = { ...PASSPORT, effort: 'high' as const, obstacle: 'too-big' as const };
   const { tasks } = renderToday({ tasks: [big], checkIn: { ...MEDIUM, energy: 'low' } });

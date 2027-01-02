@@ -46,6 +46,13 @@ it.each([
   expect(update).toHaveBeenCalledWith(task, change);
 });
 
+it('opens what the priority score is made up of', async () => {
+  renderCard();
+  await press('More: Renew passport');
+  await press('Priority score: Renew passport');
+  expect(screen.getByRole('region', { name: 'Priority score for Renew passport' })).toBeVisible();
+});
+
 it('breaks a task down', async () => {
   const { split } = renderCard();
   await press('More: Renew passport');

@@ -15,6 +15,7 @@ import { SettingsRoute, type SettingsRouteProperties } from '#src/routes/Setting
 import { FinishedTasksRoute, TasksRoute } from '#src/routes/TasksRoute.tsx';
 import { WeekRoute } from '#src/routes/WeekRoute.tsx';
 import { ProjectsProvider } from './ProjectsProvider.tsx';
+import { WorkloadProvider } from './WorkloadProvider.tsx';
 
 type Inbox = ReturnType<typeof useInbox>;
 
@@ -43,12 +44,14 @@ function AppRoutes(account: SettingsRouteProperties) {
   return (
     <>
       <Routes>
-        <Route path="/" element={<HomeRoute {...home} />} />
-        <Route path="/week" element={week} />
+        <Route element={<WorkloadProvider />}>
+          <Route path="/" element={<HomeRoute {...home} />} />
+          <Route path="/week" element={week} />
+          <Route path="/tasks" element={<TasksRoute />} />
+          <Route path="/projects" element={<ProjectsRoute />} />
+        </Route>
         <Route path="/inbox" element={inbox} />
-        <Route path="/tasks" element={<TasksRoute />} />
         <Route path="/tasks/finished" element={<FinishedTasksRoute />} />
-        <Route path="/projects" element={<ProjectsRoute />} />
         <Route path="/responsibilities" element={<ResponsibilitiesRoute />} />
         <Route path="/settings" element={<SettingsRoute {...account} />} />
         <Route path="*" element={<Navigate replace to="/" />} />

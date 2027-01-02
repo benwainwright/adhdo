@@ -4,6 +4,7 @@ import { FirstStepForm } from '#src/components/domain/tasks/FirstStepForm/FirstS
 import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
 import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
 import { TaskDefer } from '#src/components/domain/tasks/TaskDefer/TaskDefer.tsx';
+import { TaskScore } from '#src/components/domain/tasks/TaskScore/TaskScore.tsx';
 import { QuietCard } from './QuietCard.tsx';
 import type { SuggestionControls } from './today-actions.ts';
 
@@ -24,6 +25,7 @@ function SuggestionPanel({ task, today, card }: SuggestionPanelProperties) {
   const more = [
     { label: 'Do later', onPress: switchTo('defer') },
     { label: 'Break into steps', onPress: switchTo('split') },
+    { label: 'Priority score', onPress: switchTo('score') },
   ];
   return (
     <>
@@ -31,6 +33,7 @@ function SuggestionPanel({ task, today, card }: SuggestionPanelProperties) {
         <ButtonRow look="quiet" name={`More for ${title}`} subject={title} actions={more} />
       )}
       {panel === 'defer' && <TaskDefer task={task} today={today} delay={card.delay} />}
+      {panel === 'score' && <TaskScore task={task} />}
       {panel === 'split' && <SplitForm title={title} save={card.split} close={card.leave} />}
       {panel === 'start' && <FirstStepForm title={title} save={card.start} close={card.leave} />}
     </>

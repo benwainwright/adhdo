@@ -1,5 +1,5 @@
 import type { Energy } from './check-ins.ts';
-import type { Candidate } from './suggestions.ts';
+import type { Candidate, Factor } from './suggestions.ts';
 
 export const LONGEST_MENU = 3;
 const LOW_ENERGY_MINUTES = 30;
@@ -29,7 +29,13 @@ export const isWithinCapacity = (
   LEVELS.indexOf(effort) <= ENERGY_LEVELS.indexOf(capacity.energy) &&
   roomMinutes <= findLimit(capacity);
 
-const findMenuScore = ({ score, effort }: Candidate) => score + (EFFORT_POINTS.get(effort) ?? 0);
+export const findEnergyFactor = ({ effort }: Pick<Candidate, 'effort'>): Factor => ({
+  reason: 'uses-energy',
+  points: EFFORT_POINTS.get(effort) ?? 0,
+});
+
+const findMenuScore = (candidate: Candidate) =>
+  candidate.score + findEnergyFactor(candidate).points;
 
 const sortByEnergyUse = (fitting: readonly Candidate[]) =>
   fitting.toSorted((first, second) => findMenuScore(second) - findMenuScore(first));

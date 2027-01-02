@@ -69,7 +69,7 @@ function listProjectFactors(project: Pick<Project, 'importance'> | undefined): F
       return [{ reason: 'project-matters', points: PROJECT_MATTERS_POINTS }];
     }
     case 'low': {
-      return [{ reason: 'project', points: NICE_TO_DO_POINTS }];
+      return [{ reason: 'project-nice-to-do', points: NICE_TO_DO_POINTS }];
     }
     case 'normal':
     case undefined: {
@@ -78,7 +78,7 @@ function listProjectFactors(project: Pick<Project, 'importance'> | undefined): F
   }
 }
 
-function listFactors(task: Task, situation: Situation): Factor[] {
+export function listTaskFactors(task: Task, situation: Situation): Factor[] {
   const { clock, today, projects } = situation;
   const earned: [boolean, Factor][] = [
     [isPlanned(task, situation), { reason: 'planned', points: PLANNED_POINTS }],
@@ -86,6 +86,7 @@ function listFactors(task: Task, situation: Situation): Factor[] {
     [isInSight(task, today), { reason: 'deadline', points: DEADLINE_POINTS }],
     [isStepToDeadline(task, situation), { reason: 'deadline-step', points: DEADLINE_STEP_POINTS }],
     [task.importance === 'high', { reason: 'matters', points: MATTERS_POINTS }],
+    [task.importance === 'low', { reason: 'nice-to-do', points: NICE_TO_DO_POINTS }],
     [task.parentId !== null, { reason: 'step', points: STEP_POINTS }],
     [task.projectId !== null, { reason: 'project', points: PROJECT_POINTS }],
   ];
@@ -108,10 +109,7 @@ const describeTaskCandidate = (task: Task, situation: Situation): Candidate => (
   source: { kind: 'task', task },
   group: task.projectId === null && task.parentId === null ? 'single' : 'project',
   bundle: findBundle(task),
-  ...summariseFactors(
-    { reason: 'ready', points: task.importance === 'low' ? NICE_TO_DO_POINTS : 0 },
-    listFactors(task, situation),
-  ),
+  ...summariseFactors({ reason: 'ready', points: 0 }, listTaskFactors(task, situation)),
   ...(isNeedingStart(task) && { reason: 'needs-start' }),
 });
 

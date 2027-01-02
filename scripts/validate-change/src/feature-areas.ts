@@ -21,6 +21,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       'stuck',
       'second look',
       'allowed days',
+      'score',
     ],
   },
   {

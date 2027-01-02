@@ -12,8 +12,10 @@ export interface TaskActions {
   readonly start: (task: Task, title: string) => Saved;
 }
 
+export type TaskPanelName = 'defer' | 'edit' | 'more' | 'score' | 'split' | 'start';
+
 export function useTaskCard(task: Task, actions: TaskActions) {
-  const { panel, leave, switchTo } = usePanels<'defer' | 'edit' | 'more' | 'split' | 'start'>();
+  const { panel, leave, switchTo } = usePanels<TaskPanelName>();
   const project = useKnownProjects().findProject(task.projectId);
 
   const leaveOnceSaved = async (saving: Saved) => {

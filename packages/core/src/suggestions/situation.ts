@@ -29,19 +29,42 @@ export const isPlanned = (
   { planned }: Pick<Situation, 'planned'>,
 ) => [id, projectId, parentId].some((each) => each !== null && planned.has(each));
 
-const isOpen = (task: Task, { today, lastDay }: Situation) =>
-  task.status === 'available' &&
-  (task.deferredUntil === null || task.deferredUntil <= today) &&
-  isOpenBetween(task, { first: today, last: lastDay });
+export type Hold =
+  | 'deadline-risk'
+  | 'waiting'
+  | 'finished'
+  | 'deferred'
+  | 'not-yet'
+  | 'parent'
+  | 'project'
+  | 'steps'
+  | 'put-off';
 
-export function isReady(task: Task, situation: Situation) {
-  const { tasks, projects } = situation;
-  const parent = tasks.find(({ id }) => id === task.parentId);
-  const project = projects.find(({ id }) => id === task.projectId);
-  return (
-    isOpen(task, situation) &&
-    (parent === undefined || isOpen(parent, situation)) &&
-    (project === undefined || project.status === 'active') &&
-    tasks.every((other) => other.parentId !== task.id || !isOpenTask(other))
-  );
+function findOwnHold(task: Task, { today, lastDay }: Situation): Hold | null {
+  if (task.status !== 'available') {
+    return task.status === 'waiting' ? 'waiting' : 'finished';
+  }
+  if (task.deferredUntil !== null && task.deferredUntil > today) {
+    return 'deferred';
+  }
+  return isOpenBetween(task, { first: today, last: lastDay }) ? null : 'not-yet';
 }
+
+export function findHold(task: Task, situation: Situation): Hold | null {
+  const { tasks, projects } = situation;
+  const own = findOwnHold(task, situation);
+  if (own !== null) {
+    return own;
+  }
+  const parent = tasks.find(({ id }) => id === task.parentId);
+  if (parent !== undefined && findOwnHold(parent, situation) !== null) {
+    return 'parent';
+  }
+  const project = projects.find(({ id }) => id === task.projectId);
+  if (project !== undefined && project.status !== 'active') {
+    return 'project';
+  }
+  return tasks.some((other) => other.parentId === task.id && isOpenTask(other)) ? 'steps' : null;
+}
+
+export const isReady = (task: Task, situation: Situation) => findHold(task, situation) === null;

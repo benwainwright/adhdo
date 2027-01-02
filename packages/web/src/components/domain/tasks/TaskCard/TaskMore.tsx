@@ -20,6 +20,7 @@ export function TaskMore({ task, card: { run, switchTo } }: TaskMoreProperties) 
     { label: 'Break into steps', onPress: switchTo('split') },
     ...(isResting ? [{ label: 'Bring back now', onPress: makeRun({ kind: 'reopen' }) }] : []),
     ...(isWaiting ? [] : [{ label: 'Waiting on someone', onPress: makeRun({ kind: 'wait' }) }]),
+    { label: 'Priority score', onPress: switchTo('score') },
     { ...DELETE, onPress: makeRun({ kind: 'archive' }) },
   ];
   const { title } = task;

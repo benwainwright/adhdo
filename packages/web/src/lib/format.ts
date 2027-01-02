@@ -18,6 +18,17 @@ const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZo
 
 const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
+const pointsFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+
+const addedPointsFormat = new Intl.NumberFormat('en-GB', {
+  maximumFractionDigits: 2,
+  signDisplay: 'always',
+});
+
+export const formatPoints = (points: number) => pointsFormat.format(points);
+
+export const formatAddedPoints = (points: number) => addedPointsFormat.format(points);
+
 export const formatList = (words: readonly string[]) => listFormat.format(words);
 
 export const formatWeekday = (date: string) => weekdayFormat.format(new Date(date));

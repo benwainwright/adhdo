@@ -126,6 +126,10 @@ export {
 
 export { listTiringWeekdays } from './suggestions/energy-pattern.ts';
 
+export type { Hold } from './suggestions/situation.ts';
+
+export { describeTaskScore, type Circumstances, type TaskScore } from './suggestions/task-score.ts';
+
 export {
   findCurrentPlan,
   findPlanWeek,

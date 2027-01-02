@@ -3,12 +3,14 @@ import { taskDetails, type Task, type TaskChange } from '@starter/core';
 import { expect, it } from 'bun:test';
 import { PrivateCache } from '#src/app/PrivateCache.tsx';
 import { useTaskActions } from '#src/data/tasks/useTaskActions.ts';
-import { useTasks } from '#src/data/tasks/useTasks.ts';
+import { useFinishedTasks, useTasks } from '#src/data/tasks/useTasks.ts';
 import { GARDEN, PASSPORT, PLUMBER } from '#stories/sample-data.ts';
+import { LETTER } from '#stories/sample-week.ts';
 import { readSent } from '#test/support/read-sent.ts';
 import { stubApi } from '#test/support/stub-api.ts';
 
 const useBoth = () => ({ tasks: useTasks(), ...useTaskActions() });
+const useFinishedToo = () => ({ finished: useFinishedTasks(), ...useTaskActions() });
 
 const renderTasks = async (answers: Parameters<typeof stubApi>[0] = {}) => {
   const api = stubApi({
@@ -132,6 +134,28 @@ it('shows a change at once, and puts it back if it couldn’t be saved', async (
   expect(result.current.tasks.state).toMatchObject({ data: [PASSPORT, PLUMBER, GARDEN] });
   expect(result.current.notice.text).toMatch(/^Couldn’t save/);
   expect(result.current.notice.undo).toBeUndefined();
+});
+
+it.each([
+  { kind: 'complete', status: 'completed' },
+  { kind: 'archive', status: 'archived' },
+] as const)('lists a task as finished at once after $kind', async ({ kind, status }) => {
+  const api = stubApi({
+    'GET /api/tasks': [{ tasks: [PASSPORT] }],
+    'GET /api/tasks/finished': [{ tasks: [LETTER] }],
+  });
+  const { result } = renderHook(useFinishedToo, { wrapper: PrivateCache });
+  await waitFor(() => {
+    expect(result.current.finished.state).toEqual({ kind: 'ready', data: [LETTER] });
+  });
+  api.fetch.mockImplementationOnce(() => Promise.withResolvers<Response>().promise);
+  act(() => {
+    void result.current.actions.update(PASSPORT, { kind });
+  });
+  await waitFor(() => {
+    const data = [{ id: PASSPORT.id, status }, { id: LETTER.id }];
+    expect(result.current.finished.state).toMatchObject({ data });
+  });
 });
 
 it('breaks a task down into steps', async () => {

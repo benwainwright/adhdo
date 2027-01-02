@@ -1,26 +1,26 @@
 import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
-import { SplitForm } from '#src/components/domain/tasks/SplitForm/SplitForm.tsx';
-import { useAdding } from '#src/hooks/useAdding.ts';
+import { TaskFrame } from '#src/components/domain/tasks/TaskCard/TaskFrame.tsx';
+import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
 import type { TodayActions } from './today-actions.ts';
 
 interface TooBigProperties {
   readonly task: Task;
+  readonly today: string;
   readonly actions: TodayActions;
 }
 
-export function TooBig({ task, actions }: TooBigProperties) {
+export function TooBig({ task, today, actions }: TooBigProperties) {
+  const card = useTaskCard(task, actions.tasks);
   const { title } = task;
-  const { isAdding, open, leave, save } = useAdding((titles: readonly string[]) =>
-    actions.tasks.split(task, titles),
+  const isExpanded = card.panel === 'split';
+  const shown = [{ label: 'Break into steps', isExpanded, onPress: card.switchTo('split') }];
+  const choices = (
+    <ButtonRow look="quiet" name={`Instead of ${title}`} subject={title} actions={shown} />
   );
-  const choices = [{ label: 'Break into steps', onPress: open }];
-  return isAdding ? (
-    <SplitForm title={title} save={save} close={leave} />
-  ) : (
-    <>
+  return (
+    <TaskFrame {...{ task, today, card, shown, choices }}>
       <p>{`If you like, “${title}” could become something smaller.`}</p>
-      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
-    </>
+    </TaskFrame>
   );
 }

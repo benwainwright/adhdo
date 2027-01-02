@@ -5,7 +5,10 @@ import { expect, it, vi } from 'bun:test';
 import { InboxReminder } from '#src/components/domain/inbox/InboxReminder.tsx';
 import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
 import { CLEANING, CLOCK, MEASURE, PASSPORT, SHELVES } from '#stories/sample-data.ts';
+import { TODAY } from '#stories/sample-today.ts';
 import { LETTER, PLAN, WEEK } from '#stories/sample-week.ts';
+
+const ACTIONS = { taskActions: TODAY.actions.tasks };
 
 const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
@@ -17,7 +20,7 @@ const fill = (label: string, value: string) => {
 
 it('approves an adjusted proposal', async () => {
   const savePlan = vi.fn(() => Promise.resolve('saved' as const));
-  render(<WeekPlan data={WEEK} clock={CLOCK} savePlan={savePlan} />);
+  render(<WeekPlan {...ACTIONS} data={WEEK} clock={CLOCK} savePlan={savePlan} />);
   expect(screen.getByRole('heading', { name: 'The week from Mon 4 Jan' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   await press('Leave out: Renew passport');
@@ -39,6 +42,26 @@ it('approves an adjusted proposal', async () => {
   });
 });
 
+it('acts on a planned task that’s still to do', async () => {
+  const save = vi.fn(() => Promise.resolve('saved' as const));
+  const update = vi.fn(() => Promise.resolve('saved' as const));
+  const taskActions = { ...TODAY.actions.tasks, save, update };
+  const data = { ...WEEK, plan: PLAN };
+  render(<WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} taskActions={taskActions} />);
+  expect(screen.queryByRole('button', { name: /Post the letter$/ })).toBeNull();
+  await press('Done: Renew passport');
+  expect(update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'complete' });
+  await press('More: Renew passport');
+  await press('Delete: Renew passport');
+  expect(update).toHaveBeenLastCalledWith(PASSPORT, { kind: 'archive' });
+  await press('More: Renew passport');
+  await press('Edit: Renew passport');
+  fill('Title', 'Renew both passports');
+  await press('Save');
+  const changed = expect.objectContaining({ title: 'Renew both passports' }) as unknown;
+  expect(save).toHaveBeenCalledWith(PASSPORT, changed);
+});
+
 const LAST_WEEK = { ...PLAN, week: '2026-12-28' };
 
 it.each([
@@ -54,12 +77,12 @@ it.each([
   const projects = tasks.includes(PASSPORT) ? WEEK.projects : [];
   const plan = LAST_WEEK;
   const data = { ...WEEK, tasks, finished, projects, plan };
-  render(<WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} />);
+  render(<WeekPlan {...ACTIONS} data={data} clock={CLOCK} savePlan={vi.fn()} />);
   expect(screen.getByText(says)).toBeVisible();
 });
 
 it('says what can wait, and asks when the week looks too full', async () => {
-  render(<WeekPlan data={WEEK} clock={CLOCK} freeDays={1} savePlan={vi.fn()} />);
+  render(<WeekPlan {...ACTIONS} data={WEEK} clock={CLOCK} freeDays={1} savePlan={vi.fn()} />);
   expect(screen.getByText(/^\d+ other things can wait\.$/)).toBeVisible();
   const tooMuch = 'This is more than the week seems to have room for. What could wait?';
   expect(screen.queryByText(tooMuch)).toBeNull();
@@ -69,7 +92,7 @@ it('says what can wait, and asks when the week looks too full', async () => {
 });
 
 it('says when a plan was kept small to fit the calendar', () => {
-  render(<WeekPlan data={WEEK} clock={CLOCK} freeDays={0} savePlan={vi.fn()} />);
+  render(<WeekPlan {...ACTIONS} data={WEEK} clock={CLOCK} freeDays={0} savePlan={vi.fn()} />);
   expect(screen.getByText(/^Kept small, to fit the room/)).toBeVisible();
   expect(screen.getByText('Nothing planned. An empty week is fine too.')).toBeVisible();
 });
@@ -78,7 +101,7 @@ it('has nothing to add, and no reminder, when there is nothing waiting', () => {
   const data = { tasks: [], finished: [], projects: [], responsibilities: [], plan: null };
   render(
     <>
-      <WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} />
+      <WeekPlan {...ACTIONS} data={data} clock={CLOCK} savePlan={vi.fn()} />
       <InboxReminder count={0} />
     </>,
   );
@@ -93,7 +116,7 @@ it.each<{ mode: Mode; text: RegExp }>([
   { mode: 'momentum', text: /on a roll/ },
 ])('describes a $mode week', ({ mode, text }) => {
   const plan = { ...PLAN, mode, objectives: [] };
-  render(<WeekPlan data={{ ...WEEK, plan }} clock={CLOCK} savePlan={vi.fn()} />);
+  render(<WeekPlan {...ACTIONS} data={{ ...WEEK, plan }} clock={CLOCK} savePlan={vi.fn()} />);
   expect(screen.getByText(text)).toBeVisible();
   expect(screen.getByText('Nothing planned, on purpose.')).toBeVisible();
 });

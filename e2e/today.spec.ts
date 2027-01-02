@@ -82,6 +82,30 @@ test('suggests nothing new after something is finished until asked', async ({ pa
 });
 
 for (const width of [390, 1280]) {
+  test(`edits and deletes a suggestion at ${String(width)}px`, async ({ page, request }) => {
+    await startMeasuring(page);
+    await page.setViewportSize({ width, height: 800 });
+    await signInAsNewPerson(page, request);
+    await visit(page, 'Tasks');
+    await addTask(page, { title: 'Empty the bins' });
+
+    await visit(page, 'Home');
+    await page.getByRole('button', { name: 'Medium', exact: true }).click();
+    const menu = page.getByRole('region', { name: 'What might fit' });
+    await page.getByRole('button', { name: 'More: Empty the bins' }).click();
+    await page.getByRole('button', { name: 'Edit: Empty the bins' }).click();
+    await expectAccessible(page);
+    await page.getByLabel('Title').fill('Empty every bin');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(menu).toContainText('Empty every bin');
+    await page.getByRole('button', { name: 'More: Empty every bin' }).click();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Delete: Empty every bin' }).click();
+    await expect(page.getByText(/^Deleted\./)).toBeVisible();
+    await expect(menu).not.toContainText('Empty every bin');
+    await stopMeasuring(page);
+  });
+
   test(`suggests a little that fits at ${String(width)}px`, async ({ page, request }) => {
     await startMeasuring(page);
     await page.setViewportSize({ width, height: 800 });

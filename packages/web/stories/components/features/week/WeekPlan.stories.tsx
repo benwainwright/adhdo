@@ -2,11 +2,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { WeekPlan } from '#src/components/features/week/WeekPlan/WeekPlan.tsx';
 import { CLOCK, SHELVES } from '#stories/sample-data.ts';
+import { TODAY } from '#stories/sample-today.ts';
 import { PLAN, WEEK } from '#stories/sample-week.ts';
 
 const meta = {
   component: WeekPlan,
-  args: { data: WEEK, clock: CLOCK, savePlan: fn(() => Promise.resolve('saved' as const)) },
+  args: {
+    data: WEEK,
+    clock: CLOCK,
+    savePlan: fn(() => Promise.resolve('saved' as const)),
+    taskActions: TODAY.actions.tasks,
+  },
 } satisfies Meta<typeof WeekPlan>;
 export default meta;
 type Story = StoryObj<typeof meta>;

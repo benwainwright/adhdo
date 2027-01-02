@@ -1,11 +1,8 @@
 import { findLocalDate, type Clock, type Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
-import { Card } from '#src/components/core/Card/Card.tsx';
 import { Meta } from '#src/components/core/Meta/Meta.tsx';
 import { describeDeadline, describeTask } from '#src/components/domain/tasks/describe-task.ts';
-import { TaskForm } from '#src/components/domain/tasks/TaskForm/TaskForm.tsx';
-import { TaskButtons } from './TaskButtons.tsx';
-import { TaskPanel } from './TaskPanel.tsx';
+import { TaskFrame } from './TaskFrame.tsx';
 import { useTaskCard, type TaskActions } from './useTaskCard.ts';
 
 export interface TaskCardProperties {
@@ -28,30 +25,19 @@ function StartButton({ title, panel, switchTo }: StartProperties & { readonly ti
 export function TaskCard({ task, clock, actions, ...details }: TaskCardProperties) {
   const card = useTaskCard(task, actions);
   const { title, notes } = task;
-  if (card.panel === 'edit') {
-    const form = { name: `Edit ${title}`, saveLabel: 'Save', start: task };
-    return (
-      <Card name={title}>
-        <TaskForm {...form} save={card.save} close={card.leave} />
-      </Card>
-    );
-  }
   const { parent, nextStep, needsStart = false } = details;
   const goal = parent ? `A step towards “${parent.title}”` : '';
   const next = nextStep ? `Next step: ${nextStep.title}` : '';
   const items = [goal, card.projectText, describeTask(task, clock), next];
-  const panel = (
-    <>
-      {needsStart && <StartButton title={title} panel={card.panel} switchTo={card.switchTo} />}
-      <TaskPanel task={task} today={findLocalDate(clock.now, clock.timeZone)} card={card} />
-    </>
+  const start = needsStart && (
+    <StartButton title={title} panel={card.panel} switchTo={card.switchTo} />
   );
-  const buttons = <TaskButtons title={title} card={card} />;
+  const today = findLocalDate(clock.now, clock.timeZone);
   return (
-    <Card name={title} finish={card.finish} aside={buttons} below={panel}>
+    <TaskFrame task={task} today={today} card={card} choices={start}>
       <h3>{title}</h3>
       <Meta mark={describeDeadline(task, clock)} items={items} />
       {notes !== '' && <p>{notes}</p>}
-    </Card>
+    </TaskFrame>
   );
 }

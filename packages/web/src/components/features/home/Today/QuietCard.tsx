@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ButtonRow, type Action } from '#src/components/core/ButtonRow/ButtonRow.tsx';
+import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
 import { MORE } from '#src/components/core/ButtonRow/more-look.ts';
 import { Card } from '#src/components/core/Card/Card.tsx';
 
@@ -8,16 +8,15 @@ interface QuietCardProperties {
   readonly about: ReactNode;
   readonly finish: () => void;
   readonly skip: () => void;
-  readonly start?: Action | undefined;
   readonly isOpen: boolean;
   readonly switchMore: () => void;
   readonly children: ReactNode;
 }
 
-export function QuietCard({ title, about, finish, skip, start, ...details }: QuietCardProperties) {
+export function QuietCard({ title, about, finish, skip, ...details }: QuietCardProperties) {
   const { isOpen, switchMore, children } = details;
   const more = [{ ...MORE, isExpanded: isOpen, onPress: switchMore }];
-  const other = [...(start ? [start] : []), { label: 'Show another', onPress: skip }];
+  const other = [{ label: 'Show another', onPress: skip }];
   return (
     <Card
       name={title}

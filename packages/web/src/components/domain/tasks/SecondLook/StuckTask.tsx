@@ -1,33 +1,37 @@
-import type { Task } from '@starter/core';
 import { ButtonRow } from '#src/components/core/ButtonRow/ButtonRow.tsx';
-import { DELETE } from '#src/components/core/ButtonRow/delete-look.ts';
-import { TaskPanel } from '#src/components/domain/tasks/TaskCard/TaskPanel.tsx';
-import { useTaskCard } from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
-import type { SecondLookActions } from './second-look-actions.ts';
+import { Meta } from '#src/components/core/Meta/Meta.tsx';
+import { TaskFrame } from '#src/components/domain/tasks/TaskCard/TaskFrame.tsx';
+import {
+  useTaskCard,
+  type TaskActions,
+} from '#src/components/domain/tasks/TaskCard/useTaskCard.ts';
+import { describeStuck, isAside } from './describe-stuck.ts';
+import { listReasons, listTaskChoices, type StuckTaskItem } from './list-task-choices.ts';
 
 interface StuckTaskProperties {
-  readonly task: Task;
+  readonly item: StuckTaskItem;
   readonly today: string;
-  readonly actions: SecondLookActions;
+  readonly actions: TaskActions;
 }
 
-export function StuckTask({ task, today, actions }: StuckTaskProperties) {
-  const card = useTaskCard(task, actions.tasks);
-  const { panel, run, switchTo } = card;
-  const { title } = task;
-  const makeRun = (kind: 'keep' | 'archive') => () => {
-    run({ kind });
-  };
-  const choices = [
-    { label: 'Keep it', onPress: makeRun('keep') },
-    { label: 'Break into steps', isExpanded: panel === 'split', onPress: switchTo('split') },
-    { label: 'Do later', isExpanded: panel === 'defer', onPress: switchTo('defer') },
-    { ...DELETE, onPress: makeRun('archive') },
-  ];
-  return (
+export function StuckTask({ item, today, actions }: StuckTaskProperties) {
+  const { task, title, isPutOff } = item;
+  const card = useTaskCard(task, actions);
+  const reasons = isPutOff && !isAside(item) ? listReasons(card) : [];
+  const choices = listTaskChoices(item, card);
+  const row = { look: 'quiet' as const, subject: title };
+  const rows = (
     <>
-      <ButtonRow look="quiet" name={`Actions for ${title}`} subject={title} actions={choices} />
-      <TaskPanel task={task} today={today} card={card} />
+      {reasons.length > 0 && (
+        <ButtonRow {...row} name={`In the way of ${title}`} actions={reasons} />
+      )}
+      <ButtonRow {...row} name={`Choices for ${title}`} actions={choices} />
     </>
+  );
+  return (
+    <TaskFrame {...{ task, today, card }} shown={[...reasons, ...choices]} choices={rows}>
+      <h3>{title}</h3>
+      <Meta items={[describeStuck(item)]} />
+    </TaskFrame>
   );
 }

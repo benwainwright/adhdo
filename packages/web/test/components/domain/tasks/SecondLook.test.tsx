@@ -30,6 +30,38 @@ const press = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name }));
 };
 
+const OLD = { ...LOFT, timesDeferred: 0, consideredAt: '2026-10-01T12:00:00.000Z' };
+const WAITING = { ...PLUMBER, consideredAt: '2026-12-01T12:00:00.000Z' };
+
+it.each([
+  { what: 'an old task', task: OLD },
+  { what: 'something put off', task: LOFT },
+  { what: 'something waited on', task: WAITING },
+])(
+  'offers everything else that can be done with $what, without repeating any',
+  async ({ task }) => {
+    const actions = { ...TODAY.actions, tasks: { ...TODAY.actions.tasks, save: vi.fn(succeed) } };
+    const data = { ...NOTHING, tasks: [task] };
+    render(<SecondLook {...{ data, actions }} clock={CLOCK} most={1} includesAside />);
+    await press(`More: ${task.title}`);
+    for (const label of [
+      'Done',
+      'Edit',
+      'Do later',
+      'Break into steps',
+      'Priority score',
+      'Delete',
+    ]) {
+      expect(screen.getByRole('button', { name: `${label}: ${task.title}` })).toBeVisible();
+    }
+    await press(`Edit: ${task.title}`);
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Something else' } });
+    await press('Save');
+    const changed = expect.objectContaining({ title: 'Something else' }) as unknown;
+    expect(actions.tasks.save).toHaveBeenCalledWith(task, changed);
+  },
+);
+
 it('lets an old task be kept, made smaller, put off or deleted', async () => {
   const old = { ...LOFT, timesDeferred: 0, consideredAt: '2026-10-01T12:00:00.000Z' };
   const { tasks } = renderLook({ tasks: [old] });

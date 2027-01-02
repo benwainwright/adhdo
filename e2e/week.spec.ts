@@ -34,6 +34,13 @@ for (const width of [390, 1280]) {
     const week = page.getByRole('region', { name: 'Your week' });
     await expect(week).toContainText('Ring the bank');
     await expect(week).not.toContainText('Post the letter');
+    await page.getByRole('button', { name: 'More: Ring the bank' }).click();
+    await expect(page.getByRole('button', { name: 'Delete: Ring the bank' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Edit: Ring the bank' }).click();
+    await page.getByLabel('Title').fill('Call the bank');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(week).toContainText('Call the bank');
     await expectAccessible(page);
 
     await visit(page, 'Home');
@@ -46,7 +53,7 @@ for (const width of [390, 1280]) {
     const feeling = page.getByLabel('How would you like this week to feel?');
     await feeling.selectOption('recovery');
     await page.getByRole('button', { name: 'Leave out: Post the letter' }).click();
-    await page.getByRole('button', { name: 'Leave out: Ring the bank' }).click();
+    await page.getByRole('button', { name: 'Leave out: Call the bank' }).click();
     await page.getByRole('button', { name: 'Save this plan' }).click();
     await expect(page.getByText('Nothing planned, on purpose.')).toBeVisible();
     await page.reload();

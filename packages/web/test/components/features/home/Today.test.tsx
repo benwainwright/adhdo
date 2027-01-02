@@ -157,6 +157,34 @@ it('acts on a suggested task', async () => {
   expect(tasks.split).toHaveBeenCalledWith(PASSPORT, ['Find the form']);
 });
 
+it.each([
+  { what: 'a suggested task', task: PASSPORT },
+  {
+    what: 'a task that’s too big to suggest',
+    task: { ...PASSPORT, effort: 'high' as const, estimateMinutes: 240 },
+  },
+])('edits, sets aside or deletes $what', async ({ task }) => {
+  const { tasks } = renderToday({ tasks: [task] });
+  await press('More: Renew passport');
+  await press('Waiting on someone: Renew passport');
+  expect(tasks.update).toHaveBeenLastCalledWith(task, { kind: 'wait' });
+  await press('More: Renew passport');
+  await press('Delete: Renew passport');
+  expect(tasks.update).toHaveBeenLastCalledWith(task, { kind: 'archive' });
+  await press('More: Renew passport');
+  await press('Edit: Renew passport');
+  fill('Title', 'Renew both passports');
+  await press('Save');
+  const changed = expect.objectContaining({ title: 'Renew both passports' }) as unknown;
+  expect(tasks.save).toHaveBeenCalledWith(task, changed);
+});
+
+it('has nothing to bring back once a task’s day has come', async () => {
+  renderToday({ tasks: [{ ...PASSPORT, deferredUntil: '2027-01-04' }] });
+  await press('More: Renew passport');
+  expect(screen.queryByRole('button', { name: 'Bring back now: Renew passport' })).toBeNull();
+});
+
 it('opens what a suggestion’s priority score is made up of', async () => {
   renderToday({ tasks: [PASSPORT] });
   await press('More: Renew passport');

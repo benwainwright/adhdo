@@ -34,13 +34,14 @@ type ReadyWeekProperties = Omit<WeekPageProperties, 'state' | 'notice' | 'retry'
 function ReadyWeek({ data, calendar, inboxCount, actions, ...plan }: ReadyWeekProperties) {
   const { clock } = plan;
   const { save, update } = actions.plans;
+  const planActions = { savePlan: save, taskActions: actions.tasks };
   return (
     <>
       <WeekCheckIn record={data} clock={clock} update={update} />
       <WeekReview data={data} clock={clock} />
       <DeadlineRisks {...data} clock={clock} actions={actions.tasks} />
       <WeekRoom {...calendar} clock={clock} />
-      <WeekPlan {...plan} freeDays={calendar.room.things} data={data} savePlan={save} />
+      <WeekPlan {...plan} freeDays={calendar.room.things} data={data} {...planActions} />
       <SecondLook includesAside data={data} clock={clock} most={FEW} actions={actions} />
       <InboxReminder count={inboxCount} />
     </>

@@ -9,8 +9,29 @@ interface StepDetails {
   readonly estimateMinutes?: number;
 }
 
+interface FinishedChange {
+  readonly task: Task;
+  readonly kind: TaskChange['kind'];
+}
+
 const updateOpen = (cache: QueryClient, update: (task: Task) => Task[]) =>
   cache.setQueryData<Task[]>(['tasks'], (tasks) => tasks?.flatMap((task) => update(task)));
+
+const addFinished = (cache: QueryClient, task: Task) =>
+  cache.setQueryData<Task[]>(
+    ['finished-tasks'],
+    (tasks) => tasks && [task, ...tasks.filter(({ id }) => id !== task.id)],
+  );
+
+const expectFinished = (cache: QueryClient, { task, kind }: FinishedChange) => {
+  const finishedAt = new Date().toISOString();
+  if (kind === 'complete') {
+    addFinished(cache, { ...task, status: 'completed', finishedAt });
+  }
+  if (kind === 'archive') {
+    addFinished(cache, { ...task, status: 'archived', finishedAt });
+  }
+};
 
 const createUpdate = (run: Run) => {
   const update = async (task: Task, change: TaskChange): Promise<Outcome> =>
@@ -20,6 +41,7 @@ const createUpdate = (run: Run) => {
       ...(change.kind !== 'keep' && { undo: () => void update(task, findReverse(task, change)) }),
       expect: (cache) => {
         updateOpen(cache, (other) => (other.id === task.id ? updateTask(other, change) : [other]));
+        expectFinished(cache, { task, kind: change.kind });
       },
     });
   return update;

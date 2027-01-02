@@ -61,6 +61,16 @@ it('acts on a planned task that’s still to do', async () => {
   expect(save).toHaveBeenCalledWith(PASSPORT, changed);
 });
 
+it('puts off a planned task from its menu', async () => {
+  const update = vi.fn(() => Promise.resolve('saved' as const));
+  const taskActions = { ...TODAY.actions.tasks, update };
+  const data = { ...WEEK, plan: PLAN };
+  render(<WeekPlan data={data} clock={CLOCK} savePlan={vi.fn()} taskActions={taskActions} />);
+  await chooseFromMenu('Renew passport', 'Do later');
+  await press('Tomorrow');
+  expect(update).toHaveBeenCalledWith(PASSPORT, { kind: 'defer', until: '2027-01-05' });
+});
+
 const LAST_WEEK = { ...PLAN, week: '2026-12-28' };
 
 it.each([

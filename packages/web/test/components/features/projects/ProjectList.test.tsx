@@ -61,6 +61,14 @@ it('deletes a step', async () => {
   expect(actions.update).not.toHaveBeenCalled();
 });
 
+it('puts off a step', async () => {
+  const { actions } = renderList();
+  await chooseFromMenu('Measure the alcove', 'Do later');
+  await press('Tomorrow');
+  const change = { kind: 'defer', until: '2027-01-05' };
+  expect(actions.steps.update).toHaveBeenCalledWith(MEASURE, change);
+});
+
 it('edits a step', async () => {
   const { actions } = renderList();
   await chooseFromMenu('Measure the alcove', 'Edit');

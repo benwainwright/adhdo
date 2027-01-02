@@ -13,7 +13,7 @@ export function TaskDetailsForm({ start, save, tasks, ...frame }: TaskDetailsFor
   const { values, setValue, ...form } = useTaskForm({ start, save });
   const known = { taskId: start.id ?? '', tasks };
   return (
-    <FormFrame {...frame} {...form}>
+    <FormFrame isWholePage {...frame} {...form}>
       <TitleField value={values.title} setValue={setValue} />
       <TaskExtras {...known} values={values} setValue={setValue} />
     </FormFrame>

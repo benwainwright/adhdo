@@ -1,4 +1,6 @@
 .panel {
+  --backdrop: var(--surface);
+
   display: grid;
   align-content: start;
   gap: 1rem;

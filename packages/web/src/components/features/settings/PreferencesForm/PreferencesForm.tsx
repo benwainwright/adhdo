@@ -38,11 +38,13 @@ function PreferenceParts(fields: PreferenceFieldsProperties) {
   );
 }
 
+const FORM = { name: 'Preferences', saveLabel: 'Save preferences', close: undefined };
+
 export function PreferencesForm({ start, save, notice }: PreferencesFormProperties) {
   const { values, setValue, ...form } = usePreferencesForm({ start, save });
   return (
     <>
-      <FormFrame {...form} name="Preferences" saveLabel="Save preferences" close={undefined}>
+      <FormFrame isWholePage {...FORM} {...form}>
         <PreferenceParts values={values} setValue={setValue} />
       </FormFrame>
       <Notice {...notice} />

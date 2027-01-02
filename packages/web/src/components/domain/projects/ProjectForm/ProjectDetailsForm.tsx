@@ -10,7 +10,7 @@ import { useProjectForm } from './useProjectForm.ts';
 export function ProjectDetailsForm({ start, save, ...frame }: ProjectFormProperties) {
   const { values, setValue, ...form } = useProjectForm({ start, save });
   return (
-    <FormFrame {...frame} {...form}>
+    <FormFrame isWholePage {...frame} {...form}>
       <TitleField value={values.title} setValue={setValue} />
       <TextArea
         label="What it will look like when it’s done (optional)"

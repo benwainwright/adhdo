@@ -63,6 +63,30 @@ for (const width of [390, 1280]) {
     await page.keyboard.press('Enter');
     await expect(findButton(page, 'Tomorrow')).toBeVisible();
   });
+
+  test(`goes straight to the title and keeps Save in reach at ${String(width)}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await signInAsNewPerson(page, request);
+    await pressWithKeyboard(page, findPlace(page, 'Tasks'));
+    await expect(page).toHaveTitle('Tasks · ADHDo');
+    await pressWithKeyboard(page, findButton(page, 'New task'));
+    await expect(page.getByLabel('Title')).toBeFocused();
+    await page.keyboard.type('Ring the bank');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Ring the bank' })).toBeVisible();
+
+    await pressWithKeyboard(page, findButton(page, 'More: Ring the bank'));
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Title')).toBeFocused();
+    await pressWithKeyboard(page, page.getByRole('link', { name: 'Advanced' }));
+    await expect(page).toHaveTitle('Edit task · ADHDo');
+    await expect(findButton(page, 'Save')).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+  });
 }
 
 test.describe('on a touch screen', () => {

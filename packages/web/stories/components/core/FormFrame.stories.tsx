@@ -18,5 +18,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {};
+export const WholePage: Story = { args: { isWholePage: true } };
 export const Problem: Story = { args: { problem: 'Give it a title.' } };
 export const Saving: Story = { args: { isSaving: true } };

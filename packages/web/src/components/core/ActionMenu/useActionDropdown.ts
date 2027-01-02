@@ -8,6 +8,10 @@ export function useActionDropdown() {
   useEffect(() => (isOpen ? takeFocus(panel) : undefined), [isOpen]);
 
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      return;
+    }
     if (event.key !== 'Tab') {
       return;
     }

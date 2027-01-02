@@ -19,26 +19,34 @@
   height: 1.625rem;
   border: 2px solid var(--brand);
   border-radius: 50%;
-  color: var(--brand);
-  transition:
-    background-color 0.15s,
-    color 0.15s;
+  color: white;
+  transition: background-color 0.15s;
 }
 
 .ring svg {
   width: 0.875rem;
   height: 0.875rem;
   stroke-width: 3;
+  opacity: 0;
+  transition: opacity 0.15s;
 }
 
-.button:active .ring {
+.button:active .ring,
+.button:focus-visible .ring {
   background: var(--brand);
-  color: white;
+}
+
+.button:active .ring svg,
+.button:focus-visible .ring svg {
+  opacity: 1;
 }
 
 @media (hover: hover) {
   .button:hover .ring {
     background: var(--brand);
-    color: white;
+  }
+
+  .button:hover .ring svg {
+    opacity: 1;
   }
 }

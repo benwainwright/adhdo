@@ -4,6 +4,21 @@
   min-width: 0;
 }
 
+.end,
+.reachable {
+  display: grid;
+  gap: 1rem;
+}
+
+.reachable {
+  position: sticky;
+  bottom: var(--tab-bar, 0px);
+  z-index: 1;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--backdrop, var(--page));
+}
+
 .problem {
   margin: 0;
   color: #a4262c;
